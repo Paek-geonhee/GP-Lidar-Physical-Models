@@ -67,4 +67,4 @@
 
 세 자료에서 얻은 공통 설계 입력은 (a) angular와 range 상태를 분리해 모델링할 것, (b) Cartesian covariance는 전파 결과로 검토할 것, (c) 적용 stage와 calibration 근거를 명시할 것이다. 구체적인 seed tuple, 좌표·단위, invalid hit 및 compact/dual-return 계약은 프로젝트 문서의 기존 사실과 제안에 따른다. 세 자료 어느 것도 그 구현을 직접 검증하지 않는다.
 
-`01_noise_research-plan.md`의 단계별 계획과 `02_noise_core-concepts.md`의 covariance 수식은 위 문헌을 반영해 보강되었지만 모두 `[계획]`이다. 상관항, d=0 처리, clamp 편향 허용 범위, native–CPU 통계 허용차, calibration 표본 수와 임계값은 아직 `[보류]`이며 측정 전 확정하지 않는다. 또한 `Docs/PROJECT_STATUS.md`, `Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md`, `Docs/EXPERIMENT_PROTOCOL.md`는 현재 작업 트리에 없어 해당 문서의 현황·실험 결과를 인용하지 않는다.
+`01_noise_research-plan.md`의 단계별 계획과 `02_noise_core-concepts.md`의 covariance 수식은 위 문헌을 반영해 보강되었지만 모두 `[계획]`이다. 상관항, d=0 처리, clamp 편향 허용 범위, native–CPU 통계 허용차, calibration 표본 수와 임계값은 아직 `[보류]`이며 측정 전 확정하지 않는다. 공통 기준 문서는 현재 worktree에 존재하지만, 이 문서는 현황·실험 결과를 대신하지 않는다.

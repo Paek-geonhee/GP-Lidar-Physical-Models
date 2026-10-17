@@ -139,4 +139,4 @@ else: max(default, 0)
 | finite/clamp/단위 | 위 문헌은 물리 맥락만 제공 | m 입력, finite 출력, non-hit zero, 음수 clamp; 상한은 측정 전 `[보류]` |
 | ROS2 field | Open Robotics PointCloud2 문서 | `x,y,z,intensity` schema·datatype·offset·frame/stamp·count가 실제 메시지와 일치 |
 
-누락된 `Docs/PROJECT_STATUS.md`, `Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md`, `Docs/EXPERIMENT_PROTOCOL.md`는 여전히 확인되지 않았다. 따라서 위 불변식은 실행 결과가 아닌 후속 테스트 계약이며, 이 문서와 `01_intensity_research-plan.md`의 `[계획]` 상태를 유지한다.
+공통 기준 문서 `Docs/PROJECT_STATUS.md`, `Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md`, `Docs/EXPERIMENT_PROTOCOL.md`는 현재 worktree에 동기화되어 있다. 위 불변식은 여전히 실행 결과가 아닌 후속 테스트 계약이며, 이 문서와 `01_intensity_research-plan.md`의 `[계획]` 상태를 유지한다.
