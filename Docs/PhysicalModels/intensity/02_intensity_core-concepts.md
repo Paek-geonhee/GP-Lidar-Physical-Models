@@ -104,4 +104,39 @@ RGL 근거: `Plugins/RGLUnreal/Source/ThirdParty/RGL/include/rgl/api/core.h`의 
 
 ## 9. 근거 및 추적성
 
-주요 근거는 `01_intensity_research-plan.md`, `AGENTS.md`의 물리 모듈 규약, `Docs/RGL_LIDAR_SENSOR_COMPONENT.md`, `Docs/RGL_Multi_Lidar_Initial_Testbed.md`, `Docs/PROJECT_ROADMAP.md`, `Config/DefaultRGLUnified.ini`, 로컬 `rgl/api/core.h`, `RGLPhysicalFeatureTypes.h`, Unified subsystem 코드와 관련 테스트다. 공식 외부 URL은 2026-10-17 조회가 404여서 인용하지 않았다. 따라서 본 문서의 모든 알고리즘·결합식·측정값은 [계획] 또는 [보류]이며 구현/검증 완료를 주장하지 않는다.
+따라서 본 문서의 모든 알고리즘·결합식·측정값은 [계획] 또는 [보류]이며 구현/검증 완료를 주장하지 않는다.
+
+## 10. [계획] 추가 조사 — 근거 기반 정제와 인용 map
+
+다음 자료는 2026-10-17(Asia/Seoul)에 실제 DOI landing page 또는 ROS 문서 페이지를 열어 서지정보와 제목을 확인했다. 아래는 source fact와 프로젝트 제안을 분리한 설계 입력이며, 구현·측정 결과가 아니다. 상세 요약은 `03_intensity_literature-summary.md`를 참조한다.
+
+### 10.1 source fact → 제안 contract
+
+- **입사각:** Kukko, Kaasalainen, Litkey, “Effect of incidence angle on laser scanner intensity and surface data”, *Applied Optics* 47(7), 2008, DOI `10.1364/ao.47.000986`는 제목 그대로 입사각과 laser-scanner intensity의 관계를 연구한다. **제안:** `cos(theta)` 등 특정 식을 채택하지 않고, 법선·광선이 함께 검증된 경우에만 별도 opt-in 항으로 확장한다. native intensity에 자동 재적용하지 않는다.
+- **Radiometric correction:** Coren & Sterzai, “Radiometric correction in laser scanning”, *International Journal of Remote Sensing*, 2006, DOI `10.1080/01431160500217277`, 및 Sanchiz-Viel 외, “Radiometric correction of laser scanning intensity data applied for terrestrial laser scanning”, *ISPRS Journal of Photogrammetry and Remote Sensing* 172, 2021, DOI `10.1016/j.isprsjprs.2020.11.015`는 각각 laser-scanning intensity radiometric correction을 제목과 연구 범위로 명시한다. **제안:** calibration/normalization은 raw/native field와 provenance가 다른 별도 stage로 두며 계수·target·단위를 측정 전에는 확정하지 않는다.
+- **재질 반응:** Carrea 외, “Correction of terrestrial LiDAR intensity channel using Oren–Nayar reflectance model: An application to lithological differentiation”, *ISPRS Journal of Photogrammetry and Remote Sensing*, 2016, DOI `10.1016/j.isprsjprs.2015.12.004`는 Oren–Nayar reflectance model 기반 보정을 다룬다. **제안:** 프로젝트 `MaterialModel`은 후보로만 남기고 reflectivity/alpha 결합식을 보류한다. `RGL_FIELD_REFLECTIVITY_F32`(material scalar)와 native intensity(texture·angle 의존 가능)를 같은 입력으로 취급하지 않는다.
+- **ROS2 layout:** Open Robotics, “msg/PointCloud2 Documentation”, `sensor_msgs` API 문서, 2020 문서 페이지, `https://docs.ros2.org/latest/api/sensor_msgs/msg/PointCloud2.html`는 `fields`가 binary layout을 기술하고 header가 timestamp/frame을 제공하며 intensity 같은 채널을 허용한다고 설명한다. **제안:** ROS 검증은 field name/datatype/offset/point_step, frame·stamp, count/row_step/data 크기 및 finite 값을 raw message에서 확인한다.
+
+### 10.2 근거를 반영한 provisional model
+
+```text
+if !hit: 0
+else if !enabled: identity(native 값 보존 또는 zero는 [보류])
+else if hasNative && finite(native): native                 # source provenance 유지
+else if finite(reflectivity): MaterialModel(default, alpha, reflectivity)  # 식 [보류]
+else: max(default, 0)
+```
+
+`DistanceMeters`와 입사각은 현재 위 식에 들어가지 않는다. 문헌이 거리/각도 의존성과 보정의 필요성을 시사하지만 프로젝트 계수·단위·센서 응답을 제공하지 않으므로, 1차 target의 attenuation은 **외부**로 유지한다. 최종 출력은 finite·non-negative 후보 불변식을 검사하고, native와 CPU가 동일 샘플에 두 번 적용되지 않도록 provenance/경로를 기록한다.
+
+### 10.3 citation map 및 테스트 불변식 [계획]
+
+| 정제 항목 | 인용 | 검증할 불변식 |
+|---|---|---|
+| native vs material 분리 | RGL 로컬 `core.h`; Carrea 2016 | native 유효 시 default/material 변화가 값에 영향 없음; native/CPU 이중 적용 없음 |
+| 입사각·거리 경계 | Kukko 2008; Coren 2006 | attenuation/angle off에서 거리·각도 변화가 intensity를 바꾸지 않음; opt-in은 별도 provenance |
+| calibration/normalization | Sanchiz-Viel 2021 | 계수 없는 실행은 calibrated 단위를 주장하지 않음; calibration version 누락 시 `[보류]` |
+| finite/clamp/단위 | 위 문헌은 물리 맥락만 제공 | m 입력, finite 출력, non-hit zero, 음수 clamp; 상한은 측정 전 `[보류]` |
+| ROS2 field | Open Robotics PointCloud2 문서 | `x,y,z,intensity` schema·datatype·offset·frame/stamp·count가 실제 메시지와 일치 |
+
+누락된 `Docs/PROJECT_STATUS.md`, `Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md`, `Docs/EXPERIMENT_PROTOCOL.md`는 여전히 확인되지 않았다. 따라서 위 불변식은 실행 결과가 아닌 후속 테스트 계약이며, 이 문서와 `01_intensity_research-plan.md`의 `[계획]` 상태를 유지한다.

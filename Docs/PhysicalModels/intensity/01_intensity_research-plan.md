@@ -78,3 +78,26 @@ ROS2 판정은 intensity field 존재·타입·유한성, frame/topic, point cou
 완료는 (1) 두 문서의 계약 일치, (2) zero/native/CPU 경로의 중복 없음, (3) default/material/native precedence와 범위 불변식 테스트, (4) 독립/통합 출력 정합성 및 ROS2 field 검증, (5) 조건·반복·원시 실행 ID가 기록된 측정으로 판정한다. 현재는 모두 [계획]이며 구현·측정·외부 공식문서 인용은 미완료다.
 
 근거 문서: 이 문서와 `02_intensity_core-concepts.md`는 함께 읽어야 하며, 후속 설계·구현은 두 문서를 모두 인용해야 한다.
+
+## 11. [계획] 추가 조사 — 권위 자료와 설계 추적성
+
+아래 자료는 2026-10-17(Asia/Seoul)에 실제 원문 메타데이터/문서 페이지를 열어 확인했다. 문헌의 연구 결과를 이 프로젝트 구현의 검증 결과로 해석하지 않는다.
+
+| 출처(저자/기관, 정확한 제목, 형식·연도, DOI/안정 URL) | 확인한 출처 사실 | 이 프로젝트의 설계 결정(제안) |
+|---|---|---|
+| Antero Kukko, Sanna Kaasalainen, Paula Litkey, “Effect of incidence angle on laser scanner intensity and surface data”, *Applied Optics* 47(7), journal article, 2008, DOI [10.1364/ao.47.000986](https://doi.org/10.1364/ao.47.000986) | 제목과 서지정보가 입사각이 laser-scanner intensity와 surface data에 미치는 효과를 다룬다. | 입사각 보정항은 native intensity에 몰래 곱하지 않고 별도 입력/opt-in으로 둔다. 법선·광선이 없으면 material fallback을 만들지 않고 `[보류]`로 기록한다. |
+| Franco Coren, Paolo Sterzai, “Radiometric correction in laser scanning”, *International Journal of Remote Sensing*, journal article, 2006, DOI [10.1080/01431160500217277](https://doi.org/10.1080/01431160500217277) | 제목과 서지정보가 laser scanning의 radiometric correction을 다룬다. | calibration/normalization은 raw/native intensity와 별도 stage로 추적하고, 보정되지 않은 native 값을 reflectivity와 동일한 물리량이라고 부르지 않는다. |
+| Nathan Sanchiz-Viel, Estelle Bretagne, El Mustapha Mouaddib, Pascal Dassonvalle, “Radiometric correction of laser scanning intensity data applied for terrestrial laser scanning”, *ISPRS Journal of Photogrammetry and Remote Sensing* 172, journal article, 2021, DOI [10.1016/j.isprsjprs.2020.11.015](https://doi.org/10.1016/j.isprsjprs.2020.11.015) | 제목과 서지정보가 terrestrial laser scanning intensity 데이터의 radiometric correction 적용을 명시한다. | calibration coefficient/기준 타깃/정규화 절차는 별도 실험 계약으로 두고, 현재 `DefaultIntensity`를 calibrated reflectance로 표기하지 않는다. |
+| Dario Carrea 외 5명, “Correction of terrestrial LiDAR intensity channel using Oren–Nayar reflectance model: An application to lithological differentiation”, *ISPRS Journal of Photogrammetry and Remote Sensing*, journal article, 2016, DOI [10.1016/j.isprsjprs.2015.12.004](https://doi.org/10.1016/j.isprsjprs.2015.12.004) | 제목과 서지정보가 Oren–Nayar reflectance model을 사용한 terrestrial LiDAR intensity channel 보정을 다룬다. | 재질/거칠기 모델은 프로젝트의 API-independent `MaterialModel` 후보일 뿐이다. 식·파라미터를 임의 채택하지 않고 `[보류]`로 두며 native intensity와 material reflectivity 입력을 분리한다. |
+| Open Robotics, “msg/PointCloud2 Documentation”, ROS 2 `sensor_msgs` API 문서, 2020 문서 페이지, [stable URL](https://docs.ros2.org/latest/api/sensor_msgs/msg/PointCloud2.html) | 메시지는 `fields`가 binary point layout을 설명하고, header에 sensor acquisition time과 coordinate frame을 둔다. `intensity` 같은 추가 채널을 허용한다. | ROS2 검증은 `fields`의 이름·datatype·offset/point_step, header frame/stamp, width/height·row_step·data 크기와 유한 intensity를 함께 검사한다. 문서가 프로젝트 topic의 실제 준수를 보장한다고 주장하지 않는다. |
+
+### 11.1 정제된 단계와 경계
+
+1. **관측값 분리 [계획]**: `RGL_FIELD_INTENSITY_F32` native 값, material reflectivity, `DefaultIntensity`를 서로 다른 provenance로 저장한다. native가 있으면 우선 사용하되 CPU가 다시 reflectivity/attenuation을 적용하지 않는다( native·CPU 이중 적용 금지).
+2. **각도·거리 [계획]**: Kukko 자료가 입사각 효과를 다룬다는 사실만 채택한다. 거리/입사각 항의 수식·단위·계수는 calibration 자료와 실제 장면 측정 전까지 `[보류]`; 1차 target에는 attenuation을 넣지 않는다.
+3. **fallback [계획]**: `valid native → material 입력(결합식 미정) → DefaultIntensity` 순서를 유지한다. native가 유한하지 않으면 invalid로 기록하고 다음 fallback으로 간다.
+4. **정규화 [계획]**: Coren/Sanchiz-Viel의 radiometric-correction 주제에 따라 보정/정규화는 명시적 별도 stage와 버전 있는 계수로 둔다. 계수가 없으면 native 스케일을 그대로 내보내며 calibrated 단위를 주장하지 않는다.
+5. **경계·단위 [계획]**: 거리 입력은 m, intensity는 RGL/native field 스케일, reflectivity는 `[0,1]` 후보로 기록한다. 최종 clamp 상한과 disabled 시 native 보존/zero 의미는 `[보류]`; finite 검사·음수 방지·non-hit zero는 테스트 불변식으로 남긴다.
+6. **ROS2 [계획]**: PointCloud2 문서의 layout 계약을 기준으로 field schema와 frame/stamp/count를 raw message에서 확인한다. 이는 ROS transport 검증이지 물리 calibration 검증이 아니다.
+
+`Docs/PROJECT_STATUS.md`, `Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md`, `Docs/EXPERIMENT_PROTOCOL.md`가 여전히 없으므로 반복 수·warm-up·장비·calibration target은 확정하지 않는다. 본 절은 [계획] 설계 입력이며 구현·측정 완료를 뜻하지 않는다.
