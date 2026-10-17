@@ -1,0 +1,19 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "1.0",
+  "FriendlyName": "Foliage MCP Toolset",
+  "Description": "Editor-only MCP tools for inspecting and reducing foliage instances.",
+  "Category": "AI",
+  "CanContainContent": false,
+  "EnabledByDefault": false,
+  "Modules": [
+    {
+      "Name": "FoliageMCPToolset",
+      "Type": "Editor",
+      "LoadingPhase": "PostEngineInit",
+      "TargetAllowList": ["Editor"]
+    }
+  ],
+  "Plugins": [{ "Name": "ToolsetRegistry", "Enabled": true }]
+}

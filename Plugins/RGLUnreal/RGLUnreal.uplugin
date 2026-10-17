@@ -1,0 +1,31 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.1.0",
+  "FriendlyName": "Robotec GPU Lidar",
+  "Description": "Unreal Engine wrapper for the RobotecGPULidar native API.",
+  "Category": "Simulation",
+  "CreatedBy": "GP Project",
+  "CreatedByURL": "https://github.com/RobotecAI/RobotecGPULidar",
+  "CanContainContent": false,
+  "IsBetaVersion": true,
+  "Installed": false,
+  "Modules": [
+    {
+      "Name": "RGLUnreal",
+      "Type": "Runtime",
+      "LoadingPhase": "PreDefault",
+      "PlatformAllowList": [
+        "Win64"
+      ]
+    },
+    {
+      "Name": "RGLROS2Test",
+      "Type": "Runtime",
+      "LoadingPhase": "PostEngineInit",
+      "PlatformAllowList": [
+        "Win64"
+      ]
+    }
+  ]
+}

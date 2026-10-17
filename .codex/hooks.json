@@ -1,0 +1,33 @@
+{
+  "description": "GP 프로젝트 전술을 Codex 실행 루프에 연결하는 하네스 훅",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact|fork",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -c \"import pathlib,runpy; p=pathlib.Path.cwd(); root=next((x for x in (p,*p.parents) if (x/'GP.uproject').is_file()), None); runpy.run_path(str(root/'.codex/hooks/gp_tactics_harness_hook.py'), run_name='__main__') if root else (_ for _ in ()).throw(SystemExit('GP.uproject not found'))\"",
+            "commandWindows": "py -3 -c \"import pathlib,runpy; p=pathlib.Path.cwd(); root=next((x for x in (p,*p.parents) if (x/'GP.uproject').is_file()), None); runpy.run_path(str(root/'.codex/hooks/gp_tactics_harness_hook.py'), run_name='__main__') if root else (_ for _ in ()).throw(SystemExit('GP.uproject not found'))\"",
+            "timeout": 10,
+            "statusMessage": "GP 전술 컨텍스트 로드"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|apply_patch|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -c \"import pathlib,runpy; p=pathlib.Path.cwd(); root=next((x for x in (p,*p.parents) if (x/'GP.uproject').is_file()), None); runpy.run_path(str(root/'.codex/hooks/gp_tactics_harness_hook.py'), run_name='__main__') if root else (_ for _ in ()).throw(SystemExit('GP.uproject not found'))\"",
+            "commandWindows": "py -3 -c \"import pathlib,runpy; p=pathlib.Path.cwd(); root=next((x for x in (p,*p.parents) if (x/'GP.uproject').is_file()), None); runpy.run_path(str(root/'.codex/hooks/gp_tactics_harness_hook.py'), run_name='__main__') if root else (_ for _ in ()).throw(SystemExit('GP.uproject not found'))\"",
+            "timeout": 5,
+            "statusMessage": "GP 보호 경로 검사"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+# Unreal Engine generated output
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+
+# Local experiment/build output
+output/
+tmp/
+.media-tools/
+.codex-ppt/
+Content/JustBStudios/
+*.log
+*.tmp
+
+# IDE and local tooling
+.vscode/
+.idea/
+*.suo
+*.user
+*.userprefs
+
+# Python caches
+**/__pycache__/
+*.py[cod]
+
+# Codex/GJC runtime state; keep checked-in project hooks and skills
+.codex/**/runtime/
+.codex/**/token-logs/
+.gjc/_session-*/
+.gjc/state/
