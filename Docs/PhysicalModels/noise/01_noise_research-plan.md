@@ -59,11 +59,11 @@ Gaussian 표준 정규변수 `z ~ N(0,1)`를 Box–Muller 또는 검증된 `FRan
 
 각 A/B는 같은 RGL/UE/GPU, scene, ray pattern, sensor pose, return mode, range, capture sequence를 사용한다. 결과에는 point count, ray index, XYZ, distance, timestamp/frame, CPU 전·후처리 및 graph 시간을 포함한다. 이 문서 작성 단계에서는 테스트나 측정을 실행하지 않았다.
 
-## 7. 완료 기준과 누락 문서
+## 7. 완료 기준과 기준 문서
 
 완료는 (1) 세 하위 모델의 입출력·seed·stage가 구현과 일치하고, (2) zero/native/CPU baseline이 중복 적용되지 않으며, (3) 고정 seed와 모든 불변식 테스트가 통과하고, (4) 독립/통합 A/B 원시 데이터와 판정 기준이 보존되고, (5) 센서별 통계·성능 결과가 재현될 때만 `[검증]`으로 승격한다. 실센서 비교 전에는 Sim-to-Real 완료로 표시하지 않는다.
 
-`Docs/PROJECT_STATUS.md`, `Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md`, `Docs/EXPERIMENT_PROTOCOL.md`는 현재 작업 트리에서 찾지 못했다. 따라서 구현 현황·스레드 세부·실험 측정값을 해당 문서에서 인용하거나 추정하지 않고, 위 사실은 실제 소스/설정과 존재하는 문서에 한정한다.
+`Docs/PROJECT_STATUS.md`, `Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md`, `Docs/EXPERIMENT_PROTOCOL.md`는 현재 worktree에 동기화되어 있다. 따라서 구현 현황·스레드 세부·실험 측정값은 해당 기준 문서와 실제 소스/설정을 함께 대조하며, 이 계획 문서에서 추정해 추가하지 않는다.
 
 ## 8. 출처
 
@@ -91,4 +91,4 @@ Gaussian 표준 정규변수 `z ~ N(0,1)`를 Box–Muller 또는 검증된 `FRan
 4. **수용 기준 [계획]**: zero identity, 유효 hit의 `Distance=||P-O||`, ray index 보존을 먼저 검사한다. 그 다음 거리 bin별 bias/표준편차, angular residual의 평균·표준편차, XYZ covariance/error-ellipse를 보고한다. 허용 한계와 native-CPU 차이는 실측 전 `[보류]`다.
 5. **비교 실행 [계획]**: 같은 snapshot에 zero/native/CPU를 각각 단독 적용하고, angular-ray와 hitpoint를 별도 조건으로 실행한다. 실행 ID, 원시 point/ray 데이터, 파라미터, 엔진·RGL 버전을 함께 보존한다.
 
-새 문헌을 조사했지만 `Docs/PROJECT_STATUS.md`, `Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md`, `Docs/EXPERIMENT_PROTOCOL.md`는 여전히 존재하지 않는다. 따라서 위 단계의 측정·보정 결과는 아직 없으며 모두 `[계획]` 또는 `[보류]`이다.
+새 문헌을 조사했지만 실행 ID와 원시 측정 결과는 없다. 공통 기준 문서는 worktree에 동기화되었으며, 위 단계의 측정·보정 결과는 아직 없으므로 모두 `[계획]` 또는 `[보류]`이다.
