@@ -20,7 +20,7 @@ Intensity를 Noise·Divergence와 독립된 물리 모듈로 정의한다. 처�
 
 외부 공식 문서 조회: 2026-10-17에 GitHub `https://github.com/RobotecAI/rgl` 및 raw 경로를 조회했으나 404로 회수하지 못했다. 따라서 외부 URL의 section·동작을 주장하지 않고 로컬 고정 헤더만 인용한다.
 
-필수 문서 상태: `Docs/PROJECT_STATUS.md`, `Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md`, `Docs/EXPERIMENT_PROTOCOL.md`는 이 worktree에서 확인되지 않았다. 내용을 추정하지 않으며, 구현·실험 전에 복구/확인해야 한다.
+필수 문서 상태: `Docs/PROJECT_STATUS.md`, `Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md`, `Docs/EXPERIMENT_PROTOCOL.md`는 이 worktree에 동기화되어 있다. 내용을 추정하지 않으며, 구현·실험 시 해당 문서를 기준으로 확인한다.
 
 ## 3. 현재 native 구현과 API-independent 목표
 
@@ -60,7 +60,7 @@ Intensity는 거리 Noise 보정과 XYZ 동기화가 끝난 유효 hit에 평가
 
 ## 8. 단계별 작업·실험 계획
 
-1. **계약 확정 [계획]**: 두 문서의 입력·우선순위·단위·stage·thread 경계를 승인하고 누락 문서를 확인한다.
+1. **계약 확정 [계획]**: 두 문서의 입력·우선순위·단위·stage·thread 경계를 승인하고 공통 기준 문서를 확인한다.
 2. **순수 기준 함수 [계획]**: hit/native/material/default만 받는 deterministic 함수와 disabled identity를 구현한다(이 문서 작성에서는 구현하지 않음).
 3. **native 기준선 [계획]**: 현재 RGL default/alpha와 CPU zero를 동일 장면에서 기록한다.
 4. **재질 입력 [계획]**: 서로 다른 material/entity intensity texture가 가능한 최소 장면에서 실제 field를 확인하고 결합식을 결정한다.
@@ -100,4 +100,4 @@ ROS2 판정은 intensity field 존재·타입·유한성, frame/topic, point cou
 5. **경계·단위 [계획]**: 거리 입력은 m, intensity는 RGL/native field 스케일, reflectivity는 `[0,1]` 후보로 기록한다. 최종 clamp 상한과 disabled 시 native 보존/zero 의미는 `[보류]`; finite 검사·음수 방지·non-hit zero는 테스트 불변식으로 남긴다.
 6. **ROS2 [계획]**: PointCloud2 문서의 layout 계약을 기준으로 field schema와 frame/stamp/count를 raw message에서 확인한다. 이는 ROS transport 검증이지 물리 calibration 검증이 아니다.
 
-`Docs/PROJECT_STATUS.md`, `Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md`, `Docs/EXPERIMENT_PROTOCOL.md`가 여전히 없으므로 반복 수·warm-up·장비·calibration target은 확정하지 않는다. 본 절은 [계획] 설계 입력이며 구현·측정 완료를 뜻하지 않는다.
+반복 수·warm-up·장비·calibration target은 `Docs/EXPERIMENT_PROTOCOL.md`를 기준으로 하되, 실제 실행 ID와 원시 데이터가 없으므로 확정된 측정 결과로 기록하지 않는다. 본 절은 [계획] 설계 입력이며 구현·측정 완료를 뜻하지 않는다.

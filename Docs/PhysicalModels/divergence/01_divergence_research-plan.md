@@ -21,7 +21,7 @@
 | `RGLReturnModeTests.cpp` | 1° divergence로 return mode를 바꾸고 거리·return type·dual 개수를 관찰하는 자동화 테스트가 있다. 이 작업에서는 실행하지 않는다. |
 | `Plugins/RGLUnreal/Source/ThirdParty/RGL/include/rgl/api/core.h` | native 선언은 divergence를 hit 거리에서의 beam width 계산에 사용하며, radians 입력이고 0이면 multi-return을 끈다. 0보다 큰 값이 multi-return query에 필요하다고 명시한다. |
 
-`Docs/PROJECT_STATUS.md`, `Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md`, `Docs/EXPERIMENT_PROTOCOL.md`는 이번 worktree에서 확인하지 못했다. 존재하지 않는 상태·계약·측정값을 보완해서 쓰지 않으며, 후속 설계자는 이 세 문서를 먼저 복구하거나 “없음”을 유지한 채 근거를 갱신해야 한다.
+`Docs/PROJECT_STATUS.md`, `Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md`, `Docs/EXPERIMENT_PROTOCOL.md`는 이번 worktree에 동기화되어 있다. 상태·계약·측정값은 해당 기준 문서와 실제 소스를 대조하며, 이 계획 문서에 없는 사실을 보완해 쓰지 않는다.
 
 공식 RGL 웹 문서 URL 조회는 시도했으나 이 환경에서 404로 실패했다. 따라서 외부 URL·접근일·섹션을 근거로 주장하지 않는다. 사용 가능한 공식 API 근거는 고정된 저장소 헤더의 경로/주석뿐이다.
 
@@ -85,7 +85,7 @@
 
 ## 7. 단계별 작업 계획(제안)
 
-1. **근거 고정**: 누락 문서 존재 여부와 RGL 고정 헤더 버전을 기록하고 현재 native baseline을 재현한다.
+1. **근거 고정**: 공통 기준 문서와 RGL 고정 헤더 버전을 확인하고 현재 native baseline을 재현한다.
 2. **계약 검토**: `02_divergence_core-concepts.md`의 metadata, 샘플 수, grouping 경계를 승인한다.
 3. **reference 후보 생성**: CPU에서 center+supplemental 배열과 zero-divergence identity를 검증한다(이 문서 작성 시 미구현).
 4. **실제 교차 연결**: sidecar와 `RGL_FIELD_RAY_IDX_U32`를 사용해 통합 graph 결과를 원 ray 그룹으로 복원한다.
@@ -133,7 +133,7 @@
 1. **각도·footprint 계약**: 설정을 full-angle `H,V`로 기록할지 half-angle으로 기록할지 [보류]하고, 선택 전까지 내부 식은 `α_h=H/2`, `α_v=V/2`로 명시한다. 중심선으로부터 거리 `r`에서의 타원 반축은 `A(r)=r·tan(α_h)`, `B(r)=r·tan(α_v)`로 계산하는 제안이며, native beam-width 정의와 동일하다고 주장하지 않는다.
 2. **샘플링 reference**: center를 index 0으로 보존하고 타원 domain의 supplemental을 결정론적으로 생성한다. stratified/저분산 규칙과 N은 [보류]이며, 각 N에서 footprint coverage, 얇은 표적 hit/miss, 원 ray별 return 수를 측정한다.
 3. **실제 교차·multi-return**: 각 샘플을 독립 Scene ray로 query하고 `(SensorId, LocalRayIndex, CaptureSequence)`로 묶는다. 한 hit에서 다른 깊이의 return을 만들지 않는다. waveform 문헌은 이 경계의 동기이지 구현 검증이 아니다.
-4. **provenance**: emitted index가 아닌 sidecar와 `RGL_FIELD_RAY_IDX_U32`로 원 ray를 재연결하고 sample index·seed·모델 tag를 저장한다. 누락 문서가 복구되기 전에는 허용오차·반복횟수를 확정하지 않는다.
+4. **provenance**: emitted index가 아닌 sidecar와 `RGL_FIELD_RAY_IDX_U32`로 원 ray를 재연결하고 sample index·seed·모델 tag를 저장한다. 허용오차·반복횟수는 `Docs/EXPERIMENT_PROTOCOL.md`에 기록된 조건을 따른다.
 5. **판정 지표**: 정확도는 native를 정답으로 단정하지 않고 장면별 hit/miss, entity·거리 일치율, return 개수, footprint 공간 coverage로 보고한다. 성능은 preprocess/graph/readback/postprocess 및 p50/p95/표준편차로 분리하며, 수치 목표는 측정 후에만 기록한다.
 
-`Docs/PROJECT_STATUS.md`, `Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md`, `Docs/EXPERIMENT_PROTOCOL.md`가 현재 없다는 경고는 유지한다. 따라서 위 단계는 [계획]이며 구현·측정 완료를 뜻하지 않는다.
+공통 기준 문서는 현재 worktree에 동기화되어 있다. 따라서 위 단계는 여전히 [계획]이며 구현·측정 완료를 뜻하지 않는다.

@@ -76,4 +76,4 @@
 - **Metadata:** 어떤 외부 자료도 `SensorId`, `LocalRayIndex`, `CaptureSequence`, `DivergenceSampleIndex`를 제공하지 않으므로 이는 저장소 사실과 프로젝트 제안으로만 유지한다.
 - **수용 지표:** 문헌 수치를 목표값으로 복사하지 않고 hit/miss, entity·거리 일치, return 개수, coverage 및 p50/p95/표준편차를 후속 측정으로 판정한다.
 
-`Docs/PROJECT_STATUS.md`, `Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md`, `Docs/EXPERIMENT_PROTOCOL.md`는 현재 worktree에 없다는 경고를 유지한다. 따라서 본 요약과 두 짝 문서는 모두 **[계획]** 상태이며, 코드·테스트·빌드·측정 결과를 대신하지 않는다.
+공통 기준 문서는 현재 worktree에 동기화되어 있다. 본 요약과 두 짝 문서는 모두 **[계획]** 상태이며, 코드·테스트·빌드·측정 결과를 대신하지 않는다.
