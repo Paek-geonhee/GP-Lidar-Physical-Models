@@ -8,7 +8,7 @@
 
 저장소의 `RGLPhysicalFeatureTypes.h`, `RGLDivergencePreprocessor.h`, `RGLUnifiedLidarSubsystem.h/.cpp`, `RGLidarSensorComponent.h/.cpp`, `RGLLidarReturnMode.h`, `RGLReturnModeTests.cpp`, `RGL_Multi_Lidar_Initial_Testbed.md`, `PROJECT_ROADMAP.md`, `Config/DefaultRGLUnified.ini`를 조사했다. native API의 직접 근거는 `Plugins/RGLUnreal/Source/ThirdParty/RGL/include/rgl/api/core.h:901-911, 932-942`이다. 이 주석은 divergence가 hit 거리의 beam width 계산에 쓰이고 radians를 받으며, 0이면 multi-return을 끄고 양수여야 multi-return query를 사용할 수 있다고 말한다.
 
-공식 온라인 문서 조회는 시도했으나 이 환경에서 URL fetch가 404로 실패했다. 따라서 확인되지 않은 URL/접근일/섹션은 인용하지 않는다. `Docs/PROJECT_STATUS.md`, `Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md`, `Docs/EXPERIMENT_PROTOCOL.md`는 현재 worktree에서 누락되어 사실·측정·완료 상태를 만들지 않는다.
+공식 온라인 문서 조회는 시도했으나 이 환경에서 URL fetch가 404로 실패했다. 따라서 확인되지 않은 URL/접근일/섹션은 인용하지 않는다. 공통 기준 문서 `Docs/PROJECT_STATUS.md`, `Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md`, `Docs/EXPERIMENT_PROTOCOL.md`는 현재 worktree에 존재하지만 사실·측정·완료 상태를 이 설계 문서에서 임의로 만들지 않는다.
 
 ## 2. Beam footprint 모델(제안)
 
