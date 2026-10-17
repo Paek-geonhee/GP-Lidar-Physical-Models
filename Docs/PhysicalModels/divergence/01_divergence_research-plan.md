@@ -112,3 +112,28 @@
 - First/Last/Strongest 선택 결과와 native 기준선의 차이, 한계, 허용오차가 장면별로 기록된다.
 - A/B/C의 정확도·성능 지표와 N별 Pareto 결과가 재현 가능한 raw log와 함께 남는다.
 - 구현·테스트가 완료되기 전까지 이 문서와 짝 문서는 계획/설계 입력으로 표시된다.
+
+## [계획] 추가 조사 (2026-10-17)
+
+아래 자료는 2026-10-17(Asia/Seoul)에 실제로 서지 정보와 초록/본문을 확인했다. 문헌의 사실과 이 프로젝트의 제안은 분리하며, 어느 자료도 현재 구현을 검증한 것으로 해석하지 않는다.
+
+### 조사 자료와 source-to-decision 표
+
+| 출처(저자·기관, 정확한 제목, 형식·연도, DOI/안정 URL, 접근일) | 확인한 출처 사실 | 이 계획에서의 설계 결정(제안) |
+|---|---|---|
+| A. N. Morozov, “Laser beam divergence meter for lidar systems based on integral optics elements”, SPIE Proceedings, 2006, [doi:10.1117/12.723042](https://doi.org/10.1117/12.723042), 2026-10-17 | Crossref 레코드는 lidar용 laser beam divergence를 계측하는 논문과 출판연도를 확인한다. | divergence 입력은 각도 측정량으로 기록하고, full-angle/half-angle 해석을 설정에 명시한다. native 주석의 radians 사실과 합치시키되 어느 해석도 문헌이 이 프로젝트에 대신 결정했다고 쓰지 않는다. |
+| D. J. Harding, C. C. Carabajal, “ICESat waveform measurements of within-footprint topographic relief and vegetation vertical structure”, *Geophysical Research Letters*, 2005, [doi:10.1029/2005GL023471](https://doi.org/10.1029/2005GL023471), 2026-10-17 | 수신 waveform이 laser footprint 안의 지형·식생 구조를 포함하며, 고해상도 DEM과 instrument model로 비교할 수 있다고 초록에 명시한다. | footprint 크기는 거리와 각도에서 계산하고, 단일 hit 복사 대신 footprint를 가로지르는 실제 교차 후보를 수집한다. 얇은 표적/가림을 별도 장면으로 남긴다. |
+| M. A. Hofton, J. B. Minster, J. B. Blair, “Decomposition of laser altimeter waveforms”, *IEEE Transactions on Geoscience and Remote Sensing*, 2000, [doi:10.1109/36.851780](https://doi.org/10.1109/36.851780), 2026-10-17 | waveform decomposition을 다루는 학술 논문이며, Crossref 레코드의 제목·저자·저널·연도를 확인했다. | 여러 return은 후보 waveform/교차의 관측 문제로 취급한다. 실제 후보가 하나면 Second/Last를 합성하지 않으며, 후보 그룹과 return 정책을 분리한다. |
+| Y. Luo, D. Xie, J. Qi 외, “LESS LiDAR: A Full-Waveform and Discrete-Return Multispectral LiDAR Simulator Based on Ray Tracing Algorithm”, *Remote Sensing* 15, 4529, 2023, [doi:10.3390/rs15184529](https://doi.org/10.3390/rs15184529), 2026-10-17 | 초록은 위치·방향별 ray tracing, footprint·multiple scattering·discrete returns를 모델링하고 single-ray와 multi-ray 모드 및 속도/점 수 비교를 보고한다. 수치는 이 문헌의 시뮬레이터 비교에만 해당한다. | center+supplemental은 API-independent 후보 경로로 두고 N별 정확도·비용을 측정한다. 문헌의 수치를 이 프로젝트 성능 목표로 복사하지 않는다. |
+| M. Pharr, W. Jakob, G. Humphreys, *Physically Based Rendering: From Theory to Implementation*, 4th ed., Monte Carlo/Improving Efficiency 장, 기술서, 2023, [https://www.pbr-book.org/4ed/Monte_Carlo_Integration/Improving_Efficiency](https://www.pbr-book.org/4ed/Monte_Carlo_Integration/Improving_Efficiency), 2026-10-17 | 기술서는 stratified sampling이 영역을 겹치지 않는 strata로 나누어 clumping과 분산을 줄이는 원리를 설명한다. | center는 고정하고 supplemental은 원형/타원 domain을 strata 또는 저분산 규칙으로 채운다. 균등한 return 확률을 주장하지 않고, coverage·miss율·분산을 측정해 bias를 판정한다. 저분산 종류와 N은 [보류]다. |
+| RGL 저장소 고정 헤더 `rgl/api/core.h:901-911, 932-942`, 공식 API 주석, 문서형식, 현재 checkout, 2026-10-17 | 주석은 divergence가 hit 거리에서 beam width 계산에 쓰이고 radians 입력이며 0이면 multi-return을 끈다고 말한다. 온라인 공식 문서는 404로 확인하지 못했다. | 이 저장소 사실은 native 기준선과 단위 계약에만 사용한다. API-independent 경로의 full/half-angle, grouping, metadata를 RGL 동작의 증거로 과장하지 않는다. |
+
+### 문헌에 따른 staged plan 보정
+
+1. **각도·footprint 계약**: 설정을 full-angle `H,V`로 기록할지 half-angle으로 기록할지 [보류]하고, 선택 전까지 내부 식은 `α_h=H/2`, `α_v=V/2`로 명시한다. 중심선으로부터 거리 `r`에서의 타원 반축은 `A(r)=r·tan(α_h)`, `B(r)=r·tan(α_v)`로 계산하는 제안이며, native beam-width 정의와 동일하다고 주장하지 않는다.
+2. **샘플링 reference**: center를 index 0으로 보존하고 타원 domain의 supplemental을 결정론적으로 생성한다. stratified/저분산 규칙과 N은 [보류]이며, 각 N에서 footprint coverage, 얇은 표적 hit/miss, 원 ray별 return 수를 측정한다.
+3. **실제 교차·multi-return**: 각 샘플을 독립 Scene ray로 query하고 `(SensorId, LocalRayIndex, CaptureSequence)`로 묶는다. 한 hit에서 다른 깊이의 return을 만들지 않는다. waveform 문헌은 이 경계의 동기이지 구현 검증이 아니다.
+4. **provenance**: emitted index가 아닌 sidecar와 `RGL_FIELD_RAY_IDX_U32`로 원 ray를 재연결하고 sample index·seed·모델 tag를 저장한다. 누락 문서가 복구되기 전에는 허용오차·반복횟수를 확정하지 않는다.
+5. **판정 지표**: 정확도는 native를 정답으로 단정하지 않고 장면별 hit/miss, entity·거리 일치율, return 개수, footprint 공간 coverage로 보고한다. 성능은 preprocess/graph/readback/postprocess 및 p50/p95/표준편차로 분리하며, 수치 목표는 측정 후에만 기록한다.
+
+`Docs/PROJECT_STATUS.md`, `Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md`, `Docs/EXPERIMENT_PROTOCOL.md`가 현재 없다는 경고는 유지한다. 따라서 위 단계는 [계획]이며 구현·측정 완료를 뜻하지 않는다.

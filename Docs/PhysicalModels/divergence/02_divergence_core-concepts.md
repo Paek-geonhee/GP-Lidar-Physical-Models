@@ -123,3 +123,54 @@ RGL native return mode는 기준선 또는 공통 정책으로 사용할 수 있
 - 관련 `Private/Tests/RGL*` 자동화 테스트: zero identity, metadata remap, 실제 교차/return 선택
 
 이 목록은 현재 작업에서 수정하지 않는다. 생성된 Content/assets, native third-party binary, `AGENTS.md`, 공통 config는 이 계획의 변경 대상이 아니다. 구현과 검증이 끝날 때까지 본 문서와 `01_divergence_research-plan.md`는 설계 입력으로 인용되어야 한다.
+
+## [계획] 추가 조사: 식·샘플·계약 보강 (2026-10-17)
+
+### 출처 경계와 citation map
+
+아래 출처는 2026-10-17(Asia/Seoul)에 Crossref 초록/서지 또는 원문 기술서를 실제 확인했다. 출처 사실은 제안 API를 검증하지 않으며, 구현·측정 완료 사실이 아니다. 상세 요약은 [`03_divergence_literature-summary.md`](03_divergence_literature-summary.md), 연구 단계와 source-to-decision 표는 [`01_divergence_research-plan.md`](01_divergence_research-plan.md)에 있다.
+
+| refinement | 연결 출처 | 적용 범위와 한계 |
+|---|---|---|
+| full-angle/half-angle 명시 | Morozov (2006), DOI 10.1117/12.723042; RGL 고정 헤더 | Morozov는 divergence 계측을 다루고 RGL은 radians/beam width를 주석으로 정의하지만, 어느 쪽도 이 프로젝트 설정의 전각 의미를 결정하지 않는다. `[보류]`로 두고 설정 문서에 선택을 고정한다. |
+| 타원 footprint·거리 스케일 | Harding & Carabajal (2005), DOI 10.1029/2005GL023471 | footprint 내부 구조와 instrument model 비교를 지지한다. 아래 식은 API-independent 설계 제안이며 실제 광학 profile/수신 감도는 모델링하지 않는다. |
+| center+supplemental coverage | Pharr, Jakob, Humphreys (2023), pbr-book 4e URL | stratified sampling의 clumping 완화 원리만 적용한다. ray return 확률의 unbiasedness나 최적 N은 주장하지 않는다. |
+| 실제 다중 후보·시뮬레이션 | Hofton et al. (2000), DOI 10.1109/36.851780; Luo et al. (2023), DOI 10.3390/rs15184529 | waveform decomposition/ray-tracing simulator의 문헌 사실을 후보 grouping 동기로 사용한다. RGL의 return semantics·성능을 대신 검증하지 않는다. |
+
+### footprint 식과 샘플 의사코드 보정(제안)
+
+설정 `H,V`를 **full-angle이라고 선택한 경우에만** `α_h=H/2`, `α_v=V/2`로 둔다. 중심 ray에 수직인 정규기저 `u,v`, range `r`에서의 footprint 반축은
+
+```text
+A(r) = r * tan(α_h)
+B(r) = r * tan(α_v)
+q(a,b) = a*A(r)*u + b*B(r)*v,  a²+b² <= 1
+direction = normalize(baseDirection + q(a,b)/r)
+```
+
+로 정의한다. 이는 원뿔 경계의 소각 근사 대신 tan을 쓰는 **프로젝트 제안식**이며, native beam width나 실제 송수신 감도를 재현한다고 말하지 않는다. H/V 중 하나가 0이면 해당 축 `A` 또는 `B`가 0인 선형 domain으로 퇴화한다. 반각 입력을 선택하면 `α_h=H`, `α_v=V`로 바꾸고 문서·metadata에 convention을 남긴다(`[보류]`).
+
+```text
+BuildSamples(base, settings):
+  out <- [base with sampleIndex=0]       // center 고정
+  if disabled or H==0 and V==0: return out
+  points <- deterministic_domain_points(N, seed, convention)
+  for (i, (a,b)) in points:
+    if a==0 and b==0: continue
+    d <- normalize(base.direction + a*tan(α_h)*u + b*tan(α_v)*v)
+    out.append(base with direction=d, sampleIndex=i+1)
+  return out
+```
+
+`deterministic_domain_points`는 stratified/저분산/경계 포함 여부와 N을 선택하는 자리표시자가 아니라 **[보류] 결정**이다. 선택 시 domain 면적 coverage, 방향 중복, 얇은 표적 miss율, 후보 수와 비용을 함께 기록한다. center를 supplemental과 동일 확률로 가중한다는 주장은 하지 않는다.
+
+### 후보·grouping·한계 계약
+
+- 각 emitted ray는 `(SensorId, LocalRayIndex, CaptureSequence, DivergenceSampleIndex, seed/model tag)` sidecar를 가진다. compact 위치나 배열 순서는 identity가 아니다.
+- `RGL_FIELD_RAY_IDX_U32`로 sidecar를 재매핑한 뒤 원 ray key `(SensorId, LocalRayIndex, CaptureSequence)`로 그룹화한다. 그룹 내부 실제 hit만 First/Second/Last/Strongest에 입력한다.
+- miss 후보는 내부 coverage 통계에 남길 수 있으나 output hit로 변환하지 않는다. 한 hit에서 hidden return을 복제·합성하지 않는 기존 규칙을 유지한다.
+- Luo의 simulator가 single-ray/multi-ray을 비교했다는 사실은 샘플 수 trade-off의 조사 근거일 뿐이며, 그 수치·모델을 RGL 또는 이 구현으로 일반화하지 않는다. intensity/reflectivity 선택 기준과 수신 waveform은 이 문서 범위 밖이며 `[보류]`다.
+
+### 측정 수용 기준(계획)
+
+native 결과를 정답으로 간주하지 않고, 큰 평면·얇은 기둥·두 깊이 판·모서리/가림·빈 공간에서 hit/miss, entity·거리 일치율, 원 ray별 return 개수, footprint coverage를 기록한다. 비용은 preprocess/graph/readback/postprocess의 중앙값·p95·표준편차와 ray 배수로 분해한다. 반복 횟수·warm-up·허용오차는 누락된 `Docs/EXPERIMENT_PROTOCOL.md`를 복구하기 전 `[보류]`이며 측정값을 이 문서에 미리 쓰지 않는다.
