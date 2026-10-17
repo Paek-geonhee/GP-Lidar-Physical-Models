@@ -72,3 +72,23 @@ Gaussian 표준 정규변수 `z ~ N(0,1)`를 Box–Muller 또는 검증된 `FRan
 - `Config/DefaultRGLUnified.ini`, `Plugins/RGLUnreal/Source/RGLUnreal/Public/{RGLPhysicalFeatureTypes.h,RGLNoisePreprocessor.h}`, 관련 `Private/RGLidarSensorComponent.cpp`, `Private/RGLUnifiedLidarSubsystem.cpp` (접근일 2026-10-17).
 - RGL API 선언: `Plugins/RGLUnreal/Source/ThirdParty/RGL/include/rgl/api/core.h`, Gaussian node 선언부 (접근일 2026-10-17).
 - 공식 RGL 문서: https://github.com/RobotecAI/RobotecGPULidar/blob/main/docs/GaussianNoise.md (접근일 2026-10-17), “Supported noise types”, “Ray-based angular noise”, “Hitpoint-based angular noise”, “Distance noise” 절.
+
+## 9. [계획] 추가 조사
+
+### 9.1 새로 확인한 권위 자료와 source-to-decision
+
+| 출처(실제 열람) | 출처 사실 | 이 프로젝트의 설계 결정(제안) |
+|---|---|---|
+| Derek D. Lichti, “Error modelling, calibration and analysis of an AM–CW terrestrial laser scanner system”, *ISPRS Journal of Photogrammetry and Remote Sensing* 61(5), 307–324 (2007), DOI: https://doi.org/10.1016/j.isprsjprs.2006.10.004 (접근일 2026-10-17) | AM–CW TLS의 오차 모델·보정·분석을 다룬 peer-reviewed 논문이다. | 거리·각도 오차를 하나의 무차원 XYZ Gaussian으로 뭉개지 않고, 측정축과 보정 파라미터를 분리한 상태로 기록한다. 실제 센서 파라미터를 이 논문이 우리 구현에 검증했다고 주장하지 않으며, `[보류]` 상관항의 도입 여부는 측정 후 결정한다. |
+| C. Mezian, Bruno Vallet, Bahman Soheilian, Nicolas Paparoditis, “UNCERTAINTY PROPAGATION FOR TERRESTRIAL MOBILE LASER SCANNER”, *The International Archives of the Photogrammetry, Remote Sensing and Spatial Information Sciences* XLI-B3, 331–335 (2016), DOI: https://doi.org/10.5194/isprs-archives-xli-b3-331-2016 (접근일 2026-10-17) | 논문 초록은 두 각도와 거리의 Gaussian 분산을 입력으로 하고 calibration 잔차로 6D 변환 covariance를 추정한 뒤 3D point covariance를 전파한다고 명시한다. | angular-ray/hitpoint와 distance의 독립 noise를 기본 계약으로 유지하되, XYZ를 만들 때 Jacobian으로 covariance를 전파하고 축 상관은 명시적 입력이 없으면 0으로 둔다. calibration 반복 측정의 잔차·공분산을 파라미터 추정 근거로 보존한다. |
+| RobotecAI, “Gaussian noise”, Robotec GPU Lidar 공식 문서 (문서), 2026 저장소 열람본, https://github.com/RobotecAI/RobotecGPULidar/blob/main/docs/GaussianNoise.md (접근일 2026-10-17) | ray-based angular noise는 raycast 전 적용되어 표면 재교차가 일어나고, hitpoint-based는 raycast 후 원점 주위 회전으로 표면을 벗어날 수 있다. distance noise는 `sigma_base + distance * sigma_slope` 표준편차를 설명한다. | 두 angular stage를 물리적으로 같은 모델로 치환하지 않는다. range-dependent sigma를 distance 계약에 유지하고, XYZ와 distance를 같은 radial update에서 갱신한다. native와 CPU를 동시에 적용하지 않는다. |
+
+### 9.2 설계 정제와 단계별 계획
+
+1. **모델 경계 고정 [계획]**: ray 기반은 재교차 후 표면 제약, hitpoint 기반은 좌표 회전 후 표면 이탈 가능성으로 문서화한다. 둘의 분포를 합산하지 않고 별도 A/B 조건으로 둔다(공식 RGL 문서).
+2. **오차 상태와 전파 [계획]**: 입력 상태를 `(azimuth, elevation, range)`로 유지하고, 제안 Gaussian covariance `Σ_meas`를 둔다. `p=f(state)`에 대해 `Σ_p ≈ J Σ_meas Jᵀ`를 계산하는 검증용 경로를 추가한다(세 축 상관은 `[보류]`). 이는 문헌의 전파 방법을 반영한 설계 입력이지 구현 검증이 아니다.
+3. **범위별 파라미터 추정 [계획]**: 고정 거리·각도 표적 반복 측정에서 평균, 분산, 잔차 covariance를 산출하고, 거리별 분산으로 `base/rise`를 회귀한다. calibration pose/변환 잔차는 별도 표로 보존하며 임의의 문헌 수치를 기본값으로 복사하지 않는다.
+4. **수용 기준 [계획]**: zero identity, 유효 hit의 `Distance=||P-O||`, ray index 보존을 먼저 검사한다. 그 다음 거리 bin별 bias/표준편차, angular residual의 평균·표준편차, XYZ covariance/error-ellipse를 보고한다. 허용 한계와 native-CPU 차이는 실측 전 `[보류]`다.
+5. **비교 실행 [계획]**: 같은 snapshot에 zero/native/CPU를 각각 단독 적용하고, angular-ray와 hitpoint를 별도 조건으로 실행한다. 실행 ID, 원시 point/ray 데이터, 파라미터, 엔진·RGL 버전을 함께 보존한다.
+
+새 문헌을 조사했지만 `Docs/PROJECT_STATUS.md`, `Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md`, `Docs/EXPERIMENT_PROTOCOL.md`는 여전히 존재하지 않는다. 따라서 위 단계의 측정·보정 결과는 아직 없으며 모두 `[계획]` 또는 `[보류]`이다.
