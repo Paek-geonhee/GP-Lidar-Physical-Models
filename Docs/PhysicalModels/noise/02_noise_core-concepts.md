@@ -117,7 +117,7 @@ native DLL/header, Content/assets, AGENTS.md, shared config의 무관한 부분�
 
 - d=0 hit의 방향 fallback/reject, Gaussian stream 구현(Box–Muller와 엔진 stream의 선택), angular mean을 두 축에 동일 적용할지 여부는 구현 전 결정한다.
 - RGL native RNG의 seed 계약, native와 CPU의 허용 통계 차이, distance clamp가 물리적으로 허용되는 범위는 측정 전 `[보류]`다.
-- `Docs/PROJECT_STATUS.md`, `Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md`, `Docs/EXPERIMENT_PROTOCOL.md`는 존재하지 않아 현황·스레드·측정 프로토콜을 보강할 수 없다.
+- 공통 기준 문서 `Docs/PROJECT_STATUS.md`, `Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md`, `Docs/EXPERIMENT_PROTOCOL.md`는 현재 worktree에 존재한다. 이 문서에는 구현·측정 완료를 추가하지 않고 기준 문서의 `[계획]`·`[보류]` 경계를 따른다.
 - 프로젝트: `AGENTS.md`, `Docs/PROJECT_ROADMAP.md`, `Docs/RGL_Multi_Lidar_Initial_Testbed.md`, `Docs/RGL_LIDAR_SENSOR_COMPONENT.md` (접근일 2026-10-17).
 - 코드/설정: `Config/DefaultRGLUnified.ini`, `Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLPhysicalFeatureTypes.h`, `RGLNoisePreprocessor.h`, `RGLCoordinateConverter.h`, 관련 sensor/unified `.cpp` (접근일 2026-10-17).
 - API: `Plugins/RGLUnreal/Source/ThirdParty/RGL/include/rgl/api/core.h`, angular-ray/hitpoint/distance 선언 (접근일 2026-10-17).
@@ -174,4 +174,4 @@ Distance2 = norm(P2-O)       // 같은 계산 결과를 저장
 | calibration 파라미터와 측정 오차 분리 | Lichti (2007); Mezian et al. (2016) |
 | 거리 bin·bias·분산·error-ellipse 수용 지표 | Mezian et al. (2016)의 covariance/error-ellipse 서술을 참고한 프로젝트 측정 제안 |
 
-위 자료는 설계 방향을 보강할 뿐 현재 구현을 검증하지 않는다. 누락 문서 `Docs/PROJECT_STATUS.md`, `Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md`, `Docs/EXPERIMENT_PROTOCOL.md`는 계속 없으며, 이 문서에는 구현·테스트·측정 완료를 의미하는 `[검증]` 주장을 추가하지 않았다.
+위 자료는 설계 방향을 보강할 뿐 현재 구현을 검증하지 않는다. 공통 기준 문서는 현재 worktree에 동기화되어 있지만, 이 문서에는 구현·테스트·측정 완료를 의미하는 `[검증]` 주장을 추가하지 않았다.

@@ -66,4 +66,4 @@
 3. `유효 native → material 모델(식 보류) → DefaultIntensity` fallback을 유지하고, native와 CPU 보정을 이중 적용하지 않는다.
 4. finite/non-negative 및 단위(m 거리, native field 스케일) 불변식과 ROS2 PointCloud2 schema 검증은 후속 테스트 계약으로 기록한다.
 
-문헌은 구현 완료나 Sim-to-Real 검증을 주장하지 않는다. `Docs/PROJECT_STATUS.md`, `Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md`, `Docs/EXPERIMENT_PROTOCOL.md`가 현재 worktree에 없으므로 calibration 조건·반복·하드웨어·실험 ID는 `[보류]`로 남긴다.
+문헌은 구현 완료나 Sim-to-Real 검증을 주장하지 않는다. 공통 기준 문서는 현재 worktree에 동기화되어 있지만 calibration 조건·반복·하드웨어·실험 ID에 대한 실제 실행 기록은 없으므로 해당 결과는 `[보류]`로 남긴다.
