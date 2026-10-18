@@ -79,7 +79,7 @@ RGL 근거: `Plugins/RGLUnreal/Source/ThirdParty/RGL/include/rgl/api/core.h`의 
 | A/B | independent vs unified 동일 rays | field 값·point count·metadata 정합 |
 | ROS2 | single/per-sensor topic | x/y/z/intensity schema, frame/topic/count 확인 |
 
-테스트는 (a) 평면 fallback, (b) 다른 material/texture, (c) 거리 차이, (d) 경계·비hit 장면을 사용한다. 실제 실행 ID, 반복·warm-up·하드웨어는 누락된 `Docs/EXPERIMENT_PROTOCOL.md` 복구 후 정한다.
+테스트는 (a) 평면 fallback, (b) 다른 material/texture, (c) 거리 차이, (d) 경계·비hit 장면을 사용한다. 반복·warm-up·하드웨어는 현재 `Docs/EXPERIMENT_PROTOCOL.md`를 따른다. 실행 ID와 원시 데이터는 아직 없다.
 
 ## 7. 미결정 사항
 
@@ -88,7 +88,7 @@ RGL 근거: `Plugins/RGLUnreal/Source/ThirdParty/RGL/include/rgl/api/core.h`의 
 - disabled 시 native 보존과 완전 zero 중 최종 의미.
 - attenuation을 언제 별도 모듈/실험으로 승인할지.
 - native field와 CPU field의 정확한 byte/ROS encoding 및 material별 측정 기준.
-- 누락된 `PROJECT_STATUS`, `SENSOR_MODEL_IMPLEMENTATION_PLAN`, `EXPERIMENT_PROTOCOL`의 권위 내용.
+- 현재 공통 기준 문서와 실제 CPU adapter 간 field·unit handshake 및 publisher 경계.
 
 ## 8. 후속 구현에서 허용되는 표면
 

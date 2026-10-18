@@ -64,7 +64,7 @@ Intensity는 거리 Noise 보정과 XYZ 동기화가 끝난 유효 hit에 평가
 2. **순수 기준 함수 [계획]**: hit/native/material/default만 받는 deterministic 함수와 disabled identity를 구현한다(이 문서 작성에서는 구현하지 않음).
 3. **native 기준선 [계획]**: 현재 RGL default/alpha와 CPU zero를 동일 장면에서 기록한다.
 4. **재질 입력 [계획]**: 서로 다른 material/entity intensity texture가 가능한 최소 장면에서 실제 field를 확인하고 결합식을 결정한다.
-5. **Unified 연결 [계획]**: 독립 센서와 통합 센서에서 동일 ray/capture를 비교한다. 고정 seed, warm-up, 반복 수와 하드웨어는 `EXPERIMENT_PROTOCOL` 복구 후 확정한다.
+5. **Unified 연결 [계획]**: 독립 센서와 통합 센서에서 동일 ray/capture를 비교한다. warm-up, 반복 수와 하드웨어는 현재 `Docs/EXPERIMENT_PROTOCOL.md`를 따른다. Intensity 자체는 난수를 사용하지 않으며, 실행 ID와 원시 데이터가 아직 없다.
 6. **ROS2 검증 [계획]**: `x,y,z,intensity` field, frame, timestamp, topic별 point count 및 sensor 분리를 확인한다.
 
 ## 9. 테스트 장면·A/B 조건
