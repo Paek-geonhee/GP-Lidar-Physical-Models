@@ -1,0 +1,375 @@
+{
+  "schemaVersion": 1,
+  "policyId": "GP-PARALLEL-1",
+  "module": "intensity",
+  "worktree": "C:/Users/user/Desktop/GP-intensity",
+  "branch": "feature/intensity-preprocessing",
+  "updatedAt": "2026-10-18T15:41:34+09:00",
+  "stages": [
+    {
+      "id": "INT-S0",
+      "title": "기존 자료형·native 경로 inventory",
+      "dependsOn": [],
+      "status": "[구현]",
+      "owner": "Intensity owner",
+      "inputOutput": "FRGLPhysicalHit / FRGLIntensityInput / FRGLIntensityPreprocessSettings와 Apply 선언 → 현재 선언·native 경로 사실 목록",
+      "deliverable": "현재 선언을 근거와 함께 기록; 허용: Docs/PhysicalModels/intensity/**",
+      "next": "CPU evaluator body와 graph 연결 여부를 실제 source로 확인하고 기록한다.",
+      "evidence": [
+        {
+          "scope": "physical_model",
+          "path": "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLIntensityPreprocessor.h",
+          "note": "Apply 선언만 확인; 실행 구현 증거로 사용하지 않음."
+        },
+        {
+          "scope": "documentation",
+          "path": "Docs/PhysicalModels/intensity/02_intensity_core-concepts.md",
+          "note": "입력 후보와 미결정 사항."
+        }
+      ],
+      "tests": [
+        {
+          "id": "RGL.Sensor.FiveSensorExecutionModes",
+          "status": "not_run",
+          "implementationStatus": "registered",
+          "command": "Scripts\\Run-RGLSceneTests.cmd (실제 범위는 -Inner.cmd 확인)",
+          "environment": "UE 5.8 Win64 Editor; 이번 작업에서는 실행하지 않음",
+          "passCriteria": "기반 통합 동작 회귀 통과; CPU Intensity 검증과 별도 기록",
+          "failCriteria": "통합 회귀 실패 또는 결과 mapping 오류",
+          "toleranceDecision": "Intensity 모델 tolerance는 이 기반 테스트로 정하지 않음.",
+          "runId": null,
+          "rawPath": null,
+          "blocker": "이번 작업은 문서/도구 범위이며 시험 미실행."
+        }
+      ]
+    },
+    {
+      "id": "INT-S1",
+      "title": "계약·우선순위·main handoff 확정",
+      "dependsOn": [
+        "INT-S0"
+      ],
+      "status": "[보류]",
+      "owner": "main: shared contract; Intensity: module proposal",
+      "inputOutput": "native/material/default/off/invalid 후보 → 승인된 per-return input/output, 단위, source provenance와 failure semantics",
+      "deliverable": "결정표와 tolerance plan; Intensity 제안만 Docs/PhysicalModels/intensity/**에 기록",
+      "next": "Strongest 선택 시점, reflectivity 존재 flag/raw field, material 식, position 단위와 off identity를 main이 확정한다.",
+      "evidence": [
+        {
+          "scope": "documentation",
+          "path": "Docs/PhysicalModels/intensity/04_intensity_integrated-implementation-plan.md",
+          "note": "handoff 질문과 단계 gates."
+        },
+        {
+          "scope": "documentation",
+          "path": "Docs/PARALLEL_DEVELOPMENT_CONVENTION.md",
+          "note": "main single-owner 및 cross-module flow."
+        }
+      ],
+      "tests": [
+        {
+          "id": "RGL.Intensity.ContractReview",
+          "status": "blocked",
+          "implementationStatus": "proposed",
+          "command": "main handoff review; Unreal 실행 명령 없음",
+          "environment": "GP-PARALLEL-1 main + Intensity owner review",
+          "passCriteria": "모든 input source/validity, units, selection stage, FeaturePath와 output field가 고정됨",
+          "failCriteria": "Strongest/reflectivity/position/publisher 질문 하나라도 미결정이면 blocked 유지",
+          "toleranceDecision": "material model과 fixtures 합의 시 수치 허용차를 첫 실험 전에 기록.",
+          "runId": null,
+          "rawPath": null,
+          "blocker": "Strongest/최종Intensity stage, candidate ordering, reflectivity source/existence, local-position unit."
+        }
+      ]
+    },
+    {
+      "id": "INT-S2",
+      "title": "순수 계산·identity·invalid 입력",
+      "dependsOn": [
+        "INT-S1"
+      ],
+      "status": "[계획]",
+      "owner": "Intensity owner",
+      "inputOutput": "immutable selected-hit snapshot + source flags + settings → finite scalar 및 unchanged geometry/ReturnKey/FeaturePath",
+      "deliverable": "결정적 CPU evaluator와 모듈 테스트; 허용: Intensity-owned Public/Private/Tests/RGLIntensity 및 module docs",
+      "next": "INT-S1의 수식·fallback·off 계약이 끝난 뒤 구현·단위 시험을 추가한다.",
+      "evidence": [
+        {
+          "scope": "documentation",
+          "path": "Docs/PhysicalModels/intensity/01_intensity_research-plan.md",
+          "note": "후보 우선순위와 비범위."
+        },
+        {
+          "scope": "physical_model",
+          "path": "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLPhysicalFeatureTypes.h",
+          "note": "입력/설정 선언; 계산 body가 아님."
+        }
+      ],
+      "tests": [
+        {
+          "id": "RGL.Intensity.Identity",
+          "status": "not_run",
+          "implementationStatus": "proposed",
+          "command": "Automation RunTests RGL.Intensity.Identity (등록·launcher 미구현)",
+          "environment": "UE 5.8 Win64 Editor; pure CPU fixture",
+          "passCriteria": "disabled/zero identity가 승인 계약대로 입력을 보존",
+          "failCriteria": "계약된 identity 위반, XYZ/key 변형",
+          "toleranceDecision": "identity는 허용오차 0 또는 type-specific exactness를 S1에서 정함.",
+          "runId": null,
+          "rawPath": null,
+          "blocker": "S1 decisions; test ID 미등록."
+        },
+        {
+          "id": "RGL.Intensity.FiniteAndGeometryInvariant",
+          "status": "not_run",
+          "implementationStatus": "proposed",
+          "command": "Automation RunTests RGL.Intensity.FiniteAndGeometryInvariant (등록·launcher 미구현)",
+          "environment": "UE 5.8 Win64 Editor; NaN/Inf/negative/non-hit fixtures",
+          "passCriteria": "finite/nonnegative 결과, miss 비발행, position/distance/key unchanged",
+          "failCriteria": "비유한 intensity, miss 승격, geometry/key 변형",
+          "toleranceDecision": "finite/metadata는 exact invariant; scalar range는 material model 결정 뒤 확정.",
+          "runId": null,
+          "rawPath": null,
+          "blocker": "S1 invalid fallback/clamp 정책 및 evaluator 미구현."
+        },
+        {
+          "id": "RGL.Intensity.SourcePrecedence",
+          "status": "not_run",
+          "implementationStatus": "proposed",
+          "command": "Automation RunTests RGL.Intensity.SourcePrecedence (등록·launcher 미구현)",
+          "environment": "UE 5.8 Win64 Editor; native/reflectivity/default fixture",
+          "passCriteria": "한 source를 선택하고 provenance/FeaturePath를 보존",
+          "failCriteria": "source 중복 적용 또는 미존재 reflectivity를 유효값 취급",
+          "toleranceDecision": "우선순위는 S1 결정; material 수치 tolerance는 측정 전 고정.",
+          "runId": null,
+          "rawPath": null,
+          "blocker": "reflectivity existence flag 및 material 식 미결정."
+        }
+      ]
+    },
+    {
+      "id": "INT-S3",
+      "title": "main 공통 interface handoff",
+      "dependsOn": [
+        "INT-S1",
+        "INT-S2"
+      ],
+      "status": "[보류]",
+      "owner": "main: producer/adapter contract; Intensity: consumer requirements",
+      "inputOutput": "compact raw fields + immutable sidecar → selected ReturnKey와 IntensityInput schema",
+      "deliverable": "field/unit/lifetime/error/miss contract, selector timing, test IDs; shared files는 main만 수정",
+      "next": "main이 raw reflectivity yield, native provenance, occurrence assignment, common adapter boundary를 handoff한다.",
+      "evidence": [
+        {
+          "scope": "documentation",
+          "path": "Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md",
+          "note": "현재 unresolved adapter/return contracts."
+        },
+        {
+          "scope": "documentation",
+          "path": "Docs/PhysicalModels/intensity/04_intensity_integrated-implementation-plan.md",
+          "note": "필요 handoff 목록."
+        }
+      ],
+      "tests": [
+        {
+          "id": "RGL.Intensity.ReturnMapping",
+          "status": "blocked",
+          "implementationStatus": "proposed",
+          "command": "main-owned integration automation; filter/launcher TBD",
+          "environment": "UE 5.8 Win64 Editor; compact reorder + dual-return fixtures",
+          "passCriteria": "ReturnKey, ray_idx sidecar와 capture source mapping 오귀속 0건",
+          "failCriteria": "tie/dedup/ReturnOccurrence ambiguous or sensor/ray cross-assignment",
+          "toleranceDecision": "mapping invariant exact; candidate geometry tolerance is upstream contract.",
+          "runId": null,
+          "rawPath": null,
+          "blocker": "main/Divergence candidate tie, dedup, ReturnOccurrence producer rules."
+        }
+      ]
+    },
+    {
+      "id": "INT-S4",
+      "title": "main adapter·통합·publisher 연결",
+      "dependsOn": [
+        "INT-S3"
+      ],
+      "status": "[보류]",
+      "owner": "main single owner; Intensity supplies pure evaluator",
+      "inputOutput": "selected ReturnKey + immutable IntensityInput → exactly one FeaturePath and ROS/PointCloud intensity field",
+      "deliverable": "common adapter and publisher integration; shared integration files are main-only",
+      "next": "S3 handoff 후 native/CPU exclusion, raw field provenance, publisher field writer를 연결한다.",
+      "evidence": [
+        {
+          "scope": "integration",
+          "path": "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLUnifiedLidarSubsystem.cpp",
+          "note": "현재 unified graph의 native field 기반; CPU adapter 근거 아님."
+        },
+        {
+          "scope": "documentation",
+          "path": "Docs/PhysicalModels/intensity/04_intensity_integrated-implementation-plan.md",
+          "note": "adapter boundary/owner."
+        }
+      ],
+      "tests": [
+        {
+          "id": "RGL.Intensity.AdapterPathExclusion",
+          "status": "not_run",
+          "implementationStatus": "proposed",
+          "command": "main-owned Automation RunTests RGL.Intensity.AdapterPathExclusion (미등록)",
+          "environment": "UE 5.8 Win64 Editor; zero/common-native/sensor-cpu paths",
+          "passCriteria": "각 출력의 FeaturePath가 단일이고 native+CPU 이중 계산 0건",
+          "failCriteria": "경로 중복 또는 source provenance 누락",
+          "toleranceDecision": "path/provenance is exact invariant; scalar tolerance determined in S1.",
+          "runId": null,
+          "rawPath": null,
+          "blocker": "common adapter/input schema not handed off."
+        }
+      ]
+    },
+    {
+      "id": "INT-S5",
+      "title": "기능 회귀·ROS field parity",
+      "dependsOn": [
+        "INT-S2",
+        "INT-S4"
+      ],
+      "status": "[계획]",
+      "owner": "main: integration regression/publisher; Intensity: pure model tests",
+      "inputOutput": "≥2 sensor settings + reordered compact + dual return + miss → per-sensor output and raw PointCloud2",
+      "deliverable": "registered RGL.Intensity tests and main cross-sensor regression; Intensity tests in Private/Tests/RGLIntensity",
+      "next": "test IDs를 실제 target에 등록하고 queue/Scene lifecycle, DropNewest depth 1도 함께 회귀한다.",
+      "evidence": [
+        {
+          "scope": "integration",
+          "path": "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLSensorExecutionModeTests.cpp",
+          "note": "기존 sensor integration test 범위; CPU Intensity 결과가 아님."
+        },
+        {
+          "scope": "documentation",
+          "path": "Docs/PROJECT_STATUS.md",
+          "note": "현재 sensor feature validation gaps."
+        }
+      ],
+      "tests": [
+        {
+          "id": "RGL.Intensity.MultiSensorDualReturn",
+          "status": "not_run",
+          "implementationStatus": "proposed",
+          "command": "Automation RunTests RGL.Intensity.MultiSensorDualReturn (미등록; launcher TBD)",
+          "environment": "UE 5.8 Win64 Editor; ≥2 sensors, dual return, same Scene",
+          "passCriteria": "cross-sensor leakage 0, mapping error 0, point count/frame/topic matches contract",
+          "failCriteria": "ray/return misattribution, lifecycle regression, DropNewest mismatch",
+          "toleranceDecision": "mapping exact; scan-drop allowance and geometric tolerance predeclare in manifest.",
+          "runId": null,
+          "rawPath": null,
+          "blocker": "main candidate/adapter handoff incomplete."
+        },
+        {
+          "id": "RGL.Intensity.PointCloudRosParity",
+          "status": "not_run",
+          "implementationStatus": "proposed",
+          "command": "Scripts\\Check-RGLLidarTopic.cmd + subscriber raw PointCloud2 capture (not run)",
+          "environment": "configured ROS 2 Jazzy, rmw_fastrtps_cpp, domain 42; external subscriber",
+          "passCriteria": "x/y/z/intensity fields, type/offset/point_step, frame/stamp/count and finite intensity match",
+          "failCriteria": "publisher completion without subscriber receive, schema/frame/topic mismatch",
+          "toleranceDecision": "schema exact; timestamp/latency allowance must be recorded before run.",
+          "runId": null,
+          "rawPath": null,
+          "blocker": "publisher boundary and subscriber run not implemented."
+        }
+      ]
+    },
+    {
+      "id": "INT-S6",
+      "title": "통계·A/B·성능 및 결합 실험",
+      "dependsOn": [
+        "INT-S5"
+      ],
+      "status": "[계획]",
+      "owner": "main sequences shared GPU runs; Intensity owner analyzes Intensity outputs",
+      "inputOutput": "fixed scene/pose/ray/profile and P0/P1 → run manifest, accuracy stats and decomposed latency/raw data",
+      "deliverable": "one immutable raw directory per run ID; never overwrite earlier run data",
+      "next": "I-C/U-C to isolate structure; I-N vs U-C only as combined model+architecture comparison; run conditions sequentially on same GPU.",
+      "evidence": [
+        {
+          "scope": "documentation",
+          "path": "Docs/EXPERIMENT_PROTOCOL.md",
+          "note": "warm-up/repeats/latency/raw preservation criteria."
+        },
+        {
+          "scope": "documentation",
+          "path": "Docs/PhysicalModels/intensity/04_intensity_integrated-implementation-plan.md",
+          "note": "Intesity-specific comparison matrix and handoff."
+        }
+      ],
+      "tests": [
+        {
+          "id": "INT.AB.I-Z-I-N-U-Z-I-C-U-C",
+          "status": "not_run",
+          "implementationStatus": "proposed",
+          "command": "Scripts\\Run-RGLFpsBenchmark.cmd or approved experiment harness; condition-by-condition, not concurrent",
+          "environment": "same GPU; UE/RGL/CUDA/OptiX/driver/ROS manifest; warm-up 10 s; 30–60 s; ≥3 repeats",
+          "passCriteria": "accuracy and median/p95/p99/stddev plus GT/queue/graph-submit/GPU-yield/readback/CPU/publish/end-to-end latency recorded with manifest/raw",
+          "failCriteria": "I-C/U-C inputs differ, raw data absent/overwritten, concurrent GPU workload, or graph submission mislabeled as GPU completion",
+          "toleranceDecision": "fixture/model tolerances and scan-drop ceiling predeclared after S1 and before first run.",
+          "runId": null,
+          "rawPath": null,
+          "blocker": "S5 pass; same-CPU reference and approved raw-root/environment manifest."
+        },
+        {
+          "id": "INT.AB.FeatureCombinations",
+          "status": "not_run",
+          "implementationStatus": "proposed",
+          "command": "main experiment matrix; Noise×Intensity then Divergence×Intensity sequentially",
+          "environment": "same GPU, one condition at a time; same scene/pose/ray/return/publish settings",
+          "passCriteria": "module baseline preserved and combination-specific accuracy/performance raw data retained",
+          "failCriteria": "simultaneous tests on same GPU or combined output cannot be attributed",
+          "toleranceDecision": "each feature tolerance fixed by its owner before runs.",
+          "runId": null,
+          "rawPath": null,
+          "blocker": "Noise/Divergence handoff and S5 validation incomplete."
+        }
+      ]
+    },
+    {
+      "id": "INT-S7",
+      "title": "10센서 통합 데모",
+      "dependsOn": [
+        "INT-S5",
+        "INT-S6"
+      ],
+      "status": "[계획]",
+      "owner": "main owns common scene/integration/publisher; Intensity supplies sensor profiles",
+      "inputOutput": "10 stable sensor IDs with distinct profile inputs → individually attributable topic/point field results",
+      "deliverable": "demo evidence, subscriber capture, manifest and raw path; module-owned changes only until main adopts proposals",
+      "next": "scene generation/persistence and topic/frame grouping are confirmed before any demo asset is generated.",
+      "evidence": [
+        {
+          "scope": "documentation",
+          "path": "Docs/PROJECT_ROADMAP.md",
+          "note": "10-sensor goal and phase criteria."
+        },
+        {
+          "scope": "documentation",
+          "path": "Docs/PhysicalModels/intensity/04_intensity_integrated-implementation-plan.md",
+          "note": "demo acceptance gate; no demo currently run."
+        }
+      ],
+      "tests": [
+        {
+          "id": "RGL.Intensity.TenSensorDemo",
+          "status": "not_run",
+          "implementationStatus": "proposed",
+          "command": "project-approved 10-sensor demo + Scripts\\Check-RGLLidarTopic.cmd (not run)",
+          "environment": "UE 5.8 Win64, main integration, configured ROS 2 subscriber",
+          "passCriteria": "10 SensorIds map to distinct configured input/output; expected topic/frame/count and finite intensity verified",
+          "failCriteria": "sensor identity leak, missing subscriber output, or output contract violation",
+          "toleranceDecision": "per-sensor scalar/accuracy tolerance fixed before demo capture under S1/S6 criteria.",
+          "runId": null,
+          "rawPath": null,
+          "blocker": "integration, functional, and A/B gates are not complete."
+        }
+      ]
+    }
+  ]
+}
