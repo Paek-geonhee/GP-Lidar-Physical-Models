@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "kind": "package-consumer-report",
+  "sourceHash": "sha256:390f02b96981fe19893a49e0eb2e450a3b7b451243cd2f86ea08e5f059523624",
+  "manifest": [".codex/hooks.json", ".codex/hooks/gp_tactics_harness_hook.py"],
+  "roots": {
+    "main": {"path":"C:/Users/user/Desktop/GP","branch":"main","role":"main","module":"main"},
+    "noise": {"path":"C:/Users/user/Desktop/GP-noise","branch":"feature/noise-preprocessing","role":"noise","module":"noise"},
+    "divergence": {"path":"C:/Users/user/Desktop/GP-divergence","branch":"feature/divergence-preprocessing","role":"divergence","module":"divergence"},
+    "intensity": {"path":"C:/Users/user/Desktop/GP-intensity","branch":"feature/intensity-preprocessing","role":"intensity","module":"intensity"}
+  },
+  "rawSha256": {
+    ".codex/hooks.json": "355cc8fe722dca433d7aaf8e588fe560c93f1c1666bdcf8b1b6be73d019b6745",
+    ".codex/hooks/gp_tactics_harness_hook.py": "ee3e0950fa92e8643918f536b9506ee7cdec2195bf7f5a274dbbb4424f6b14dd"
+  },
+  "result": "all manifest files present and byte-identical in all four roots; no synchronization admitted",
+  "checks": ["root/branch/role/module identity", "regular non-reparse files", "six raw no-index comparisons exit 0", "absent sentinel exit 1 classified as absence/error", "no managed attach/history operation/mutation"],
+  "cleaner": "AI SLOP CLEANUP REPORT: no files were changed by this goal; no goal-scoped blocking findings.",
+  "limitations": ["existing pre-goal local modifications were preserved", "physical modules, builds, GPU/ROS experiments, and managed attachment were not validated"]
+}

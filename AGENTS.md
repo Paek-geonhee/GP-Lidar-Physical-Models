@@ -13,6 +13,8 @@
 3. [구현 설계](Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md): 데이터·좌표·스레드 계약을 따른다.
 4. [실험 및 판정 기준](Docs/EXPERIMENT_PROTOCOL.md): 기준선과 비교 조건을 고정한다.
 
+병렬 개발은 [Docs/PARALLEL_DEVELOPMENT_CONVENTION.md](Docs/PARALLEL_DEVELOPMENT_CONVENTION.md)의 `GP-PARALLEL-1`을 따른다. `main`이 공통 계약·하네스·훅·통합 경계의 단일 소유자이며, Noise·Divergence·Intensity worktree는 각자 소유 모듈만 변경한다. 공통 파일을 feature worktree에서 임의로 수정하거나 다른 worktree 경로를 직접 변경하지 않는다. 현재 worktree의 역할과 금지 경로는 `.codex/parallel-worktree.json` 및 하네스 훅이 검사한다.
+
 기획 의도는 원문, 현재 동작은 실제 소스·설정, 완료 판정은 검증 기록을 근거로 한다. 오래된 문서와 코드가 다르면 차이를 기록하고 관련 문서를 갱신한다. 제안 클래스·API·측정 수치를 이미 구현되었거나 측정된 것으로 쓰지 않는다.
 
 ## 현재 개발 방향

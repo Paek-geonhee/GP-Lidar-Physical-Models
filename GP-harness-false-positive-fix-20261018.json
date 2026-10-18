@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "kind": "harness-behavior-fix",
+  "scope": [".codex/hooks/gp_tactics_harness_hook.py", "Scripts/test_gp_tactics_harness_hook.py"],
+  "worktreePropagation": ["GP", "GP-noise", "GP-divergence", "GP-intensity"],
+  "hookSha256": "e65d5ef5fd1e0cd228869013d92f261cdfc743c8d1d91c4fa3808a7ec32fcea7",
+  "changes": [
+    "extract actual mutation operands instead of scanning arbitrary command payload text",
+    "canonicalize relative and absolute paths against the event worktree root",
+    "check Python literal file writes and PowerShell path/redirection targets",
+    "emit structured deny diagnostics without changing the permission envelope"
+  ],
+  "verification": {
+    "command": "python -m unittest Scripts.test_gp_tactics_harness_hook -v",
+    "testsPassed": 8,
+    "pyCompile": "passed",
+    "liveMatrix": {
+      "payloadContainingContentAndOutputWords": "allowed",
+      "ownedAbsolutePath": "allowed",
+      "protectedContentPath": "denied"
+    },
+    "allFourHookHashesMatch": true
+  },
+  "limitations": [
+    "This remains an error-prevention hook, not a shell security sandbox.",
+    "Session writable-root/filesystem permission mismatch is separate from command-payload false positives.",
+    "No physical-model implementation, Unreal/GPU/ROS execution, or Sim-to-Real validation was performed."
+  ]
+}
