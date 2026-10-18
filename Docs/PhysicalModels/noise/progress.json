@@ -1,0 +1,535 @@
+{
+  "schemaVersion": 1,
+  "policyId": "GP-PARALLEL-1",
+  "module": "noise",
+  "worktree": "C:/Users/user/Desktop/GP-noise",
+  "branch": "feature/noise-preprocessing",
+  "updatedAt": "2026-10-18T15:38:03+09:00",
+  "stages": [
+    {
+      "id": "N-00",
+      "title": "기존 실행 기준선 조사",
+      "status": "[구현]",
+      "owner": "Noise (소스 확인)",
+      "dependsOn": [],
+      "preconditions": [
+        "없음"
+      ],
+      "outputs": [
+        "독립·통합 native graph와 설정 상태를 04 계획서에 기록"
+      ],
+      "allowedPaths": [
+        "Docs/PhysicalModels/noise"
+      ],
+      "blocker": null,
+      "remaining": [
+        "소스 상태가 바뀌면 근거 재대조"
+      ],
+      "evidence": [
+        {
+          "path": "Docs/PhysicalModels/noise/04_noise_integrated-implementation-plan.md",
+          "scope": "documentation",
+          "claim": "현재 native graph/API 선언 및 미연결 상태를 문서에 출처와 함께 정리함",
+          "runId": null,
+          "rawPath": null
+        }
+      ],
+      "tests": [
+        {
+          "id": "N-SRC-01",
+          "title": "기준선 소스 확인",
+          "state": "not_run",
+          "implemented": false,
+          "command": "rg -n \"AngularNoise|DistanceNoise|RGL_FIELD_RAY_IDX_U32|CaptureSequence\" Plugins/RGLUnreal/Source/RGLUnreal",
+          "environment": "소스 정적 확인; GPU 불필요",
+          "passCriteria": "문서의 현재 구현 주장과 소스가 일치",
+          "failCriteria": "출처 불일치면 상태를 보류로 낮추고 문서 정정",
+          "tolerance": "해당 없음; 물리 모델 tolerance 아님",
+          "runId": null,
+          "rawPath": null
+        }
+      ]
+    },
+    {
+      "id": "N-01",
+      "title": "Noise 계약 확정",
+      "status": "[보류]",
+      "owner": "main 공통 계약; Noise 하위 모델 제안",
+      "dependsOn": [
+        "N-00"
+      ],
+      "preconditions": [
+        "main 공통 결정",
+        "Noise 01/02 정합"
+      ],
+      "outputs": [
+        "안정 ID·단위·seed·zero·오류·tolerance 승인 기록"
+      ],
+      "allowedPaths": [
+        "Docs/PhysicalModels/noise"
+      ],
+      "blocker": "StableSensorId/CaptureSequence 발급, cm/m·원점, ReturnOccurrence·correlation, tolerance 미확정",
+      "remaining": [
+        "main handoff에서 공통 tuple·field·tolerance 승인"
+      ],
+      "evidence": [
+        {
+          "path": "Docs/PhysicalModels/noise/04_noise_integrated-implementation-plan.md",
+          "scope": "documentation",
+          "claim": "미결정 계약과 확정 게이트를 기록함",
+          "runId": null,
+          "rawPath": null
+        }
+      ],
+      "tests": [
+        {
+          "id": "N-CON-01",
+          "title": "계약 리뷰",
+          "state": "not_run",
+          "implemented": false,
+          "command": "git diff --check; main 계약 표와 Noise 01/02 대조",
+          "environment": "문서 리뷰",
+          "passCriteria": "main 승인·공통 문서 링크 정합",
+          "failCriteria": "식별자/단위/정책 모호성이 남으면 blocked",
+          "tolerance": "N-01에서 N-05/N-06 전 동결",
+          "runId": null,
+          "rawPath": null
+        },
+        {
+          "id": "N-CON-02",
+          "title": "seed 직렬화 vector 검토",
+          "state": "not_run",
+          "implemented": false,
+          "command": null,
+          "environment": "순수 metadata vector; 구현 전",
+          "passCriteria": "같은 key 재현, 각 key 축 변경 구분",
+          "failCriteria": "충돌/불안정 직렬화",
+          "tolerance": "N-01 승인 시 고정",
+          "runId": null,
+          "rawPath": null
+        }
+      ]
+    },
+    {
+      "id": "N-02",
+      "title": "순수 CPU Noise 계산과 단위 시험",
+      "status": "[계획]",
+      "owner": "Noise",
+      "dependsOn": [
+        "N-01"
+      ],
+      "preconditions": [
+        "N-01 계약 승인"
+      ],
+      "outputs": [
+        "Noise 전용 계산 구현 및 unit automation"
+      ],
+      "allowedPaths": [
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLNoisePreprocessor.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLNoise",
+        "Docs/PhysicalModels/noise"
+      ],
+      "blocker": "구현 전; 공통 계산 계약 미승인",
+      "remaining": [
+        "angular-ray, angular-hitpoint, distance 순수 계산과 불변식 test 구현"
+      ],
+      "evidence": [
+        {
+          "path": "Docs/PhysicalModels/noise/04_noise_integrated-implementation-plan.md",
+          "scope": "documentation",
+          "claim": "구현 및 시험 계획만 기록함",
+          "runId": null,
+          "rawPath": null
+        }
+      ],
+      "tests": [
+        {
+          "id": "N-UT-01",
+          "title": "disabled/zero identity",
+          "state": "not_run",
+          "implemented": false,
+          "command": "<UE58>/Engine/Binaries/Win64/UnrealEditor-Cmd.exe GP.uproject -NullRHI -unattended -ExecCmds=\"Automation RunTests RGL.Noise; Quit\" -TestExit=\"Automation Test Queue Empty\"",
+          "environment": "Win64 UE 5.8 Editor; 미실행 제안",
+          "passCriteria": "입력 ray/hit와 metadata identity",
+          "failCriteria": "입력 변경 또는 metadata 손실",
+          "tolerance": "N-01 동결",
+          "runId": null,
+          "rawPath": null
+        },
+        {
+          "id": "N-UT-02",
+          "title": "결정적 key 반복·축 변경",
+          "state": "not_run",
+          "implemented": false,
+          "command": null,
+          "environment": "UE automation; 미구현",
+          "passCriteria": "같은 key 반복 일치, key component 차이는 vector 검토로 확인",
+          "failCriteria": "순서/thread 의존",
+          "tolerance": "정확한 RNG vector는 N-01 승인",
+          "runId": null,
+          "rawPath": null
+        },
+        {
+          "id": "N-UT-03",
+          "title": "angular 표본 평균/표준편차",
+          "state": "not_run",
+          "implemented": false,
+          "command": null,
+          "environment": "UE automation; 미구현",
+          "passCriteria": "사전 동결한 표본 통계 구간 내",
+          "failCriteria": "구간 밖 또는 분포 편향",
+          "tolerance": "N-01에서 표본수와 통계별 기준 동결",
+          "runId": null,
+          "rawPath": null
+        },
+        {
+          "id": "N-UT-04",
+          "title": "hitpoint XYZ/distance/miss 동기",
+          "state": "not_run",
+          "implemented": false,
+          "command": null,
+          "environment": "UE automation; 미구현",
+          "passCriteria": "거리 norm·원점·ray ID 보존",
+          "failCriteria": "miss 승격·좌표 불일치",
+          "tolerance": "N-01에서 단위별 float 기준 동결",
+          "runId": null,
+          "rawPath": null
+        },
+        {
+          "id": "N-UT-05",
+          "title": "거리 편향·거리 의존 sigma",
+          "state": "not_run",
+          "implemented": false,
+          "command": null,
+          "environment": "UE automation; 미구현",
+          "passCriteria": "근/원거리 분포가 사전 구간 내, finite/nonnegative",
+          "failCriteria": "NaN/inf·음수·구간 밖",
+          "tolerance": "N-01 동결",
+          "runId": null,
+          "rawPath": null
+        }
+      ]
+    },
+    {
+      "id": "N-03",
+      "title": "main interface handoff",
+      "status": "[보류]",
+      "owner": "Noise 제안; main 승인; Divergence 후보 협의",
+      "dependsOn": [
+        "N-01",
+        "N-02"
+      ],
+      "preconditions": [
+        "N-01 승인",
+        "N-02 코드 리뷰"
+      ],
+      "outputs": [
+        "공통 adapter 입력/출력·field map 및 metadata vector 승인"
+      ],
+      "allowedPaths": [
+        "Docs/PhysicalModels/noise (제안 전달만)"
+      ],
+      "blocker": "공통 FRGL types와 adapter는 main 소유이며 ReturnOccurrence 의미·candidate order 미결정",
+      "remaining": [
+        "strongest/final과 Intensity 순서, candidate tie/duplicate, return Noise correlation, raw yield/publisher field handoff"
+      ],
+      "evidence": [
+        {
+          "path": "Docs/PhysicalModels/noise/04_noise_integrated-implementation-plan.md",
+          "scope": "documentation",
+          "claim": "main에 전달할 미결정 사항을 목록화함",
+          "runId": null,
+          "rawPath": null
+        }
+      ],
+      "tests": [
+        {
+          "id": "N-HO-01",
+          "title": "공통 API/field map review",
+          "state": "not_run",
+          "implemented": false,
+          "command": null,
+          "environment": "main + Noise + Divergence design review",
+          "passCriteria": "types/fields/ownership 승인",
+          "failCriteria": "누락 field 또는 role 충돌",
+          "tolerance": "정확한 key equality",
+          "runId": null,
+          "rawPath": null
+        },
+        {
+          "id": "N-HO-02",
+          "title": "중복 ray index/ReturnOccurrence vectors",
+          "state": "not_run",
+          "implemented": false,
+          "command": null,
+          "environment": "synthetic metadata; 미구현",
+          "passCriteria": "센서/ray/sample/occurrence를 정확히 복원",
+          "failCriteria": "오귀속·비결정 순서",
+          "tolerance": "metadata exact",
+          "runId": null,
+          "rawPath": null
+        }
+      ]
+    },
+    {
+      "id": "N-04",
+      "title": "main 공통 adapter 및 독립/통합 연결",
+      "status": "[보류]",
+      "owner": "main 단일 소유; Noise helper owner",
+      "dependsOn": [
+        "N-03"
+      ],
+      "preconditions": [
+        "N-03 interface 승인",
+        "Scene lifecycle 결정"
+      ],
+      "outputs": [
+        "FeaturePath 분기, compact sidecar 재매핑, 결과 fields/publish"
+      ],
+      "allowedPaths": [
+        "main 통합 경계; Noise는 Noise helper/test만"
+      ],
+      "blocker": "공통 subsystem·RGL field·publisher 코드는 Noise 소유가 아님",
+      "remaining": [
+        "main adapter 구현 후 Noise와 shared regression 연결"
+      ],
+      "evidence": [
+        {
+          "path": "Docs/PhysicalModels/noise/04_noise_integrated-implementation-plan.md",
+          "scope": "documentation",
+          "claim": "공통 adapter는 main 단일 owner임을 기록함",
+          "runId": null,
+          "rawPath": null
+        }
+      ],
+      "tests": [
+        {
+          "id": "N-AD-01",
+          "title": "native/CPU FeaturePath 상호 배타",
+          "state": "not_run",
+          "implemented": false,
+          "command": "<UE58>/Engine/Binaries/Win64/UnrealEditor-Cmd.exe GP.uproject -NullRHI -unattended -ExecCmds=\"Automation RunTests RGL.Noise.Adapter; Quit\" -TestExit=\"Automation Test Queue Empty\"",
+          "environment": "Win64 UE 5.8 Editor; 미실행 제안",
+          "passCriteria": "출력별 하나의 Noise 경로",
+          "failCriteria": "중복 Noise 적용",
+          "tolerance": "feature path exact",
+          "runId": null,
+          "rawPath": null
+        },
+        {
+          "id": "N-AD-02",
+          "title": "compact remap 및 repeated ray index",
+          "state": "not_run",
+          "implemented": false,
+          "command": null,
+          "environment": "RGL result + immutable sidecar",
+          "passCriteria": "센서/ray/sample/return 재매핑 exact",
+          "failCriteria": "배열 순서로 추정하거나 오귀속",
+          "tolerance": "metadata exact",
+          "runId": null,
+          "rawPath": null
+        },
+        {
+          "id": "N-AD-03",
+          "title": "DropNewest depth 1",
+          "state": "not_run",
+          "implemented": false,
+          "command": null,
+          "environment": "async integration",
+          "passCriteria": "busy capture drop 및 completed/dropped count 일치",
+          "failCriteria": "queue policy drift",
+          "tolerance": "count exact",
+          "runId": null,
+          "rawPath": null
+        },
+        {
+          "id": "N-AD-04",
+          "title": "Scene/graph lifecycle",
+          "state": "not_run",
+          "implemented": false,
+          "command": null,
+          "environment": "async integration and world shutdown",
+          "passCriteria": "in-flight graph 변경/파괴 없음, process-global 순서 보장",
+          "failCriteria": "use-after-free/race/scene mutation",
+          "tolerance": "no lifetime violation",
+          "runId": null,
+          "rawPath": null
+        }
+      ]
+    },
+    {
+      "id": "N-05",
+      "title": "기능·분포·경계 회귀",
+      "status": "[계획]",
+      "owner": "Noise tests; main integration baseline",
+      "dependsOn": [
+        "N-02",
+        "N-04"
+      ],
+      "preconditions": [
+        "N-01 tolerance 동결",
+        "N-04 adapter 통과"
+      ],
+      "outputs": [
+        "plane/edge/thin-target raw hit와 통계 report"
+      ],
+      "allowedPaths": [
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLNoise",
+        "Docs/PhysicalModels/noise"
+      ],
+      "blocker": "물리 계산·adapter 미구현",
+      "remaining": [
+        "10 sensor, plane, edge, range-dependent samples run"
+      ],
+      "evidence": [
+        {
+          "path": "Docs/PhysicalModels/noise/04_noise_integrated-implementation-plan.md",
+          "scope": "documentation",
+          "claim": "test IDs와 판정 절차만 제안함",
+          "runId": null,
+          "rawPath": null
+        }
+      ],
+      "tests": [
+        {
+          "id": "N-FN-01",
+          "title": "평면 표적 angular-ray 통계",
+          "state": "not_run",
+          "implemented": false,
+          "command": null,
+          "environment": "UE5.8 scene and fixed ray pattern",
+          "passCriteria": "각 센서 분포가 N-01 기준 내",
+          "failCriteria": "표본 통계 편향",
+          "tolerance": "N-01 freeze",
+          "runId": null,
+          "rawPath": null
+        },
+        {
+          "id": "N-FN-02",
+          "title": "angular-hitpoint 표면 이탈/거리 동기",
+          "state": "not_run",
+          "implemented": false,
+          "command": null,
+          "environment": "plane target",
+          "passCriteria": "예상 가능한 표면 이탈, XYZ/distance sync",
+          "failCriteria": "원점/거리 불일치",
+          "tolerance": "N-01 freeze",
+          "runId": null,
+          "rawPath": null
+        },
+        {
+          "id": "N-FN-03",
+          "title": "근·원거리 distance sigma",
+          "state": "not_run",
+          "implemented": false,
+          "command": null,
+          "environment": "range-stratified target",
+          "passCriteria": "거리별 분산 구간 내",
+          "failCriteria": "거리 의존성 불일치",
+          "tolerance": "N-01 freeze",
+          "runId": null,
+          "rawPath": null
+        },
+        {
+          "id": "N-FN-04",
+          "title": "가는 표적·경계 miss/hit",
+          "state": "not_run",
+          "implemented": false,
+          "command": null,
+          "environment": "thin target and edge",
+          "passCriteria": "분류/공간 통계가 사전 기준 내",
+          "failCriteria": "miss를 hit로 생성 또는 경계 편향",
+          "tolerance": "N-01 freeze",
+          "runId": null,
+          "rawPath": null
+        },
+        {
+          "id": "N-FN-05",
+          "title": "10센서 parameter 차이와 seed 독립성",
+          "state": "not_run",
+          "implemented": false,
+          "command": null,
+          "environment": "10 sensor demo",
+          "passCriteria": "센서별 차이가 통계적으로 구별되고 반복 재현",
+          "failCriteria": "센서 오귀속/동일 출력/재현 실패",
+          "tolerance": "N-01 freeze",
+          "runId": null,
+          "rawPath": null
+        },
+        {
+          "id": "N-FN-06",
+          "title": "miss/invalid/NaN/inf 처리",
+          "state": "not_run",
+          "implemented": false,
+          "command": null,
+          "environment": "unit and integration tests",
+          "passCriteria": "정의한 오류 정책대로 identity/reject",
+          "failCriteria": "유효 hit로 승격 또는 비정상 값 누출",
+          "tolerance": "N-01 contract exact",
+          "runId": null,
+          "rawPath": null
+        }
+      ]
+    },
+    {
+      "id": "N-06",
+      "title": "독립/통합 A/B·성능·10센서 데모",
+      "status": "[보류]",
+      "owner": "main protocol/integration; Noise 결과 해석",
+      "dependsOn": [
+        "N-05"
+      ],
+      "preconditions": [
+        "기능 통과",
+        "main protocol에 I-C/U-C 조합 승인"
+      ],
+      "outputs": [
+        "run별 raw data, 통계와 GPU 완료시간, subscriber evidence"
+      ],
+      "allowedPaths": [
+        "새 run-ID별 raw directory; 기존 raw 덮어쓰기 금지"
+      ],
+      "blocker": "I-C 비교군/조합과 main protocol 판정 기준 미승인",
+      "remaining": [
+        "I-C 및 조합 조건 추가, same-GPU serial protocol 확정, A/B 실행"
+      ],
+      "evidence": [
+        {
+          "path": "Docs/PhysicalModels/noise/04_noise_integrated-implementation-plan.md",
+          "scope": "documentation",
+          "claim": "측정 계획과 unresolved main handoff를 기록함",
+          "runId": null,
+          "rawPath": null
+        }
+      ],
+      "tests": [
+        {
+          "id": "N-AB-01",
+          "title": "independent/unified zero/native/CPU matrix",
+          "state": "not_run",
+          "implemented": false,
+          "command": "Scripts\\Run-RGLFpsBenchmark.cmd",
+          "environment": "UE5.8 Win64; same GPU sequential runs; protocol required",
+          "passCriteria": "A/B cells and protocol threshold met",
+          "failCriteria": "condition mismatch, missing cell, or threshold fail",
+          "tolerance": "main must freeze before run",
+          "runId": null,
+          "rawPath": null
+        },
+        {
+          "id": "N-PF-01",
+          "title": "10 sensor performance and publication",
+          "state": "not_run",
+          "implemented": false,
+          "command": "Scripts\\Run-RGLSceneTests.cmd",
+          "environment": "RGL.* full suite includes FPS; verify inner command before use",
+          "passCriteria": "warmup/repeats, GPU completion, drops, p95/p99, subscriber frame/topic/count recorded",
+          "failCriteria": "submit-only timing, raw loss, or incomplete receive evidence",
+          "tolerance": "EXPERIMENT_PROTOCOL/main approval",
+          "runId": null,
+          "rawPath": null
+        }
+      ]
+    }
+  ]
+}
