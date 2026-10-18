@@ -9,6 +9,7 @@
 3. [SENSOR_MODEL_IMPLEMENTATION_PLAN.md](SENSOR_MODEL_IMPLEMENTATION_PLAN.md) — 센서 특성 모델의 데이터·좌표·스레드 계약
 4. [EXPERIMENT_PROTOCOL.md](EXPERIMENT_PROTOCOL.md) — 비교 조건, 측정 방법과 판정 기준
 5. [PROJECT_TACTICS_SOURCE.md](PROJECT_TACTICS_SOURCE.md) — 기획 원문 존재 여부와 근거 추적 상태
+6. [PARALLEL_DEVELOPMENT_CONVENTION.md](PARALLEL_DEVELOPMENT_CONVENTION.md) — 세 physical-model worktree의 역할·hand-off·동기화 규약
 
 ## 현황 판정 규칙
 
