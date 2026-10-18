@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "policyId": "GP-PARALLEL-1",
+  "role": "main",
+  "branch": "main",
+  "module": null,
+  "ownedPaths": [
+    "AGENTS.md",
+    "Docs/PARALLEL_DEVELOPMENT_CONVENTION.md",
+    "Docs/PROJECT_STATUS.md",
+    "Docs/PROJECT_ROADMAP.md",
+    "Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md",
+    "Docs/EXPERIMENT_PROTOCOL.md",
+    ".codex/hooks.json",
+    ".codex/hooks/gp_tactics_harness_hook.py",
+    ".codex/skills"
+  ],
+  "sharedPaths": [],
+  "forbiddenPaths": []
+}
