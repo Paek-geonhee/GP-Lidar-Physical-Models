@@ -1,0 +1,403 @@
+{
+  "branch": "feature/divergence-preprocessing",
+  "featurePath": [
+    "zero",
+    "common-native",
+    "sensor-cpu"
+  ],
+  "module": "divergence",
+  "physicalModelValidation": "not_run",
+  "policyId": "GP-PARALLEL-1",
+  "rawPath": null,
+  "runId": null,
+  "schemaVersion": 1,
+  "stages": [
+    {
+      "acceptance": [
+        "공통 owner와 versioned interface 합의"
+      ],
+      "allowedPaths": [
+        "main: Docs 공통 계약, RGLUnifiedLidarSubsystem.*, shared tests"
+      ],
+      "dependsOn": [],
+      "evidence": [
+        "Docs/PARALLEL_DEVELOPMENT_CONVENTION.md:48-57"
+      ],
+      "id": "DVG-S0",
+      "inputs": [
+        "CaptureKey, RayKey, ReturnKey, ReturnOccurrence, FeaturePath"
+      ],
+      "outputs": [
+        "승인된 sidecar/field/publisher interface"
+      ],
+      "owner": "main",
+      "preconditions": [
+        "GP-PARALLEL-1 소비자/생산자 합의"
+      ],
+      "status": "[보류]",
+      "tests": [
+        {
+          "blockedReason": "Divergence는 공통 adapter와 shared fields를 수정할 수 없음",
+          "content": "main이 compact sidecar 소비자와 raw/publisher fields를 승인했는지 확인",
+          "environment": "main branch review",
+          "failCriteria": "Divergence가 공통 adapter/field를 임의 변경하거나 계약이 불완전함",
+          "id": "DVG.Contract.Handoff",
+          "passCriteria": "key·단위·owner·수명·failure semantics가 버전과 함께 승인됨",
+          "runCommand": "수동 review 후 승인된 interface test ID 실행",
+          "status": "blocked",
+          "toleranceDecision": "수치 허용오차 없음; key exactness를 계약으로 고정"
+        }
+      ],
+      "title": "공통 key·field·adapter handoff",
+      "toleranceGate": "API·key 의미를 테스트 등록 전에 동결"
+    },
+    {
+      "acceptance": [
+        "source와 tests를 확인해 실제 구현 범위를 분리 기록"
+      ],
+      "allowedPaths": [
+        "Docs/PhysicalModels/divergence/**"
+      ],
+      "dependsOn": [],
+      "evidence": [
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLDivergencePreprocessor.h",
+        "Docs/PROJECT_STATUS.md:47-51; 대응 Private .cpp는 없음"
+      ],
+      "id": "DVG-REF",
+      "inputs": [
+        "FRGLDivergencePreprocessSettings",
+        "FRGLPhysicalRay"
+      ],
+      "outputs": [
+        "현재 공개 선언 확인; sample 계산/연결 완료로 간주하지 않음"
+      ],
+      "owner": "Divergence",
+      "preconditions": [
+        "기존 FRGLPhysicalRay/settings 계약 읽기"
+      ],
+      "status": "[구현]",
+      "tests": [
+        {
+          "content": "헤더 선언·실제 구현 파일·등록 자동화 test를 대조",
+          "environment": "정적 source inspection",
+          "failCriteria": "선언만으로 실행 가능한 구현/검증을 주장",
+          "id": "DVG.Ref.DeclarationAudit",
+          "passCriteria": "선언·구현·검증 범위를 별도 보고",
+          "runCommand": "Get-Content Public/RGLDivergencePreprocessor.h; Test-Path Private/RGLDivergencePreprocessor.cpp",
+          "status": "not_run",
+          "toleranceDecision": "수치 tolerance 적용 안 함"
+        }
+      ],
+      "title": "참조 타입 선언의 현재 근거",
+      "toleranceGate": "해당 없음: 문서화된 타입/선언만 확인"
+    },
+    {
+      "acceptance": [
+        "zero identity exact",
+        "동일 입력/key/seed 결정론",
+        "실제 query 외 hit 생성 없음"
+      ],
+      "allowedPaths": [
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLDivergencePreprocessor.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergencePreprocessor.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/**"
+      ],
+      "dependsOn": [
+        "DVG-S0"
+      ],
+      "evidence": [
+        "Docs/PhysicalModels/divergence/01_divergence_research-plan.md:86-115",
+        "Docs/PhysicalModels/divergence/02_divergence_core-concepts.md:13-46"
+      ],
+      "id": "DVG-S1",
+      "inputs": [
+        "sensor-local base ray, capture settings, stable ID/seed"
+      ],
+      "outputs": [
+        "center index 0, supplemental rays, RayKey sidecar"
+      ],
+      "owner": "Divergence",
+      "preconditions": [
+        "S0 key/unit 합의",
+        "angle convention과 sampling policy freeze"
+      ],
+      "status": "[계획]",
+      "tests": [
+        {
+          "content": "disabled 또는 H=V=0에서 한 center ray와 metadata 보존",
+          "environment": "UE 5.8 Editor automation; 아직 test 미등록",
+          "failCriteria": "sample 누락/증가 또는 입력/key 변경",
+          "id": "DVG.Ref.ZeroIdentity",
+          "passCriteria": "sample count=1, sample index=0, 입력 ray/key/range 유지",
+          "runCommand": "Automation RunTests RGL.Divergence.Ref.ZeroIdentity",
+          "status": "not_run",
+          "toleranceDecision": "count/key exact; 방향 float tolerance는 등록 전 수치 고정"
+        },
+        {
+          "content": "같은 key/seed 입력의 sample directions/sidecar 반복 동일",
+          "environment": "순수 CPU automation; 아직 test 미등록",
+          "failCriteria": "순서·방향·metadata 차이",
+          "id": "DVG.Ref.Determinism",
+          "passCriteria": "고정 seed 결과가 byte/value 동일",
+          "runCommand": "Automation RunTests RGL.Divergence.Ref.Determinism",
+          "status": "not_run",
+          "toleranceDecision": "동일 seed 재실행 exact"
+        }
+      ],
+      "title": "center + supplemental reference samples",
+      "toleranceGate": "test registration 전 방향 norm/float tolerance freeze; zero identity count/key exact"
+    },
+    {
+      "acceptance": [
+        "배열 위치 추정 금지",
+        "누락/잘못된 sensor mapping 0건",
+        "동일 ray index 복수 occurrence 구분"
+      ],
+      "allowedPaths": [
+        "Divergence 전용 public/private/test 경로"
+      ],
+      "dependsOn": [
+        "DVG-S1"
+      ],
+      "evidence": [
+        "Docs/PARALLEL_DEVELOPMENT_CONVENTION.md:49-57",
+        "Docs/PhysicalModels/divergence/02_divergence_core-concepts.md:48-62"
+      ],
+      "id": "DVG-S2",
+      "inputs": [
+        "emitted ray list, RayKey sidecar, compact fields"
+      ],
+      "outputs": [
+        "RGL_FIELD_RAY_IDX_U32 기반 RayKey와 ReturnOccurrence remap"
+      ],
+      "owner": "Divergence",
+      "preconditions": [
+        "S1 sample key 확정",
+        "main이 immutable sidecar consumer 제공"
+      ],
+      "status": "[계획]",
+      "tests": [
+        {
+          "content": "compact 순서를 섞고 동일 ray index 반복을 넣어 sidecar remap 확인",
+          "environment": "UE/RGL integration; 제안 test ID, 미등록",
+          "failCriteria": "offset 추정, key 충돌/누락, sensor 오귀속",
+          "id": "DVG.Remap.Compact",
+          "passCriteria": "모든 결과 key가 원 capture/sample로 복원되고 occurrence가 유일",
+          "runCommand": "Automation RunTests RGL.Divergence.Remap.Compact",
+          "status": "not_run",
+          "toleranceDecision": "정수 key 및 occurrence exact"
+        }
+      ],
+      "title": "emitted ray sidecar와 compact remap",
+      "toleranceGate": "key와 occurrence exact; occurrence ordering fixture를 test 전 확정"
+    },
+    {
+      "acceptance": [
+        "복제 hit 금지",
+        "pending drain 뒤 handle 안전",
+        "miss→hit 승격 금지"
+      ],
+      "allowedPaths": [
+        "Divergence 전용 source/tests; shared Scene은 main만"
+      ],
+      "dependsOn": [
+        "DVG-S2"
+      ],
+      "evidence": [
+        "Docs/PROJECT_STATUS.md:81-84",
+        "Docs/PhysicalModels/divergence/01_divergence_research-plan.md:72-84"
+      ],
+      "id": "DVG-S3",
+      "inputs": [
+        "emitted rays, stable sidecar, shared Scene"
+      ],
+      "outputs": [
+        "실제 intersection hit/miss, distance/entity/raw fields"
+      ],
+      "owner": "Divergence + main Scene owner",
+      "preconditions": [
+        "S2 remap",
+        "process-global Scene update/run/release 순서와 drain 확정"
+      ],
+      "status": "[계획]",
+      "tests": [
+        {
+          "blockedReason": "S1/S2 미구현; numeric geometry tolerance 미확정",
+          "content": "얇은 전경과 후면 표적을 두어 supplemental rays의 실제 entity/distance 후보 확인",
+          "environment": "UE 5.8, RGL 0.21, GPU scene query; 제안 test ID, 미등록",
+          "failCriteria": "한 hit 복제, 숨은 표면 합성, 잘못된 entity 또는 허용오차 초과",
+          "id": "DVG.Scene.RealCandidates",
+          "passCriteria": "실제 Scene hit만 보존하고 geometry tolerance 내 entity/distance 일치",
+          "runCommand": "Automation RunTests RGL.Divergence.Scene.RealCandidates",
+          "status": "blocked",
+          "toleranceDecision": "실측 baseline/floating precision에서 fixture 작성 전 확정"
+        }
+      ],
+      "title": "실제 Scene candidates와 수명",
+      "toleranceGate": "distance/position/entity tolerance를 baseline 반복정밀도와 RGL field precision 측정 후 fixture 전에 기록"
+    },
+    {
+      "acceptance": [
+        "출력 수 ≤ 실제 후보 수",
+        "후보 부족 시 synthetic return 없음",
+        "stable deterministic tie"
+      ],
+      "allowedPaths": [
+        "Divergence 전용 source/tests; shared ReturnMode/field은 main"
+      ],
+      "dependsOn": [
+        "DVG-S3"
+      ],
+      "evidence": [
+        "Docs/PhysicalModels/divergence/02_divergence_core-concepts.md:62-72",
+        "Docs/PARALLEL_DEVELOPMENT_CONVENTION.md:54-58"
+      ],
+      "id": "DVG-S4",
+      "inputs": [
+        "RayKey별 실제 hit candidates, distance/entity, 필요한 raw fields"
+      ],
+      "outputs": [
+        "First/Last/Second/dual 후보 선택, 각 ReturnKey, FeaturePath"
+      ],
+      "owner": "Divergence; Strongest handoff to main + Intensity",
+      "preconditions": [
+        "실제 candidate 집합",
+        "ReturnKey/ReturnOccurrence 계약",
+        "duplicate/tie 규칙 합의"
+      ],
+      "status": "[보류]",
+      "tests": [
+        {
+          "blockedReason": "duplicate/tie policy 미결정",
+          "content": "후보 수가 다른 원 ray에서 First/Last/dual과 occurrence identity 확인",
+          "environment": "UE/RGL candidate integration; 제안 test ID",
+          "failCriteria": "숨은 return 합성 또는 duplicate/tie 불안정",
+          "id": "DVG.Return.Grouping",
+          "passCriteria": "존재 후보만 선택하고 key/type deterministic",
+          "runCommand": "Automation RunTests RGL.Divergence.Return.Grouping",
+          "status": "blocked",
+          "toleranceDecision": "exact identity; tie epsilon은 합의 이후"
+        },
+        {
+          "blockedReason": "Strongest field ownership, material/reflection 우선순위와 선택 시점 handoff 필요",
+          "content": "authoritative intensity field로 Strongest 선택 우선순위 확인",
+          "environment": "main + Intensity integration; 제안 test ID",
+          "failCriteria": "미정 field 또는 winner 불일치",
+          "id": "DVG.Return.Strongest",
+          "passCriteria": "같은 후보 집합에서 합의한 intensity field로 안정 선택",
+          "runCommand": "Automation RunTests RGL.Divergence.Return.Strongest",
+          "status": "blocked",
+          "toleranceDecision": "field/quantization rule을 fixture 전에 결정"
+        }
+      ],
+      "title": "candidate grouping과 return policy",
+      "toleranceGate": "key/type/count exact; float 거리 동률 epsilon과 duplicate priority를 test 전에 결정"
+    },
+    {
+      "acceptance": [
+        "native와 CPU 특성 배타",
+        "sensor/ray/output field 재분배 오류 0건",
+        "DropNewest depth1"
+      ],
+      "allowedPaths": [
+        "main unified subsystem/adapter/config/tests only"
+      ],
+      "dependsOn": [
+        "DVG-S0",
+        "DVG-S4"
+      ],
+      "evidence": [
+        "Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md:50-65",
+        "Docs/PARALLEL_DEVELOPMENT_CONVENTION.md:60-85"
+      ],
+      "id": "DVG-S5",
+      "inputs": [
+        "sensor captures, FeaturePath, candidate records and fields"
+      ],
+      "outputs": [
+        "unified graph result, PointCloud and ROS2 fields, per-sensor topic/frame"
+      ],
+      "owner": "main",
+      "preconditions": [
+        "S0/S4 handoff",
+        "Noise angular-ray→Divergence ordering",
+        "Intensity after candidate selection"
+      ],
+      "status": "[보류]",
+      "tests": [
+        {
+          "blockedReason": "main 단일 adapter 소유권과 publisher field handoff 대기",
+          "content": "raw ray/return field에서 PointCloud 및 ROS2 publisher까지 key/point count/frame/topic 분리 확인",
+          "environment": "UE Editor + ROS2 Jazzy subscriber; 미구현",
+          "failCriteria": "field 소실, sensor mixing, FeaturePath 중복",
+          "id": "DVG.Unified.PublisherFields",
+          "passCriteria": "capture/run ID와 frame/timestamp/count/topic이 일치",
+          "runCommand": "main이 승인한 RGL unified automation filter 실행",
+          "status": "blocked",
+          "toleranceDecision": "key/count/topic exact; timestamp tolerance는 protocol에 명시"
+        }
+      ],
+      "title": "unified adapter와 raw/publisher fields",
+      "toleranceGate": "field/key exact; publisher count/frame/timestamp protocol을 integration run 전에 freeze"
+    },
+    {
+      "acceptance": [
+        "key mapping error 0",
+        "protocol geometry/scan-drop gates pass",
+        "median/p95/p99 and variance reported"
+      ],
+      "allowedPaths": [
+        "run-ID scoped report/raw data path; never overwrite"
+      ],
+      "dependsOn": [
+        "DVG-S5"
+      ],
+      "evidence": [
+        "Docs/EXPERIMENT_PROTOCOL.md:34-46, 81-102, 141-148",
+        "Docs/PhysicalModels/divergence/02_divergence_core-concepts.md:174-176"
+      ],
+      "id": "DVG-S6",
+      "inputs": [
+        "I-N, I-C, U-Z, U-C outputs; run manifest"
+      ],
+      "outputs": [
+        "accuracy/performance summaries and immutable raw data by run ID"
+      ],
+      "owner": "main + module owners",
+      "preconditions": [
+        "S5 feature tests passed",
+        "test scene and numeric tolerance frozen",
+        "GPU scheduling policy agreed"
+      ],
+      "status": "[보류]",
+      "tests": [
+        {
+          "blockedReason": "unified adapter, I-C/U-C conditions, tolerance, GPU sequential scheduling remain undecided",
+          "content": "independent CPU candidate path versus unified CPU candidate path under identical scene/profile",
+          "environment": "UE 5.8, RGL 0.21, CUDA 12.8, OptiX 7.2, ROS2 Jazzy; 10s warm-up, 30-60s, >=3 repeats per condition",
+          "failCriteria": "any key remap error or threshold miss",
+          "id": "DVG.AB.I-C-U-C",
+          "passCriteria": "pre-registered geometric/key/scan-drop tolerance passes; raw and manifest preserved",
+          "runCommand": "approved run-specific experiment command; not yet defined",
+          "status": "blocked",
+          "toleranceDecision": "numeric tolerances and dropped-scan rate freeze before run"
+        },
+        {
+          "blockedReason": "main must decide GPU serialization policy, batching and timing instrumentation",
+          "content": "sequential GPU completion/readback and CPU preprocessing/postprocessing timings; never treat graph enqueue as GPU completion",
+          "environment": "same hardware/software manifest; GPU jobs serialized",
+          "failCriteria": "enqueue-only timing reported as completed GPU time or raw data missing",
+          "id": "DVG.AB.SequentialGPU",
+          "passCriteria": "separate queue/run/yield/readback/CPU timings and raw trace share run ID",
+          "runCommand": "run-specific Unreal Insights + readback capture; command awaits main measurement plan",
+          "status": "blocked",
+          "toleranceDecision": "performance gate/scan-drop allowance freeze in protocol before capture"
+        }
+      ],
+      "title": "I-C/U-C 정확도·순차 GPU 성능",
+      "toleranceGate": "fixed-target numeric tolerance and allowed scan-drop rate before run ID creation"
+    }
+  ],
+  "updatedAt": "2026-10-18T15:40:45+09:00",
+  "worktree": "C:/Users/user/Desktop/GP-divergence"
+}
