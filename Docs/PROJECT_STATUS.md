@@ -11,6 +11,11 @@
 
 실센서 데이터와 비교한 Sim-to-Real 검증 완료로 표현할 근거는 없다.
 
+
+### 2026-10-30 공통 hash 캐싱·중복 기하 제거 [측정: FIRST/10센서]
+
+N-OPT-HASH 뒤 N-OPT-GEOMETRY를 구현했다. capture별 불변36byte prefix를 저장해 v1 suffix/RNG 순서를 유지하며, HP direction의 중복 정규화와 Worker 초기 방향 계산을 제거했다. scalar 각360000케이스와 실제4674328점에서 난수/XYZ/signed distance bit 동일, C direction 오차 최대4.44e-16, 원본ROS192phase/기존회귀7개 및 Editor/Game 빌드를 통과했다. 같은 바이너리의 A/B/C를 새로 측정했다. 순수 계산4.9366→3.4573→3.1795ms로 합산35.60% 감소(95%구간32.32–38.72%). 실제 postprocess는 keep3.5402→2.9444→2.6039ms, recreate3.9810→2.9909→2.6428ms로 감소했다. 정상54000요청 completed54000/drop0, source58파일/World/key 감사 passed. 전체지연은 keep50.5167→54.1833→53.0500ms, recreate56.5833→53.0167→53.3000ms이며 감소율 구간이0을 포함해 개선을 입증하지 못했다. 수치는 반복별 median 평균이며 paired 감소율은 별도log-ratio로 계산했다. [hash](PhysicalModels/noise/stage-records/N-OPT-HASH.md), [geometry](PhysicalModels/noise/stage-records/N-OPT-GEOMETRY.md). native API/고밀도/전체 Noise/Sim-to-Real 완료는 아니다.
+
 ### 2026-10-30 API 재현성·Angular-ray 결합 정확도
 
 - [검증] pinned DLL direct native API 36개 mean-only/pose/거리 조합에서 CPU 대비 XYZ max .098888mm, distance max .020862mm. 정상 분포216개 단위(N10000/3반복)에서 native std 상대오차 max1.778663%, CPU1.819225%, 두 경험분포 std 차 max2.916457%, KS max.0259. native RNG는 uncontrolled이며 표본별 bitwise 복제가 아니다.

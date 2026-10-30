@@ -4,7 +4,7 @@
   "module": "noise",
   "worktree": "C:/Users/user/Desktop/GP",
   "branch": "main",
-  "updatedAt": "2026-10-30T11:23:17+09:00",
+  "updatedAt": "2026-10-30T17:40:19.444359+09:00",
   "stages": [
     {
       "id": "N-AR-01",
@@ -2239,6 +2239,262 @@
           "claim": "48 full phases with direct original topic receipt; all-three CPU condition and paired effects measured",
           "runId": "noise-ray-matrix-keep-20261030-09, noise-ray-matrix-recreate-20261030-02",
           "rawPath": "Artifacts/NoiseRuntime/noise-ray-matrix-20261030-final/analysis"
+        }
+      ]
+    },
+    {
+      "id": "N-OPT-HASH",
+      "title": "공통 hash prefix 캐싱",
+      "status": "[측정]",
+      "owner": "main / Noise only",
+      "dependsOn": [
+        "N-AR-HPD-MATRIX"
+      ],
+      "preconditions": [
+        "기존 소스/난수/계약 보존"
+      ],
+      "outputs": [
+        "Frozen-reference precision checks",
+        "Immutable capture hash cache and selectableA/B/C paths",
+        "CPU-only plus actual async paired effects and intervals"
+      ],
+      "allowedPaths": [
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLNoisePreprocessor.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLNoisePreprocessor.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLNoise",
+        "Docs/PhysicalModels/noise",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLCaptureRuntime.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLCaptureRuntime.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLUnifiedLidarSubsystem.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLUnifiedLidarSubsystem.cpp",
+        "Scripts/Run-RGLHitpointRuntime.ps1",
+        "Scripts/Check-RGLHitpointRuntime.py",
+        "Scripts/Monitor-RGLCpu.py",
+        "Scripts/Analyze-RGLNoiseOptimization.py"
+      ],
+      "documentation": {
+        "path": "Docs/PhysicalModels/noise/stage-records/N-OPT-HASH.md",
+        "coreConcepts": "공통키 byte 순서/난수 stream을 유지한다. A=기존, B=공통 prefix 캐싱, C=B+중복 기하 제거. native graph/profile/반환 정책/발행은 동일하다. 불변 snapshot을 전달하고 Worker의 UObject 접근은 추가하지 않는다.",
+        "design": "immutable capture cache; frozen legacy; per-variant timing",
+        "troubleshooting": "Regression filter corrected; DDS publisher discovery warmup acknowledged; CDO and Editor World restored; preflight startup isolated from10s idle gate; earlier failed raw retained",
+        "testResults": "Editor/Game passed; each360000 scalar frozen cases passed; 4674328 runtime points bit exact; ROS192phase/automation7 passed; compute9+async18 measured phases,54000 normal completions/drop0; source58file audit passed",
+        "commitRationale": "Measured CPU reduction in declared FIRST/10-sensor scope; full latency improvement not established; unrelated incomplete stages remain unchanged"
+      },
+      "tests": [
+        {
+          "id": "N-OPT-HASH-EDITOR-BUILD",
+          "title": "EDITOR-BUILD",
+          "state": "passed",
+          "implemented": true,
+          "command": "Build.bat GPEditor Win64 Development -Project=C:/Users/user/Desktop/GP/GP.uproject -NoHotReloadFromIDE -NoUBA",
+          "environment": "UE5.8.3 Win64 / 동일 기존 환경",
+          "passCriteria": "실제 실행 및 원시 근거 연결",
+          "failCriteria": "정확도/재현/환경/수신 실패",
+          "tolerance": "protocol CPU Noise optimization section",
+          "runId": "noise-opt-20261030-01",
+          "rawPath": "Artifacts/NoiseRuntime/noise-opt-20261030-01/editor-isolation-build.log"
+        },
+        {
+          "id": "N-OPT-HASH-GAME-BUILD",
+          "title": "GAME-BUILD",
+          "state": "passed",
+          "implemented": true,
+          "command": "Build.bat GP Win64 Development -Project=C:/Users/user/Desktop/GP/GP.uproject -NoHotReloadFromIDE -NoUBA",
+          "environment": "UE5.8.3 Win64 / 동일 기존 환경",
+          "passCriteria": "실제 실행 및 원시 근거 연결",
+          "failCriteria": "정확도/재현/환경/수신 실패",
+          "tolerance": "protocol CPU Noise optimization section",
+          "runId": "noise-opt-20261030-01",
+          "rawPath": "Artifacts/NoiseRuntime/noise-opt-20261030-01/game-build.log"
+        },
+        {
+          "id": "N-OPT-HASH-CONTRACT",
+          "title": "CONTRACT",
+          "state": "passed",
+          "implemented": true,
+          "command": "Scripts/Run-RGLHitpointRuntime.ps1 -RunId noise-opt-geometry-contract-20261030-02 -Mode regression -Filter RGL.Noise.Optimization.HashContract+RGL.Noise.Optimization.GeometryContract",
+          "environment": "UE5.8.3 Win64 / 동일 기존 환경",
+          "passCriteria": "실제 실행 및 원시 근거 연결",
+          "failCriteria": "정확도/재현/환경/수신 실패",
+          "tolerance": "protocol CPU Noise optimization section",
+          "runId": "noise-opt-geometry-contract-20261030-02",
+          "rawPath": "Artifacts/NoiseRuntime/noise-opt-geometry-contract-20261030-02"
+        },
+        {
+          "id": "N-OPT-HASH-RUNTIME-ACCURACY",
+          "title": "RUNTIME-ACCURACY",
+          "state": "passed",
+          "implemented": true,
+          "command": "Scripts/Run-RGLHitpointRuntime.ps1 -RunId noise-opt-runtime-accuracy-20261030-04 -Mode functional -Filter RGL.Noise.Optimization.RuntimeAccuracy+RGL.Sensor.FiveSensorExecutionModes+RGL.Noise.AngularRay.Contract+RGL.Noise.AngularRay.Distribution+RGL.Noise.HitpointDistance.HitpointContract+RGL.Noise.HitpointDistance.DistanceContract+RGL.Noise.HitCalculation.Contract",
+          "environment": "UE5.8.3 Win64 / 동일 기존 환경",
+          "passCriteria": "실제 실행 및 원시 근거 연결",
+          "failCriteria": "정확도/재현/환경/수신 실패",
+          "tolerance": "protocol CPU Noise optimization section",
+          "runId": "noise-opt-runtime-accuracy-20261030-04",
+          "rawPath": "Artifacts/NoiseRuntime/noise-opt-runtime-accuracy-20261030-04"
+        },
+        {
+          "id": "N-OPT-HASH-COMPUTE-AB",
+          "title": "COMPUTE-AB",
+          "state": "passed",
+          "implemented": true,
+          "command": "Scripts/Run-RGLHitpointRuntime.ps1 -RunId noise-opt-compute-20261030-03 -Mode compute",
+          "environment": "UE5.8.3 Win64 / 동일 기존 환경",
+          "passCriteria": "실제 실행 및 원시 근거 연결",
+          "failCriteria": "정확도/재현/환경/수신 실패",
+          "tolerance": "protocol CPU Noise optimization section",
+          "runId": "noise-opt-compute-20261030-03",
+          "rawPath": "Artifacts/NoiseRuntime/noise-opt-compute-20261030-03"
+        },
+        {
+          "id": "N-OPT-HASH-ASYNC-AB",
+          "title": "ASYNC-AB",
+          "state": "passed",
+          "implemented": true,
+          "command": "Scripts/Run-RGLHitpointRuntime.ps1 -RunId noise-opt-keep-20261030-01 -Mode keep -OptimizationAB; Scripts/Run-RGLHitpointRuntime.ps1 -RunId noise-opt-recreate-20261030-01 -Mode recreate -OptimizationAB",
+          "environment": "UE5.8.3 Win64 / 동일 기존 환경",
+          "passCriteria": "실제 실행 및 원시 근거 연결",
+          "failCriteria": "정확도/재현/환경/수신 실패",
+          "tolerance": "protocol CPU Noise optimization section",
+          "runId": "noise-opt-keep-20261030-01, noise-opt-recreate-20261030-01",
+          "rawPath": "Artifacts/NoiseRuntime/noise-opt-20261030-01/analysis"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-OPT-HASH.md",
+          "scope": "verified_and_measured_cpu_optimization",
+          "claim": "A/B thenB/C preserve published results and reduce CPU-only and worker postprocess time; end-to-end improvement unproven",
+          "runId": "noise-opt-compute-20261030-03; noise-opt-keep-20261030-01; noise-opt-recreate-20261030-01",
+          "rawPath": "Artifacts/NoiseRuntime/noise-opt-20261030-01/analysis"
+        }
+      ]
+    },
+    {
+      "id": "N-OPT-GEOMETRY",
+      "title": "중복 기하 계산 제거",
+      "status": "[측정]",
+      "owner": "main / Noise only",
+      "dependsOn": [
+        "N-OPT-HASH"
+      ],
+      "preconditions": [
+        "기존 소스/난수/계약 보존"
+      ],
+      "outputs": [
+        "Frozen-reference precision checks",
+        "Immutable capture hash cache and selectableA/B/C paths",
+        "CPU-only plus actual async paired effects and intervals"
+      ],
+      "allowedPaths": [
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLNoisePreprocessor.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLNoisePreprocessor.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLNoise",
+        "Docs/PhysicalModels/noise",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLCaptureRuntime.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLCaptureRuntime.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLUnifiedLidarSubsystem.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLUnifiedLidarSubsystem.cpp",
+        "Scripts/Run-RGLHitpointRuntime.ps1",
+        "Scripts/Check-RGLHitpointRuntime.py",
+        "Scripts/Monitor-RGLCpu.py",
+        "Scripts/Analyze-RGLNoiseOptimization.py"
+      ],
+      "documentation": {
+        "path": "Docs/PhysicalModels/noise/stage-records/N-OPT-GEOMETRY.md",
+        "coreConcepts": "공통키 byte 순서/난수 stream을 유지한다. A=기존, B=공통 prefix 캐싱, C=B+중복 기하 제거. native graph/profile/반환 정책/발행은 동일하다. 불변 snapshot을 전달하고 Worker의 UObject 접근은 추가하지 않는다.",
+        "design": "immutable capture cache; frozen legacy; per-variant timing",
+        "troubleshooting": "Regression filter corrected; DDS publisher discovery warmup acknowledged; CDO and Editor World restored; preflight startup isolated from10s idle gate; earlier failed raw retained",
+        "testResults": "Editor/Game passed; each360000 scalar frozen cases passed; 4674328 runtime points bit exact; ROS192phase/automation7 passed; compute9+async18 measured phases,54000 normal completions/drop0; source58file audit passed",
+        "commitRationale": "Measured CPU reduction in declared FIRST/10-sensor scope; full latency improvement not established; unrelated incomplete stages remain unchanged"
+      },
+      "tests": [
+        {
+          "id": "N-OPT-GEOMETRY-EDITOR-BUILD",
+          "title": "EDITOR-BUILD",
+          "state": "passed",
+          "implemented": true,
+          "command": "Build.bat GPEditor Win64 Development -Project=C:/Users/user/Desktop/GP/GP.uproject -NoHotReloadFromIDE -NoUBA",
+          "environment": "UE5.8.3 Win64 / 동일 기존 환경",
+          "passCriteria": "실제 실행 및 원시 근거 연결",
+          "failCriteria": "정확도/재현/환경/수신 실패",
+          "tolerance": "protocol CPU Noise optimization section",
+          "runId": "noise-opt-20261030-01",
+          "rawPath": "Artifacts/NoiseRuntime/noise-opt-20261030-01/editor-isolation-build.log"
+        },
+        {
+          "id": "N-OPT-GEOMETRY-GAME-BUILD",
+          "title": "GAME-BUILD",
+          "state": "passed",
+          "implemented": true,
+          "command": "Build.bat GP Win64 Development -Project=C:/Users/user/Desktop/GP/GP.uproject -NoHotReloadFromIDE -NoUBA",
+          "environment": "UE5.8.3 Win64 / 동일 기존 환경",
+          "passCriteria": "실제 실행 및 원시 근거 연결",
+          "failCriteria": "정확도/재현/환경/수신 실패",
+          "tolerance": "protocol CPU Noise optimization section",
+          "runId": "noise-opt-20261030-01",
+          "rawPath": "Artifacts/NoiseRuntime/noise-opt-20261030-01/game-build.log"
+        },
+        {
+          "id": "N-OPT-GEOMETRY-CONTRACT",
+          "title": "CONTRACT",
+          "state": "passed",
+          "implemented": true,
+          "command": "Scripts/Run-RGLHitpointRuntime.ps1 -RunId noise-opt-geometry-contract-20261030-02 -Mode regression -Filter RGL.Noise.Optimization.HashContract+RGL.Noise.Optimization.GeometryContract",
+          "environment": "UE5.8.3 Win64 / 동일 기존 환경",
+          "passCriteria": "실제 실행 및 원시 근거 연결",
+          "failCriteria": "정확도/재현/환경/수신 실패",
+          "tolerance": "protocol CPU Noise optimization section",
+          "runId": "noise-opt-geometry-contract-20261030-02",
+          "rawPath": "Artifacts/NoiseRuntime/noise-opt-geometry-contract-20261030-02"
+        },
+        {
+          "id": "N-OPT-GEOMETRY-RUNTIME-ACCURACY",
+          "title": "RUNTIME-ACCURACY",
+          "state": "passed",
+          "implemented": true,
+          "command": "Scripts/Run-RGLHitpointRuntime.ps1 -RunId noise-opt-runtime-accuracy-20261030-04 -Mode functional -Filter RGL.Noise.Optimization.RuntimeAccuracy+RGL.Sensor.FiveSensorExecutionModes+RGL.Noise.AngularRay.Contract+RGL.Noise.AngularRay.Distribution+RGL.Noise.HitpointDistance.HitpointContract+RGL.Noise.HitpointDistance.DistanceContract+RGL.Noise.HitCalculation.Contract",
+          "environment": "UE5.8.3 Win64 / 동일 기존 환경",
+          "passCriteria": "실제 실행 및 원시 근거 연결",
+          "failCriteria": "정확도/재현/환경/수신 실패",
+          "tolerance": "protocol CPU Noise optimization section",
+          "runId": "noise-opt-runtime-accuracy-20261030-04",
+          "rawPath": "Artifacts/NoiseRuntime/noise-opt-runtime-accuracy-20261030-04"
+        },
+        {
+          "id": "N-OPT-GEOMETRY-COMPUTE-AB",
+          "title": "COMPUTE-AB",
+          "state": "passed",
+          "implemented": true,
+          "command": "Scripts/Run-RGLHitpointRuntime.ps1 -RunId noise-opt-compute-20261030-03 -Mode compute",
+          "environment": "UE5.8.3 Win64 / 동일 기존 환경",
+          "passCriteria": "실제 실행 및 원시 근거 연결",
+          "failCriteria": "정확도/재현/환경/수신 실패",
+          "tolerance": "protocol CPU Noise optimization section",
+          "runId": "noise-opt-compute-20261030-03",
+          "rawPath": "Artifacts/NoiseRuntime/noise-opt-compute-20261030-03"
+        },
+        {
+          "id": "N-OPT-GEOMETRY-ASYNC-AB",
+          "title": "ASYNC-AB",
+          "state": "passed",
+          "implemented": true,
+          "command": "Scripts/Run-RGLHitpointRuntime.ps1 -RunId noise-opt-keep-20261030-01 -Mode keep -OptimizationAB; Scripts/Run-RGLHitpointRuntime.ps1 -RunId noise-opt-recreate-20261030-01 -Mode recreate -OptimizationAB",
+          "environment": "UE5.8.3 Win64 / 동일 기존 환경",
+          "passCriteria": "실제 실행 및 원시 근거 연결",
+          "failCriteria": "정확도/재현/환경/수신 실패",
+          "tolerance": "protocol CPU Noise optimization section",
+          "runId": "noise-opt-keep-20261030-01, noise-opt-recreate-20261030-01",
+          "rawPath": "Artifacts/NoiseRuntime/noise-opt-20261030-01/analysis"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-OPT-GEOMETRY.md",
+          "scope": "verified_and_measured_cpu_optimization",
+          "claim": "A/B thenB/C preserve published results and reduce CPU-only and worker postprocess time; end-to-end improvement unproven",
+          "runId": "noise-opt-compute-20261030-03; noise-opt-keep-20261030-01; noise-opt-recreate-20261030-01",
+          "rawPath": "Artifacts/NoiseRuntime/noise-opt-20261030-01/analysis"
         }
       ]
     }

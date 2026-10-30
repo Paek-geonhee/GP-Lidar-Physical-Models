@@ -565,3 +565,25 @@ API 재현성을 (1) 정상 입력의 결정론적 기하/필드, (2) 확률 분
 - 각 World 방식별8조건×3회, 조건마다10초 예열/전환 직후+30초 정상 측정. 순서는 ray0_off/H/D/both→ray1_off/H/D/both, 둘째 반복 역순8, 셋째 정순8. seed104729/130363/155921, 같은 World sequence 유지, 재생성 World 새 번호를 유지한다. 새8조건의 ray0 대조군도 재측정해 과거 실행과 하드웨어 상태가 다른 자료를 임의로 짝짓지 않는다.
 - AR는 교차를 다시 계산하므로 출력 hit 수가 변할 수 있다. AR ON/OFF의 point count exact를 합격 기준으로 두지 않는다. 같은 key·AR 입력을 대응시킨 조건의 post 처리 전후 hit 집합 보존은 별도 검사한다. CPU ray 처리 비용은 현재 GT Prepare에, hitpoint/distance 비용은 worker Postprocess에 들어간다. latency·queue·readback·publish·drop·point 수를 함께 기록한다.
 - 같은 AR 상태에서 post 효과 차이와, 같은 post 상태에서 AR 추가 차이를 각각 paired repeat/World별로 계산한다. normal request timestamp window, warmup/drop/late, 원본 source/DLL/map hash와 GPU telemetry를 보존한다. 이8 CPU ablation은 native API 대비 성능 동등성 gate나 전체 Noise/Sim-to-Real 완료를 대신하지 않는다.
+
+## 2026-10-30 CPU Noise 최적화 순차 A/B [계획, 실행 전 등록]
+
+A=기존 scalar 경로, B=공통 FNV-1a prefix 캐싱, C=B+중복 기하 계산 제거. 같은 바이너리에서 A/B, B/C를 비교하며 RNG/표본 매핑을 바꾸지 않는다. 고정 기존 소스를 독립 reference로 보존한다. B는 난수·XYZ·distance·direction bit 동일, C는 난수·XYZ·signed distance bit 동일 및 direction 차이<=1e-12를 목표로 한다. zero/invalid/negative-output/센서 원점/키 불일치와 sample/slot을 별도 확인한다.
+
+실제 StreetCanyon10센서×1224rays×10Hz, A/B/C/Off3/3/3/1, 세 Noise 모두 CPU, 기존 profile/원본10topic/FIRST/native 설정을 고정한다. 각 variant10초예열+30초정상×3회, 순서는 A-B-C/C-B-A/A-B-C이며 World 유지1개/재생성9개다. 같은 World sequence는 유지하고 다른 variant의 임의 동일 sequence 강제 재사용을 하지 않는다. 과거 실행을 대조군으로 대신하지 않는다. GT prepare/postprocess/latency median·p95·drop·point count·publish/readback과 source/map/DLL/CPU/GPU 환경을 보존한다.
+
+별도 순수 계산 benchmark는 같은 key/input 배치를 세 경로로 처리하고10초예열+30초×3회/variant를 측정한다. 반복 key는 timing용이며 신규 분포 표본으로 집계하지 않는다. 기준선 함수의 checksum으로 계산 제거를 방지한다. 실제 출력의 동일 key/reference 대응과 직접 원본 ROS 수신은 별도 기능 시험으로 확인한다. 병렬화·버퍼 캐싱·RNG 변경은 이번 비교에서 제외한다.
+
+개선 효과는 반복을 독립 단위로 paired log(time_optimized/time_reference)의 평균과95% Student-t 구간(df2, t=4.302653)을 보고한다. time 감소율의95% 구간 하한>0일 때 이 부하의 절감 근거로 판단하며, 그렇지 않으면 효과 미확정으로 기록한다. batch 표본 수를 독립 실험 반복 수로 대신하지 않는다. Noise 계산 개선과 전체 지연 개선을 분리하며 native API 대비 성능 gate로 해석하지 않는다.
+
+최적화 성능 실행 전10초 GPU 최대5%, 전체 CPU 최대15%를 준비 게이트로 확인한다. 준비 실패는 측정 미실행으로 보존하며, 실행 도중 CPU/GPU telemetry도 기록한다. 이 기준은 이번 최적화 A/B의 환경 준비 조건이다.
+
+최적화 runtime accuracy의 최초3발행/phase 실행은 동일 key 점군 bit 일치를 통과했지만 일부 best-effort 구독 수신이3개 미만으로 실패했다. 실패 raw를 보존하고 새 실행에서는 A/B/C 모두 동일하게6capture/phase로 늘려 수신 여유를 확보한다. checker의 최소3메시지 기준은 유지한다. 성능 측정의 요청 계획·예열·정상 구간·반복 수는 변경하지 않는다.
+
+위 수신 재검증은 기능 fixture의 연속 frame burst를 피하기 위해 capture 완료 후 최소0.1초 간격을 둔다. 실제 성능 하네스의 고정10Hz 요청 스케줄은 그대로다. 수신 기준과 source timestamp별 phase 분류는 변경하지 않는다.
+
+최적화 accuracy 재검증에서 각 variant마다 Configure가 publisher graph를 재생성해 DDS 발견 구간이 섞인 것을 확인했다. 이후 같은 profile의 B/C 전환에는 Configure를 반복하지 않는다. A에서 profile graph를 만들 때 실제 원본 구독자가 topic마다3메시지를 받은 acknowledgement를 확인하는 discovery warmup phase를 명시하고, 이후6capture의 비교 phase를 시작한다. warmup48개/비교144개 모두 기존 checker의 topic별>=3 수신 기준을 그대로 적용한다. ACK는 수신 관측만 기록하며 재발행·payload 변경은 하지 않는다. fixture는 진입 전 CDO를 snapshot하고 종료 시 복원해 후속 회귀 시험의 설정을 오염시키지 않는다. 실제 성능 하네스의10초예열/30초정상9조건은 변경하지 않는다.
+
+실질적인 통합 경로 개선은 정확도 통과, 시간 감소율95% 구간 하한>0, paired 반복의 관측 busy-drop율 증가 없음이 함께 확인될 때 주장한다. 순수 계산 개선은 GPU/native 발행·전체 지연 개선과 별도로 판단한다.
+
+최적화 성능 준비 검사 -01/-02는 monitor 시작 직후 CPU20.8/22.0% 뒤5–11%로 안정된 표본 때문에 UE를 시작하지 못했다. 이후 모든 A/B/C 성능 실행은 monitor 시작 대기12초를 별도 기록하고 다음 신선한10초 구간(CPU2초×5, GPU1초×10)의 동일한 최대15%/5% 기준을 적용한다. 시작 표본을 삭제하지 않고 telemetry에 보존하며 기준을 완화하지 않는다.

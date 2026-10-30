@@ -270,6 +270,9 @@ Noise(angular-ray 전처리)
 ## 2026-10-30 통합 비동기 hit 후처리 snapshot 계약 [구현: FIRST 범위]
 
 - 적용 stage: native raytrace/compact/yield와 CPU 결과 수집 후 Angular-hitpoint → Distance → 기존 sensor-local 변환/ROS 발행. CPU Distance 선택 시 같은 출력의 native Distance mean/base/rise는 0으로 고정한다. 다른 물리 API 경로는 유지한다.
+- 2026-10-30 CPU 최적화: `FRGLNoiseCaptureCache`는 version1·ExperimentSeed·128비트 StableSensorId·CaptureSequence 36byte prefix의 FNV 상태와 identity를 값으로 저장한다. GT에서 생성한 값을 Work.Sensors로 복사하며 Worker에서는 const 값으로 읽는다. ray/sample/return/model/axis suffix는 각 호출에서 기존 순서대로 이어 계산하며 다른 capture cache는 거부한다.
+- `SetNoiseOptimization`은 GT에서 pending을 drain한 뒤 World별 Reference/CachedHash/CachedHashAndGeometry를 바꾼다. runtime 기본은 두 최적화가 켜진 CachedHashAndGeometry이며 scalar API의 cache 생략은 기존 경로다. profile 활성값·native/CPU 선택 플래그와 별개이고 INI profile 기본값은 바꾸지 않는다.
+- geometry 최적화는 HP direction의 중복 정규화·회전과 Worker의 미사용 초기 방향만 제거한다. XYZ/signed distance 연산 순서와 작은 벡터 zero threshold를 유지하고 HP→D의 cm 재구성 뒤 norm은 그대로 계산한다. 버퍼 재사용·병렬화·RNG 변경은 포함하지 않는다.
 - GT의 PrepareUnifiedWork가 센서별 설정·StableSensorId·ExperimentSeed·CaptureSequence, body/inverse, 원래 local ray origin(cm)과 global ray index→sensor index sidecar를 복사한다. worker는 이 값만 사용한다. 기본 grid pattern의 sensor-local ray origin은 0이며 사용자 정의 offset/비영 native Angular-ray 병용의 원점 정합성은 별도 회귀 대상이다.
 - RGL world XYZ(m) → snapshot inverse로 sensor-local RGL(m) → Y 반전·100 배로 UE local(cm) → Noise 내부 m → UE local(cm) → Y 반전·.01 배로 RGL local(m) → snapshot body로 RGL world(m). 기존 converter 경계를 두 번 적용하지 않는다. CPU 보정 후 XYZ와 signed 거리 필드를 같이 저장한다.
 - capture의 RGL_FIELD_RAY_IDX_U32로 immutable sidecar를 조회한다. 현재 FIRST만 지원해 sample=0/ReturnOccurrence=0이며 범위 밖 index와 중복 index는 실패 처리한다. 다른 return 정책은 실제 역할/sample 메타데이터 연결 전 명시적으로 거부한다. 배열 compact 순서로 센서를 추측하지 않는다.

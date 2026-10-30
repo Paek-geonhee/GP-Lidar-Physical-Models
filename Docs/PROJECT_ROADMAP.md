@@ -404,3 +404,5 @@ Throughput improvement (×)
 - 수동 갱신·훅 우회·자료 읽기 실패를 실제 검사 통과와 구분한다. 공유 ZIP의 정적 스냅샷과 원본의 Git 훅 연동 모드를 구분한다.
 
 데이터·실행 경로는 [하네스 공유 안내](HARNESS_SHARE_GUIDE.md), 현재 구현·검증 사실은 [현황](PROJECT_STATUS.md)에 기록한다.
+
+2026-10-30 CPU 최적화 후속: [N-OPT-HASH](PhysicalModels/noise/stage-records/N-OPT-HASH.md)와 [N-OPT-GEOMETRY](PhysicalModels/noise/stage-records/N-OPT-GEOMETRY.md)의 CPU 절감 측정을 보존한다. 다음 완료 조건은 발행 구간 세부 profiling과 전체지연 개선의 독립 검증이다. 버퍼 재사용·병렬화·고밀도 부하는 별도 범위로 정하고, 미검증 native API/independent/return 계약을 완료로 바꾸지 않는다.
