@@ -1,0 +1,4 @@
+#!/bin/sh
+# A commit is already complete here; a viewer refresh must not change that result.
+python -B Scripts/Sync-GPHarnessLive.py --event post-commit
+exit 0

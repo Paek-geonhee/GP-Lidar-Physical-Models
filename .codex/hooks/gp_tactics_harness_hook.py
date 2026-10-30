@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import ast
+import fnmatch
 import re
 import shlex
 import subprocess
@@ -46,6 +47,14 @@ PATCH_PATH = re.compile(
 
 PARALLEL_POLICY_FILE = ".codex/parallel-worktree.json"
 PARALLEL_CONVENTION = "Docs/PARALLEL_DEVELOPMENT_CONVENTION.md"
+PHYSICAL_MODULES = ("noise", "divergence", "intensity")
+IMPLEMENTATION_STATUSES = {"[검증]", "[측정]"}
+REQUIRED_STAGE_RECORD_SECTIONS = (
+    "## 핵심 개념과 설계",
+    "## 트러블슈팅",
+    "## 자동화 테스트 결과",
+    "## 커밋 확정 근거",
+)
 
 PATH_OPTIONS = {
     "-path",
@@ -246,6 +255,183 @@ def command_is_mutating(command: str) -> bool:
     ):
         return True
     return bool(command_targets(command)) or bool(WRITE_COMMAND.search(command) and name in WRITE_COMMANDS)
+
+
+def is_git_commit_command(command: str) -> bool:
+    return bool(re.search(r"(?i)(?:^|[;&|])\s*git(?:\.exe)?(?:\s+[^;&|]+)*?\s+commit\b", command))
+
+
+def module_source_for_path(path: str) -> str | None:
+    normalized = normalized_path(path)
+    for module in PHYSICAL_MODULES:
+        if f"rgl{module}" in normalized:
+            return module
+    return None
+
+
+def _progress_path(module: str) -> str:
+    return f"docs/physicalmodels/{module}/progress.json"
+
+
+def _stage_record_path(module: str, stage_id: str) -> str:
+    return f"docs/physicalmodels/{module}/stage-records/{stage_id}.md".lower()
+
+
+def _stage_record_valid(content: str) -> bool:
+    if not content.strip():
+        return False
+    for heading in REQUIRED_STAGE_RECORD_SECTIONS:
+        match = re.search(rf"^{re.escape(heading)}\s*$", content, re.M)
+        if not match:
+            return False
+        section = content[match.end():]
+        next_heading = re.search(r"^##\s+", section, re.M)
+        if next_heading:
+            section = section[:next_heading.start()]
+        if len(section.strip()) < 10:
+            return False
+    return True
+
+
+def _documentation_metadata_valid(stage: dict[str, Any], record_path: str) -> bool:
+    documentation = stage.get("documentation")
+    if not isinstance(documentation, dict):
+        return False
+    if normalized_path(str(documentation.get("path", ""))) != record_path:
+        return False
+    required = ("coreConcepts", "design", "troubleshooting", "testResults", "commitRationale")
+    return all(isinstance(documentation.get(key), str) and documentation[key].strip() for key in required)
+
+
+def _path_matches_allowed(path: str, allowed: str) -> bool:
+    value = normalized_path(path)
+    pattern = normalized_path(allowed.split(":", 1)[-1].strip())
+    if not pattern:
+        return False
+    if pattern.endswith("/**"):
+        pattern = pattern[:-3].rstrip("/")
+    return value == pattern or value.startswith(pattern + "/") or fnmatch.fnmatch(value, pattern)
+
+
+def _index_progress_reader(root: Path):
+    def read_index(path: str) -> str | None:
+        try:
+            result = subprocess.run(
+                ["git", "-C", str(root), "show", f":{path}"],
+                check=False,
+                capture_output=True,
+                text=True,
+                timeout=3,
+            )
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return result.stdout if result.returncode == 0 else None
+
+    return read_index
+
+
+def stage_commit_violation(
+    root: Path, staged_paths: list[str], read_index_file
+) -> str | None:
+    """Require a verified progress stage when a physical-module implementation is committed."""
+    source_paths: dict[str, list[str]] = {module: [] for module in PHYSICAL_MODULES}
+    for path in staged_paths:
+        module = module_source_for_path(path)
+        if module:
+            source_paths[module].append(path)
+
+    for module, changed in source_paths.items():
+        if not changed:
+            continue
+        progress_path = _progress_path(module)
+        if not any(normalized_path(path) == progress_path for path in staged_paths):
+            return (
+                f"{module} 구현 변경은 {progress_path} 갱신과 함께 커밋해야 합니다. "
+                "해당 stage의 검증 결과와 test 상태를 먼저 기록하세요."
+            )
+        raw = read_index_file(progress_path)
+        if raw is None:
+            return f"staged progress.json을 읽을 수 없습니다: {progress_path}"
+        try:
+            data = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            return f"staged progress.json 형식이 올바르지 않습니다: {progress_path} ({exc})"
+        stages = data.get("stages") if isinstance(data, dict) else None
+        if not isinstance(stages, list):
+            return f"staged progress.json에 stages 배열이 없습니다: {progress_path}"
+
+        matched: list[dict[str, Any]] = []
+        for stage in stages:
+            if not isinstance(stage, dict):
+                continue
+            allowed_paths = stage.get("allowedPaths", [])
+            if not isinstance(allowed_paths, list):
+                continue
+            if any(
+                isinstance(allowed, str) and _path_matches_allowed(path, allowed)
+                for path in changed
+                for allowed in allowed_paths
+            ):
+                matched.append(stage)
+        if not matched:
+            return (
+                f"{module} 구현 변경에 대응하는 progress stage를 찾을 수 없습니다: "
+                + ", ".join(changed)
+            )
+        for stage in matched:
+            stage_id = str(stage.get("id", "unknown"))
+            status = str(stage.get("status", "미확인"))
+            tests = stage.get("tests", [])
+            states = [
+                str(test.get("state", test.get("status", "미확인")))
+                for test in tests
+                if isinstance(test, dict)
+            ] if isinstance(tests, list) else []
+            if status not in IMPLEMENTATION_STATUSES:
+                return f"{module} {stage_id}는 {status}입니다. 검증 후 [검증] 또는 [측정]으로 갱신해야 합니다."
+            if not states or any(state != "passed" for state in states):
+                return (
+                    f"{module} {stage_id}의 모든 관련 test가 passed가 아닙니다: "
+                    + (", ".join(states) if states else "test 없음")
+                )
+            record_path = _stage_record_path(module, stage_id)
+            if not any(normalized_path(path) == record_path for path in staged_paths):
+                return (
+                    f"{module} {stage_id}의 구현 기록 문서가 없습니다: "
+                    f"Docs/PhysicalModels/{module}/stage-records/{stage_id}.md"
+                )
+            record = read_index_file(record_path)
+            if record is None or not _stage_record_valid(record):
+                return (
+                    f"{module} {stage_id} 구현 기록 문서에 필수 섹션이 없습니다: "
+                    "핵심 개념과 설계, 트러블슈팅, 자동화 테스트 결과, 커밋 확정 근거"
+                )
+            if not _documentation_metadata_valid(stage, record_path):
+                return f"{module} {stage_id} progress.json의 documentation 기록이 구현 기록 문서와 연결되지 않았습니다."
+    return None
+
+
+def commit_gate_violation(root: Path, command: str) -> str | None:
+    if not is_git_commit_command(command):
+        return None
+    return staged_commit_gate_violation(root)
+
+
+def staged_commit_gate_violation(root: Path) -> str | None:
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(root), "diff", "--cached", "--name-only", "--diff-filter=ACMRT"],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=3,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return "staged 파일 목록을 확인할 수 없어 단계 커밋 게이트를 통과할 수 없습니다."
+    if result.returncode != 0:
+        return "staged 파일 목록을 확인할 수 없어 단계 커밋 게이트를 통과할 수 없습니다."
+    staged_paths = [line.strip().replace("\\", "/") for line in result.stdout.splitlines() if line.strip()]
+    return stage_commit_violation(root, staged_paths, _index_progress_reader(root))
 
 
 def find_project_root(cwd: str | None) -> Path | None:
@@ -468,6 +654,7 @@ def session_context(root: Path | None) -> None:
         f"확인하세요: {document_hint}. "
         f"병렬 개발 역할={role}, branch={branch}; 공통 규약은 {PARALLEL_CONVENTION}을 따릅니다. "
         "센서별 노이즈·발산·리턴 특성 보존과 공통 native 경로의 중복 적용 방지를 우선하며, "
+        "물리 모듈 구현 커밋은 progress.json의 해당 단계 검증과 모든 관련 test passed 기록을 요구하며, "
         "실센서 비교 전 Sim-to-Real 검증 완료라고 표현하지 마세요. "
         "Content, Binaries, Intermediate, DerivedDataCache, Saved, tmp, output, .vs와 "
         "native RGL 경로의 파괴적 변경은 훅이 차단합니다."
@@ -504,6 +691,19 @@ def inspect(event: dict[str, Any]) -> int:
 
     if tool_name == "Bash":
         command = str(tool_input.get("command", ""))
+        commit_violation = commit_gate_violation(root, command)
+        if commit_violation:
+            deny(
+                f"GP 단계 커밋 정책: {commit_violation}",
+                rule_id="GP-STAGE-COMMIT-GATE",
+                tool_name=tool_name,
+                event_cwd=event_cwd,
+                root=root,
+                policy=policy,
+                target_path="git commit",
+                matched_rule="verified_stage_required",
+            )
+            return 0
         targets = command_targets(command)
         mutating = command_is_mutating(command)
         if mutating and targets:
@@ -585,6 +785,16 @@ def inspect(event: dict[str, Any]) -> int:
 
 
 def main() -> int:
+    if "--check-commit" in sys.argv[1:]:
+        root = find_project_root(str(Path.cwd()))
+        if not root:
+            print("GP 단계 커밋 정책: GP.uproject를 찾을 수 없습니다.", file=sys.stderr)
+            return 1
+        violation = staged_commit_gate_violation(root)
+        if violation:
+            print(f"GP 단계 커밋 정책: {violation}", file=sys.stderr)
+            return 1
+        return 0
     try:
         payload = json.load(sys.stdin)
     except (json.JSONDecodeError, OSError):

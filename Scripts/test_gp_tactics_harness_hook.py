@@ -96,6 +96,75 @@ class HarnessTargetParsingTests(unittest.TestCase):
         self.assertEqual(diagnostic["targetPath"], "Content/asset.txt")
         self.assertEqual(diagnostic["normalizedRelativePath"], "content/asset.txt")
 
+    def test_stage_commit_gate_requires_progress_update_and_passed_tests(self):
+        source = "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLNoisePreprocessor.cpp"
+        progress_path = "docs/physicalmodels/noise/progress.json"
+        staged = [
+            source,
+            "Docs/PhysicalModels/noise/progress.json",
+            "Docs/PhysicalModels/noise/stage-records/N-02.md",
+        ]
+
+        def reader(path):
+            self.assertEqual(path, progress_path)
+            return json.dumps({
+                "stages": [{
+                    "id": "N-02",
+                    "status": "[구현]",
+                    "allowedPaths": ["Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLNoisePreprocessor.cpp"],
+                    "tests": [{"id": "N-UT-01", "state": "not_run"}],
+                }]
+            })
+
+        violation = hook.stage_commit_violation(self.root, staged, reader)
+        self.assertIn("검증 후", violation)
+
+        def verified_reader(_path):
+            if _path == "docs/physicalmodels/noise/stage-records/n-02.md":
+                return """# N-02 구현 기록
+
+## 핵심 개념과 설계
+RGL Noise 02 설계와 공통 좌표 계약을 적용했다.
+
+## 트러블슈팅
+입력 metadata 경계를 확인하고 수정했다.
+
+## 자동화 테스트 결과
+N-UT-01 passed, Python fixture 실행 결과를 확인했다.
+
+## 커밋 확정 근거
+stage 구현과 검증 결과가 일치한다.
+"""
+            return json.dumps({
+                "stages": [{
+                    "id": "N-02",
+                    "status": "[검증]",
+                    "allowedPaths": ["Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLNoisePreprocessor.cpp"],
+                    "tests": [{"id": "N-UT-01", "state": "passed"}],
+                    "documentation": {
+                        "path": "Docs/PhysicalModels/noise/stage-records/N-02.md",
+                        "coreConcepts": "Noise 02",
+                        "design": "좌표·metadata 계약",
+                        "troubleshooting": "metadata 경계 수정",
+                        "testResults": "N-UT-01 passed",
+                        "commitRationale": "검증 통과",
+                    },
+                }]
+            })
+
+        self.assertIsNone(hook.stage_commit_violation(self.root, staged, verified_reader))
+
+    def test_stage_commit_gate_requires_progress_file_for_module_source(self):
+        source = "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLIntensityPreprocessor.cpp"
+        violation = hook.stage_commit_violation(self.root, [source], lambda _path: None)
+        self.assertIn("progress.json 갱신", violation)
+
+    def test_commit_command_detection_handles_worktree_selector(self):
+        self.assertTrue(hook.is_git_commit_command("git commit -m implementation"))
+        self.assertTrue(hook.is_git_commit_command("git -C C:/Users/user/Desktop/GP-noise commit -m stage"))
+        self.assertTrue(hook.is_git_commit_command("git add file && git commit -m stage"))
+        self.assertFalse(hook.is_git_commit_command("git status --short"))
+
 
 if __name__ == "__main__":
     unittest.main()

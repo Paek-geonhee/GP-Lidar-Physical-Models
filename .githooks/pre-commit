@@ -1,0 +1,3 @@
+#!/bin/sh
+# Preserve the existing gate verdict, then publish it for the local harness viewer.
+python -B Scripts/Sync-GPHarnessLive.py --event pre-commit

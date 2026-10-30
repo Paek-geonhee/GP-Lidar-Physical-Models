@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="860" viewBox="0 0 1120 860" role="img" aria-labelledby="title desc">
+  <title id="title">하네스 문서 참조 순서</title>
+  <desc id="desc">AGENTS.md에서 현황, 로드맵, 구현 계약, 실험 기준 순서로 읽는다. 병렬 개발 규약은 전체 단계에 적용한다.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#58708a"/></marker>
+    <style>
+      text{font-family:"Malgun Gothic","Noto Sans KR",sans-serif;text-anchor:middle;fill:#22364c}
+      .heading{font-size:29px;font-weight:700}
+      .label{font-size:24px;font-weight:700}
+      .file{font-size:16px;fill:#52667b}
+      .note{font-size:18px;fill:#52667b}
+      .box{fill:#fff;stroke:#9bafc3;stroke-width:2}
+      .flow{fill:none;stroke:#58708a;stroke-width:2.5;marker-end:url(#arrow)}
+      .rule{fill:none;stroke:#a88b55;stroke-width:2;stroke-dasharray:6 6}
+    </style>
+  </defs>
+  <rect width="1120" height="860" fill="#fff"/>
+  <text x="560" y="55" class="heading">하네스 문서 참조 순서</text>
+  <rect x="70" y="100" width="610" height="100" rx="10" fill="#e9f1f9" stroke="#58708a" stroke-width="2"/>
+  <text x="375" y="140" class="label">AGENTS.md</text>
+  <text x="375" y="174" class="note">작업 원칙 · 보호 범위 · 문서 확인 순서</text>
+  <path d="M375 200 V240" class="flow"/>
+  <rect x="70" y="250" width="610" height="100" rx="10" class="box"/>
+  <text x="375" y="291" class="label">① 현황 — 구현·검증된 범위</text>
+  <text x="375" y="326" class="file">Docs/PROJECT_STATUS.md</text>
+  <path d="M375 350 V390" class="flow"/>
+  <rect x="70" y="400" width="610" height="100" rx="10" class="box"/>
+  <text x="375" y="441" class="label">② 로드맵 — 목표·순서·완료 조건</text>
+  <text x="375" y="476" class="file">Docs/PROJECT_ROADMAP.md</text>
+  <path d="M375 500 V540" class="flow"/>
+  <rect x="70" y="550" width="610" height="100" rx="10" class="box"/>
+  <text x="375" y="591" class="label">③ 구현 계약 — 데이터·좌표·스레드</text>
+  <text x="375" y="626" class="file">Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md</text>
+  <path d="M375 650 V690" class="flow"/>
+  <rect x="70" y="700" width="610" height="100" rx="10" class="box"/>
+  <text x="375" y="741" class="label">④ 실험 기준 — 비교·측정·판정</text>
+  <text x="375" y="776" class="file">Docs/EXPERIMENT_PROTOCOL.md</text>
+  <path d="M700 115 H720 V785 H700 M720 450 H760" class="rule"/>
+  <rect x="760" y="340" width="310" height="220" rx="10" fill="#fcf8ed" stroke="#a88b55" stroke-width="2"/>
+  <text x="915" y="380" class="label">병렬 개발 규약</text>
+  <text x="915" y="414" class="note">전체 단계에 적용</text>
+  <text x="915" y="454" class="file">Docs/</text>
+  <text x="915" y="479" class="file">PARALLEL_DEVELOPMENT_</text>
+  <text x="915" y="504" class="file">CONVENTION.md</text>
+  <text x="915" y="539" class="note">소유권 · 통합 · 검증 게이트</text>
+</svg>
