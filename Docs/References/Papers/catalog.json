@@ -1,0 +1,412 @@
+{
+  "schemaVersion": 1,
+  "scope": "기존 Noise/Divergence/Intensity 01·02·03 문서에 인용된 학술 논문",
+  "checkedAt": "2026-10-18",
+  "timezone": "Asia/Seoul",
+  "statusMeaning": {
+    "pdf_saved": "출판사 또는 공공·기관 저장소에서 PDF 확보; 본문 검토·모델 검증 완료와 별개",
+    "reference_only": "서지정보와 출처만 보관; 정확히 대응하는 공개 원문 PDF 미확보"
+  },
+  "papers": [
+    {
+      "id": "N-P01",
+      "module": "noise",
+      "year": 2007,
+      "authors": [
+        "Derek D. Lichti"
+      ],
+      "title": "Error modelling, calibration and analysis of an AM–CW terrestrial laser scanner system",
+      "venue": "ISPRS Journal of Photogrammetry and Remote Sensing 61(5), 307–324",
+      "doi": "10.1016/j.isprsjprs.2006.10.004",
+      "stem": "2007_Lichti_AM-CW_Error_Modelling",
+      "topic": "각도·거리 오차 모델링과 calibration",
+      "sourceDocument": "Docs/PhysicalModels/noise/03_noise_literature-summary.md",
+      "sourceSection": "1",
+      "landingUrl": "https://doi.org/10.1016/j.isprsjprs.2006.10.004",
+      "discoveryUrls": [
+        "https://api.openalex.org/works/https://doi.org/10.1016/j.isprsjprs.2006.10.004"
+      ],
+      "pdfCandidates": [],
+      "accessStatus": "reference_only",
+      "accessNote": "공개 PDF 위치를 확인하지 못했다. 기존 조사는 서지 레코드 범위이며 원문 확보·완독으로 승격하지 않는다.",
+      "localPdf": null,
+      "implementationCitation": {
+        "document": "Docs/References/Papers/noise/2007_Lichti_AM-CW_Error_Modelling.md",
+        "section": "구현 계획에 반영한 근거",
+        "map": "Docs/References/Papers/implementation-citation-map.json",
+        "basisLevel": "bibliographic"
+      }
+    },
+    {
+      "id": "N-P02",
+      "module": "noise",
+      "year": 2016,
+      "authors": [
+        "Miloud Mezian",
+        "Bruno Vallet",
+        "Bahman Soheilian",
+        "Nicolas Paparoditis"
+      ],
+      "title": "UNCERTAINTY PROPAGATION FOR TERRESTRIAL MOBILE LASER SCANNER",
+      "venue": "ISPRS Archives XLI-B3, 331–335",
+      "doi": "10.5194/isprs-archives-XLI-B3-331-2016",
+      "stem": "2016_Mezian_Uncertainty_Propagation",
+      "topic": "각도·거리 측정 불확실성의 점 공분산 전파",
+      "sourceDocument": "Docs/PhysicalModels/noise/03_noise_literature-summary.md",
+      "sourceSection": "2",
+      "landingUrl": "https://isprs-archives.copernicus.org/articles/XLI-B3/331/2016/",
+      "pdfCandidates": [
+        "https://isprs-archives.copernicus.org/articles/XLI-B3/331/2016/isprs-archives-XLI-B3-331-2016.pdf"
+      ],
+      "versionNote": "출판사 공개 출판본",
+      "rightsNote": "출판사 페이지: CC BY 3.0",
+      "accessStatus": "pdf_saved",
+      "localPdf": "Docs/References/Papers/noise/2016_Mezian_Uncertainty_Propagation.pdf",
+      "sha256": "baf08214e55f4ddacf05eab4d3a7a4e754c074cfc50cef204c9e2735dfb7194c",
+      "sizeBytes": 2769445,
+      "pageCount": 5,
+      "downloadUrl": "https://isprs-archives.copernicus.org/articles/XLI-B3/331/2016/isprs-archives-XLI-B3-331-2016.pdf",
+      "resolvedUrl": "https://isprs-archives.copernicus.org/articles/XLI-B3/331/2016/isprs-archives-XLI-B3-331-2016.pdf",
+      "downloadedAt": "2026-10-18",
+      "identityCheck": {
+        "doiFoundInFirstThreePages": true,
+        "titleFoundInFirstThreePages": true
+      },
+      "accessNote": "PDF 원본 확보 및 제목/DOI 식별 확인. 본문 전체 검토·프로젝트 물리 모델 검증과 구분한다.",
+      "downloadAttempts": [
+        {
+          "url": "https://isprs-archives.copernicus.org/articles/XLI-B3/331/2016/isprs-archives-XLI-B3-331-2016.pdf",
+          "result": "saved",
+          "checkedAt": "2026-10-18",
+          "resolvedUrl": "https://isprs-archives.copernicus.org/articles/XLI-B3/331/2016/isprs-archives-XLI-B3-331-2016.pdf",
+          "contentType": "application/pdf"
+        }
+      ],
+      "metadataNote": "출판사 웹 서지에는 C. Mezian으로 표시되지만 확보한 PDF 첫 페이지는 Miloud Mezian으로 표기한다. 보관함은 PDF 표기를 사용하고 이 차이를 남긴다.",
+      "implementationCitation": {
+        "document": "Docs/References/Papers/noise/2016_Mezian_Uncertainty_Propagation.md",
+        "section": "구현 계획에 반영한 근거",
+        "map": "Docs/References/Papers/implementation-citation-map.json",
+        "basisLevel": "pdf_excerpt"
+      }
+    },
+    {
+      "id": "D-P01",
+      "module": "divergence",
+      "year": 2006,
+      "authors": [
+        "Alexander N. Morozov"
+      ],
+      "title": "Laser beam divergence meter for lidar systems based on integral optics elements",
+      "venue": "SPIE Proceedings",
+      "doi": "10.1117/12.723042",
+      "stem": "2006_Morozov_Beam_Divergence_Meter",
+      "topic": "LiDAR beam divergence 계측과 각도 convention",
+      "sourceDocument": "Docs/PhysicalModels/divergence/03_divergence_literature-summary.md",
+      "sourceSection": "1.1",
+      "landingUrl": "https://doi.org/10.1117/12.723042",
+      "discoveryUrls": [
+        "https://api.openalex.org/works/https://doi.org/10.1117/12.723042"
+      ],
+      "pdfCandidates": [],
+      "accessStatus": "reference_only",
+      "accessNote": "공개 PDF 위치를 확인하지 못했다. 기존 문서의 2006년은 인용 표기를 보존한 값이며 행사·출판 날짜의 구분은 원문 확보 시 재확인한다.",
+      "localPdf": null,
+      "implementationCitation": {
+        "document": "Docs/References/Papers/divergence/2006_Morozov_Beam_Divergence_Meter.md",
+        "section": "구현 계획에 반영한 근거",
+        "map": "Docs/References/Papers/implementation-citation-map.json",
+        "basisLevel": "bibliographic"
+      }
+    },
+    {
+      "id": "D-P02",
+      "module": "divergence",
+      "year": 2005,
+      "authors": [
+        "David J. Harding",
+        "Claudia C. Carabajal"
+      ],
+      "title": "ICESat waveform measurements of within-footprint topographic relief and vegetation vertical structure",
+      "venue": "Geophysical Research Letters 32, L21S10",
+      "doi": "10.1029/2005GL023471",
+      "stem": "2005_Harding_Carabajal_ICESat_Footprint",
+      "topic": "footprint 내부 지형·식생 구조와 waveform",
+      "sourceDocument": "Docs/PhysicalModels/divergence/03_divergence_literature-summary.md",
+      "sourceSection": "1.2",
+      "landingUrl": "https://doi.org/10.1029/2005GL023471",
+      "pdfCandidates": [
+        "https://icesat.gsfc.nasa.gov/icesat/publications/GRL/harding-1.pdf"
+      ],
+      "versionNote": "NASA ICESat 공개 저장소의 학술지 출판본",
+      "rightsNote": "PDF의 AGU 저작권 고지를 보존한다. 별도 재배포 허용으로 해석하지 않는다.",
+      "accessStatus": "pdf_saved",
+      "localPdf": "Docs/References/Papers/divergence/2005_Harding_Carabajal_ICESat_Footprint.pdf",
+      "sha256": "f06c5d8d53eb1f2b163448326f9b901a815b140e1c0a2fa68dfd579c139da416",
+      "sizeBytes": 240874,
+      "pageCount": 4,
+      "downloadUrl": "https://icesat.gsfc.nasa.gov/icesat/publications/GRL/harding-1.pdf",
+      "resolvedUrl": "https://icesat.gsfc.nasa.gov/icesat/publications/GRL/harding-1.pdf",
+      "downloadedAt": "2026-10-18",
+      "identityCheck": {
+        "doiFoundInFirstThreePages": true,
+        "titleFoundInFirstThreePages": true
+      },
+      "accessNote": "PDF 원본 확보 및 제목/DOI 식별 확인. 본문 전체 검토·프로젝트 물리 모델 검증과 구분한다.",
+      "downloadAttempts": [
+        {
+          "url": "https://icesat.gsfc.nasa.gov/icesat/publications/GRL/harding-1.pdf",
+          "result": "saved",
+          "checkedAt": "2026-10-18",
+          "resolvedUrl": "https://icesat.gsfc.nasa.gov/icesat/publications/GRL/harding-1.pdf",
+          "contentType": "application/pdf"
+        }
+      ],
+      "implementationCitation": {
+        "document": "Docs/References/Papers/divergence/2005_Harding_Carabajal_ICESat_Footprint.md",
+        "section": "구현 계획에 반영한 근거",
+        "map": "Docs/References/Papers/implementation-citation-map.json",
+        "basisLevel": "pdf_excerpt"
+      }
+    },
+    {
+      "id": "D-P03",
+      "module": "divergence",
+      "year": 2000,
+      "authors": [
+        "M. A. Hofton",
+        "J. B. Minster",
+        "J. B. Blair"
+      ],
+      "title": "Decomposition of laser altimeter waveforms",
+      "venue": "IEEE Transactions on Geoscience and Remote Sensing 38(4), 1989–1996",
+      "doi": "10.1109/36.851780",
+      "stem": "2000_Hofton_Minster_Blair_Waveform_Decomposition",
+      "topic": "waveform의 다중 성분과 return 후보 해석",
+      "sourceDocument": "Docs/PhysicalModels/divergence/03_divergence_literature-summary.md",
+      "sourceSection": "1.3",
+      "landingUrl": "https://doi.org/10.1109/36.851780",
+      "discoveryUrls": [
+        "https://api.openalex.org/works/https://doi.org/10.1109/36.851780",
+        "https://earthsciences.gsfc.nasa.gov/sci/bio/michelle.a.hofton"
+      ],
+      "pdfCandidates": [],
+      "accessStatus": "reference_only",
+      "accessNote": "해당 IEEE 논문과 일치하는 공개 PDF를 확보하지 못했다. NASA의 1999년 Gaussian Decomposition 보고서는 별도 자료이므로 이 논문으로 대체 저장하지 않는다.",
+      "localPdf": null,
+      "implementationCitation": {
+        "document": "Docs/References/Papers/divergence/2000_Hofton_Minster_Blair_Waveform_Decomposition.md",
+        "section": "구현 계획에 반영한 근거",
+        "map": "Docs/References/Papers/implementation-citation-map.json",
+        "basisLevel": "bibliographic"
+      }
+    },
+    {
+      "id": "D-P04",
+      "module": "divergence",
+      "year": 2023,
+      "authors": [
+        "Yaotao Luo",
+        "Donghui Xie",
+        "Jianbo Qi",
+        "Kun Zhou",
+        "Guangjian Yan",
+        "Xihan Mu"
+      ],
+      "title": "LESS LiDAR: A Full-Waveform and Discrete-Return Multispectral LiDAR Simulator Based on Ray Tracing Algorithm",
+      "venue": "Remote Sensing 15(18), 4529",
+      "doi": "10.3390/rs15184529",
+      "stem": "2023_Luo_LESS_LiDAR_Ray_Tracing",
+      "topic": "multi-ray footprint·waveform·discrete return과 계산 비용",
+      "sourceDocument": "Docs/PhysicalModels/divergence/03_divergence_literature-summary.md",
+      "sourceSection": "1.4",
+      "landingUrl": "https://www.mdpi.com/2072-4292/15/18/4529",
+      "pdfCandidates": [
+        "https://www.mdpi.com/2072-4292/15/18/4529/pdf?version=1694700773",
+        "https://mdpi-res.com/d_attachment/remotesensing/remotesensing-15-04529/article_deploy/remotesensing-15-04529.pdf"
+      ],
+      "versionNote": "출판사 공개 출판본; 실제 저장본 DOI·제목 확인 후 확정",
+      "rightsNote": "PDF 첫 페이지: Creative Commons Attribution 4.0 (CC BY 4.0).",
+      "accessStatus": "pdf_saved",
+      "localPdf": "Docs/References/Papers/divergence/2023_Luo_LESS_LiDAR_Ray_Tracing.pdf",
+      "sha256": "1bdaca66af8774a229e4eb62ec3eeca7e4193e0d9ad20ac0292ba88b6a285642",
+      "sizeBytes": 1930383,
+      "pageCount": 25,
+      "downloadUrl": "https://mdpi-res.com/d_attachment/remotesensing/remotesensing-15-04529/article_deploy/remotesensing-15-04529.pdf",
+      "resolvedUrl": "https://mdpi-res.com/d_attachment/remotesensing/remotesensing-15-04529/article_deploy/remotesensing-15-04529.pdf",
+      "downloadedAt": "2026-10-18",
+      "identityCheck": {
+        "doiFoundInFirstThreePages": true,
+        "titleFoundInFirstThreePages": true
+      },
+      "accessNote": "PDF 원본 확보 및 제목/DOI 식별 확인. 본문 전체 검토·프로젝트 물리 모델 검증과 구분한다.",
+      "downloadAttempts": [
+        {
+          "url": "https://www.mdpi.com/2072-4292/15/18/4529/pdf?version=1694700773",
+          "result": "not_saved",
+          "checkedAt": "2026-10-18",
+          "reason": "HTTP Error 403: Forbidden"
+        },
+        {
+          "url": "https://mdpi-res.com/d_attachment/remotesensing/remotesensing-15-04529/article_deploy/remotesensing-15-04529.pdf",
+          "result": "saved",
+          "checkedAt": "2026-10-18",
+          "resolvedUrl": "https://mdpi-res.com/d_attachment/remotesensing/remotesensing-15-04529/article_deploy/remotesensing-15-04529.pdf",
+          "contentType": "application/pdf"
+        }
+      ],
+      "implementationCitation": {
+        "document": "Docs/References/Papers/divergence/2023_Luo_LESS_LiDAR_Ray_Tracing.md",
+        "section": "구현 계획에 반영한 근거",
+        "map": "Docs/References/Papers/implementation-citation-map.json",
+        "basisLevel": "pdf_excerpt"
+      }
+    },
+    {
+      "id": "I-P01",
+      "module": "intensity",
+      "year": 2008,
+      "authors": [
+        "Antero Kukko",
+        "Sanna Kaasalainen",
+        "Paula Litkey"
+      ],
+      "title": "Effect of incidence angle on laser scanner intensity and surface data",
+      "venue": "Applied Optics 47(7), 986–992",
+      "doi": "10.1364/AO.47.000986",
+      "stem": "2008_Kukko_Incidence_Angle_Intensity",
+      "topic": "입사각·표면 특성과 intensity",
+      "sourceDocument": "Docs/PhysicalModels/intensity/03_intensity_literature-summary.md",
+      "sourceSection": "1",
+      "landingUrl": "https://opg.optica.org/ao/abstract.cfm?uri=ao-47-7-986",
+      "discoveryUrls": [
+        "https://aaltodoc.aalto.fi/items/b85c6efc-9a06-4535-9067-78f80eddda3f"
+      ],
+      "pdfCandidates": [],
+      "accessStatus": "reference_only",
+      "accessNote": "출판사 페이지가 Not Accessible로 표시된다. Aalto 학위논문 수록 목록은 별도 자료이며, 해당 논문 단독 PDF를 확보하지 못했다.",
+      "localPdf": null,
+      "implementationCitation": {
+        "document": "Docs/References/Papers/intensity/2008_Kukko_Incidence_Angle_Intensity.md",
+        "section": "구현 계획에 반영한 근거",
+        "map": "Docs/References/Papers/implementation-citation-map.json",
+        "basisLevel": "abstract"
+      }
+    },
+    {
+      "id": "I-P02",
+      "module": "intensity",
+      "year": 2006,
+      "authors": [
+        "Franco Coren",
+        "Paolo Sterzai"
+      ],
+      "title": "Radiometric correction in laser scanning",
+      "venue": "International Journal of Remote Sensing 27(15), 3097–3104",
+      "doi": "10.1080/01431160500217277",
+      "stem": "2006_Coren_Sterzai_Radiometric_Correction",
+      "topic": "radiometric calibration과 pseudo-reflectance",
+      "sourceDocument": "Docs/PhysicalModels/intensity/03_intensity_literature-summary.md",
+      "sourceSection": "2",
+      "landingUrl": "https://www.tandfonline.com/doi/full/10.1080/01431160500217277",
+      "pdfCandidates": [],
+      "accessStatus": "reference_only",
+      "accessNote": "출판사에 원문 접근이 필요한 것으로 표시되며 공개 PDF를 확보하지 못했다. 권호 연도 2006과 온라인 게시일 2007-02-22를 구분한다.",
+      "localPdf": null,
+      "implementationCitation": {
+        "document": "Docs/References/Papers/intensity/2006_Coren_Sterzai_Radiometric_Correction.md",
+        "section": "구현 계획에 반영한 근거",
+        "map": "Docs/References/Papers/implementation-citation-map.json",
+        "basisLevel": "bibliographic"
+      }
+    },
+    {
+      "id": "I-P03",
+      "module": "intensity",
+      "year": 2021,
+      "authors": [
+        "Nathan Sanchiz-Viel",
+        "Estelle Bretagne",
+        "El Mustapha Mouaddib",
+        "Pascal Dassonvalle"
+      ],
+      "title": "Radiometric correction of laser scanning intensity data applied for terrestrial laser scanning",
+      "venue": "ISPRS Journal of Photogrammetry and Remote Sensing 172, 1–16",
+      "doi": "10.1016/j.isprsjprs.2020.11.015",
+      "stem": "2021_Sanchiz-Viel_TLS_Radiometric_Correction",
+      "topic": "TLS intensity의 거리·입사각·장비 영향 보정",
+      "sourceDocument": "Docs/PhysicalModels/intensity/03_intensity_literature-summary.md",
+      "sourceSection": "3",
+      "landingUrl": "https://doi.org/10.1016/j.isprsjprs.2020.11.015",
+      "repositoryUrl": "https://hal.science/hal-03042545v1",
+      "pdfCandidates": [
+        "https://hal.science/hal-03042545/document"
+      ],
+      "versionNote": "HAL hal-03042545v1 저자 기탁본; 출판본과 구분하며 PDF 표제·DOI로 식별",
+      "rightsNote": "HAL PDF 표지: Creative Commons Attribution-NonCommercial 4.0 (CC BY-NC 4.0).",
+      "accessStatus": "pdf_saved",
+      "localPdf": "Docs/References/Papers/intensity/2021_Sanchiz-Viel_TLS_Radiometric_Correction.pdf",
+      "sha256": "95828bb51d43179bb0720c50fcfb147a4cd980bd55be7960f322888b4b31452c",
+      "sizeBytes": 8640501,
+      "pageCount": 32,
+      "downloadUrl": "https://hal.science/hal-03042545/document",
+      "resolvedUrl": "https://hal.science/hal-03042545/document",
+      "downloadedAt": "2026-10-18",
+      "identityCheck": {
+        "doiFoundInFirstThreePages": true,
+        "titleFoundInFirstThreePages": true
+      },
+      "accessNote": "PDF 원본 확보 및 제목/DOI 식별 확인. 본문 전체 검토·프로젝트 물리 모델 검증과 구분한다.",
+      "downloadAttempts": [
+        {
+          "url": "https://hal.science/hal-03042545/document",
+          "result": "saved",
+          "checkedAt": "2026-10-18",
+          "resolvedUrl": "https://hal.science/hal-03042545/document",
+          "contentType": "application/pdf"
+        }
+      ],
+      "implementationCitation": {
+        "document": "Docs/References/Papers/intensity/2021_Sanchiz-Viel_TLS_Radiometric_Correction.md",
+        "section": "구현 계획에 반영한 근거",
+        "map": "Docs/References/Papers/implementation-citation-map.json",
+        "basisLevel": "pdf_excerpt"
+      }
+    },
+    {
+      "id": "I-P04",
+      "module": "intensity",
+      "year": 2016,
+      "authors": [
+        "Dario Carrea",
+        "Antonio Abellan",
+        "Florian Humair",
+        "Battista Matasci",
+        "Marc-Henri Derron",
+        "Michel Jaboyedoff"
+      ],
+      "title": "Correction of terrestrial LiDAR intensity channel using Oren–Nayar reflectance model: An application to lithological differentiation",
+      "venue": "ISPRS Journal of Photogrammetry and Remote Sensing 113, 17–29",
+      "doi": "10.1016/j.isprsjprs.2015.12.004",
+      "stem": "2016_Carrea_Oren-Nayar_Intensity_Correction",
+      "topic": "Oren–Nayar 재질 반사 모델과 intensity 보정",
+      "sourceDocument": "Docs/PhysicalModels/intensity/03_intensity_literature-summary.md",
+      "sourceSection": "4",
+      "landingUrl": "https://www.sciencedirect.com/science/article/pii/S0924271615002658",
+      "discoveryUrls": [
+        "https://api.openalex.org/works/https://doi.org/10.1016/j.isprsjprs.2015.12.004"
+      ],
+      "pdfCandidates": [],
+      "accessStatus": "reference_only",
+      "accessNote": "출판사 페이지에 기관 접근·구매가 표시된다. 정확히 대응하는 기관 공개 PDF를 확보하지 못했다.",
+      "localPdf": null,
+      "implementationCitation": {
+        "document": "Docs/References/Papers/intensity/2016_Carrea_Oren-Nayar_Intensity_Correction.md",
+        "section": "구현 계획에 반영한 근거",
+        "map": "Docs/References/Papers/implementation-citation-map.json",
+        "basisLevel": "bibliographic"
+      }
+    }
+  ],
+  "implementationCitationMap": "Docs/References/Papers/implementation-citation-map.json"
+}

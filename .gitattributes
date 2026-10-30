@@ -1,0 +1,2 @@
+# Preserve archived PDF bytes and compare them as binary files.
+*.pdf binary

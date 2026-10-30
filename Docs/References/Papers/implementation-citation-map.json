@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-10-18",
+  "timezone": "Asia/Seoul",
+  "status": "[계획]",
+  "method": "기존 01·02·03의 source-to-decision 기록을 04 및 progress.json의 단계·시험 ID에 연결한 추적 기록. 최초 작성자의 원문 완독이나 실제 구현·시험 통과를 소급 증명하지 않는다.",
+  "entries": [
+    {
+      "paperId": "N-P01",
+      "basisLevel": "bibliographic",
+      "sourceLocator": "기존 03 §1의 제목·Crossref 서지 확인 범위. PDF 미확보이므로 원문 절·식·페이지는 미확인.",
+      "sourceUrl": "https://doi.org/10.1016/j.isprsjprs.2006.10.004",
+      "sourceClaim": "AM–CW TLS의 오차 모델링·calibration·분석을 다루는 연구라는 서지 범위를 사용했다.",
+      "planDecision": "각도·거리 측정 상태를 분리하고 calibration에 의한 계통 성분과 무작위 Noise를 구분한다. 논문의 장비 계수·정확도 수치를 프로젝트 기본값으로 복사하지 않는다.",
+      "planLocations": [
+        {"document": "Docs/PhysicalModels/noise/01_noise_research-plan.md", "section": "§9.1 source-to-decision, §9.2.3 범위별 파라미터 추정"},
+        {"document": "Docs/PhysicalModels/noise/02_noise_core-concepts.md", "section": "§9.1, §9.3 calibration, §9.4 calibration 파라미터와 측정 오차 분리"}
+      ],
+      "stageIds": ["N-01", "N-02", "N-06"],
+      "testIds": ["N-CON-01", "N-UT-03", "N-UT-05", "N-AB-01"],
+      "implementationUse": "N-01에서 mean/bias와 stddev의 의미·단위를 동결하고, N-02의 각도·거리 시험에서 편향과 분산을 따로 검사하며, N-06에서 센서별 분포 차이를 보고하는 계획의 배경이다.",
+      "notSupported": "Gaussian 생성기, base+rise*d, angular-ray/hitpoint의 적용 stage, seed tuple 및 native/CPU adapter는 이 논문에서 도출한 것이 아니다.",
+      "remainingGap": "정량식·계수의 직접 인용은 원문 확보 전 [보류]. 실센서 calibration을 N-02 완료 조건이나 1차 필수 작업으로 추가하지 않는다."
+    },
+    {
+      "paperId": "N-P02",
+      "basisLevel": "pdf_excerpt",
+      "sourceLocator": "저장 PDF 2쪽 §1.1 식 (9); 3–4쪽 §2.1–2.2 식 (14)–(16), Table 1; 4쪽 §2.3. 인쇄 쪽수 332–334.",
+      "sourceUrl": "https://doi.org/10.5194/isprs-archives-XLI-B3-331-2016",
+      "sourceClaim": "각도·거리와 보정·항법 오차를 관측량으로 구분하고 Jacobian을 통해 점 공분산으로 전파한다. 식 (15)는 관측 독립을 가정하고 식 (16)은 출력 XYZ 공분산을 계산하며 §2.3은 오차 타원체를 설명한다.",
+      "planDecision": "프로젝트 측정 상태 q=(az,el,d)에서 Σp≈JΣqJᵀ를 검토 기준으로 두고, 입력축 독립이 XYZ 독립을 뜻하지 않음을 기록한다. calibration 잔차와 Noise 표본 통계를 구분한다.",
+      "planLocations": [
+        {"document": "Docs/PhysicalModels/noise/01_noise_research-plan.md", "section": "§9.1, §9.2.2·4 오차 전파·수용 기준"},
+        {"document": "Docs/PhysicalModels/noise/02_noise_core-concepts.md", "section": "§9.2 covariance 제안식, §9.3–9.4 측정·인용 map"}
+      ],
+      "stageIds": ["N-01", "N-05", "N-06"],
+      "testIds": ["N-CON-01", "N-FN-01", "N-FN-03", "N-AB-01"],
+      "implementationUse": "N-01의 상관 가정·통계 tolerance 검토와 N-05/N-06의 분포·정확도 분석에 연결한다. covariance는 02의 분석 제안이며 현재 04의 별도 필수 산출물로 확정되어 있지 않다.",
+      "notSupported": "논문은 18개 관측량의 mobile mapping 모델이다. 프로젝트의 3변수 sensor-local 모델, elevation 정의·UE 좌표식, seed·multi-return 상관을 그대로 제공하지 않는다. Table 1 수치를 기본값으로 이식하지 않는다.",
+      "remainingGap": "covariance/error-ellipse의 구체적인 시험 ID·허용치·산출물은 04에 명시되지 않았다. 이번 연결은 검토 위치만 식별하며 새 필수 시험이나 완료 판정을 만들지 않는다."
+    },
+    {
+      "paperId": "D-P01",
+      "basisLevel": "bibliographic",
+      "sourceLocator": "기존 03 §1.1의 Crossref 서지·제목 확인. 원문 절·식·페이지 미확인.",
+      "sourceUrl": "https://doi.org/10.1117/12.723042",
+      "sourceClaim": "LiDAR용 laser beam divergence 계측을 다루는 논문이라는 주제만 확인했다.",
+      "planDecision": "divergence를 단위 있는 각도 측정량으로 취급하고 full-angle/half-angle convention을 설정에 명시한다. 어느 convention을 선택할지는 미결정으로 유지한다.",
+      "planLocations": [
+        {"document": "Docs/PhysicalModels/divergence/01_divergence_research-plan.md", "section": "추가 조사: source-to-decision 표, staged plan 보정 1"},
+        {"document": "Docs/PhysicalModels/divergence/02_divergence_core-concepts.md", "section": "추가 조사: citation map, footprint 식과 샘플 의사코드 보정"}
+      ],
+      "stageIds": ["DVG-S0", "DVG-S1"],
+      "testIds": ["DVG.Contract.Handoff", "DVG.Ref.ZeroIdentity"],
+      "implementationUse": "S0의 각도·단위 계약과 S1 샘플 생성에 앞서 H/V convention을 결정해야 한다는 검토 항목의 배경으로만 사용한다.",
+      "notSupported": "r*tan(H/2) 식, radians API, 타원 분포, zero identity 또는 전각 선택을 이 논문이 규정한다고 인용할 수 없다. radians는 RGL 고정 헤더, identity는 프로젝트 계약의 근거다.",
+      "remainingGap": "원문 확인 전 정량적인 divergence 식의 근거로는 [보류]. 현재 연결은 주제 동기 수준이다."
+    },
+    {
+      "paperId": "D-P02",
+      "basisLevel": "pdf_excerpt",
+      "sourceLocator": "저장 PDF 1쪽 §1 [3] 및 §2 [4]–[5]; 2쪽 §3 [9]–[10]. 인쇄 표기 1 of 4, 2 of 4.",
+      "sourceUrl": "https://doi.org/10.1029/2005GL023471",
+      "sourceClaim": "footprint 안의 지형·식생 수직 구조가 waveform에 반영되며, 송신 pulse의 공간·시간 분포와 수신 FOV 감도 및 DEM을 사용하는 instrument model로 비교한다.",
+      "planDecision": "한 중심 hit를 footprint 전체의 관측으로 대신하지 않고 공간적으로 다른 표면의 실제 후보를 수집한다. 얇은 전경·후면·경계 장면으로 coverage와 후보 분포를 확인하는 설계 동기로 사용한다.",
+      "planLocations": [
+        {"document": "Docs/PhysicalModels/divergence/01_divergence_research-plan.md", "section": "추가 조사 source-to-decision, staged plan 보정 1·3·5"},
+        {"document": "Docs/PhysicalModels/divergence/02_divergence_core-concepts.md", "section": "§2 footprint, §5 후보 grouping, 추가 조사 footprint·후보 계약"}
+      ],
+      "stageIds": ["DVG-S1", "DVG-S3", "DVG-S6"],
+      "testIds": ["DVG.Scene.RealCandidates", "DVG.AB.I-C-U-C"],
+      "implementationUse": "S1 footprint domain 검토, S3 실제 entity·거리 후보 fixture, S6 coverage·hit/miss 비교에 연결한다. 한 hit에서 hidden return을 만들지 않는 규칙 자체는 프로젝트 제약이다.",
+      "notSupported": "ICESat waveform/DEM 모델은 RGL의 discrete return, 보조 ray 수, tan 기반 H/V 식, footprint 에너지 가중치 또는 실시간 성능을 제공하지 않는다.",
+      "remainingGap": "광학 profile과 FOV 감도는 현재 구현 범위 밖이다. 프로젝트의 각도 convention·sampling 분포·geometry tolerance는 별도 합의가 필요하다."
+    },
+    {
+      "paperId": "D-P03",
+      "basisLevel": "bibliographic",
+      "sourceLocator": "기존 03 §1.3의 제목·저자·저널 서지 확인. 해당 IEEE 논문 PDF와 본문 절·식·페이지 미확인.",
+      "sourceUrl": "https://doi.org/10.1109/36.851780",
+      "sourceClaim": "laser altimeter waveform decomposition을 다루는 연구라는 서지 주제를 사용했다.",
+      "planDecision": "여러 return을 하나의 원 ray에 대응하는 관측 성분·후보 집합의 문제로 보고 후보 수집과 return 선택을 분리한다. 실제 후보가 없는 Second/Last를 생성하지 않는다.",
+      "planLocations": [
+        {"document": "Docs/PhysicalModels/divergence/01_divergence_research-plan.md", "section": "추가 조사 source-to-decision, staged plan 보정 3"},
+        {"document": "Docs/PhysicalModels/divergence/02_divergence_core-concepts.md", "section": "§5 후보 grouping, 추가 조사 실제 다중 후보·시뮬레이션 및 후보 계약"}
+      ],
+      "stageIds": ["DVG-S3", "DVG-S4"],
+      "testIds": ["DVG.Scene.RealCandidates", "DVG.Return.Grouping"],
+      "implementationUse": "S3 실제 후보 수집과 S4 grouping/return 정책을 구분한 설계의 주제 동기다. 후보 수 이내로 출력한다는 검사는 프로젝트 요구에서 나온다.",
+      "notSupported": "waveform 성분과 기하 ray hit는 동등하지 않다. 논문의 decomposition 알고리즘·Gaussian fitting을 구현한 것으로 쓰거나 First/Last/Strongest enum·tie-break의 근거로 삼지 않는다.",
+      "remainingGap": "본문 알고리즘의 직접 활용은 원문 확보 전 [보류]. NASA의 제목이 다른 1999년 보고서를 해당 2000년 IEEE 논문으로 대체하지 않는다."
+    },
+    {
+      "paperId": "D-P04",
+      "basisLevel": "pdf_excerpt",
+      "sourceLocator": "저장 PDF 6–7쪽 §3.2–3.2.1, Figures 4–5; 20–21쪽 §5.2; 22쪽 §5.3 및 Table 9. PDF와 논문 쪽수 동일.",
+      "sourceUrl": "https://doi.org/10.3390/rs15184529",
+      "sourceClaim": "여러 실제 ray query로 beam cone을 근사하고 footprint 단면을 샘플링한다. sample 증가에 따른 비용을 설명하며 single-ray와 multi-ray 결과·계산시간을 비교한다.",
+      "planDecision": "center+supplemental reference에서 실제 Scene 교차 후보를 수집하고 sample 수별 coverage·return 개수·추가 ray 배수·처리시간을 비교한다. native/CPU와 독립/통합 비교는 별도 조건으로 둔다.",
+      "planLocations": [
+        {"document": "Docs/PhysicalModels/divergence/01_divergence_research-plan.md", "section": "추가 조사 source-to-decision, staged plan 보정 2·3·5"},
+        {"document": "Docs/PhysicalModels/divergence/02_divergence_core-concepts.md", "section": "§3 sample 의사코드, 추가 조사 후보·grouping·한계 및 측정 수용 기준"}
+      ],
+      "stageIds": ["DVG-S1", "DVG-S3", "DVG-S6"],
+      "testIds": ["DVG.Ref.Determinism", "DVG.Scene.RealCandidates", "DVG.AB.I-C-U-C", "DVG.AB.SequentialGPU"],
+      "implementationUse": "S1 보조 ray 생성, S3 실제 교차 query, S6 sample 배수·정확도·시간 분석의 방법상 근거다. deterministic seed와 동일 GPU 순차 실행은 프로젝트 재현성·비교 계약이다.",
+      "notSupported": "LESS의 원형 grid·Gaussian 에너지 가중치·scattering·waveform 후처리를 채택하지 않았다. 논문의 시간·속도비·점 수를 RGL 성능 목표로 복사하거나 center index 0·sidecar 규칙의 출처로 삼지 않는다.",
+      "remainingGap": "프로젝트의 sample 분포·N·가중치·정확도 tolerance는 미확정이다. multi-ray가 모든 조건에서 더 정확하다는 보편 판정도 하지 않는다."
+    },
+    {
+      "paperId": "I-P01",
+      "basisLevel": "abstract",
+      "sourceLocator": "최초 03 §1은 제목·서지 확인. 이번에는 Optica 출판사 페이지의 Abstract만 추가 확인; 본문 PDF의 절·식·쪽수 미확인.",
+      "sourceUrl": "https://opg.optica.org/ao/abstract.cfm?uri=ao-47-7-986",
+      "sourceClaim": "초록은 입사각에 따른 laser intensity를 실험하고 표적의 밝기·표면 특성에 따라 영향이 달라짐을 설명한다.",
+      "planDecision": "입사각 효과를 native/material 입력과 구분되는 잠재 보정 요인으로 남기고, 법선·광선·센서 응답이 확인되기 전에는 별도 각도항을 기본 경로에 곱하지 않는다.",
+      "planLocations": [
+        {"document": "Docs/PhysicalModels/intensity/01_intensity_research-plan.md", "section": "§11 source-to-decision, §11.1.2 각도·거리"},
+        {"document": "Docs/PhysicalModels/intensity/02_intensity_core-concepts.md", "section": "§10.1 입사각, §10.2 provisional model, §10.3 입사각·거리 경계"}
+      ],
+      "stageIds": ["INT-S1", "INT-S2", "INT-S6"],
+      "testIds": ["RGL.Intensity.ContractReview", "RGL.Intensity.SourcePrecedence", "INT.AB.FeatureCombinations"],
+      "implementationUse": "S1에서 각도항의 범위와 native provenance를 정하고 S2에서 선택한 source만 적용한다. 향후 각도 확장을 승인하면 S6 조합 비교 대상으로 검토한다. 현재 각도 보정 모델을 구현하는 계획으로 확장하지 않는다.",
+      "notSupported": "특정 cos(theta) 식·계수·보편 각도 임계값 또는 프로젝트 default=100/alpha=0.1을 이 논문에서 얻지 않았다. attenuation off만으로 native 입력값 자체가 각도에 불변이라고 주장할 수 없다.",
+      "remainingGap": "원문과 calibration 자료가 없어 정량 모델은 [보류]. off/identity 검사는 native/material 입력을 고정한 CPU의 추가 보정 여부를 검사하며 실제 센서 입력의 각도 불변성을 뜻하지 않는다."
+    },
+    {
+      "paperId": "I-P02",
+      "basisLevel": "bibliographic",
+      "sourceLocator": "기존 03 §2의 DOI 제목·서지 확인 범위를 사용. 원문 PDF의 절·식·쪽수 미확인.",
+      "sourceUrl": "https://doi.org/10.1080/01431160500217277",
+      "sourceClaim": "laser scanning의 radiometric correction을 다루는 연구라는 제목·서지 범위를 사용했다.",
+      "planDecision": "raw/native intensity와 calibration·normalization 결과를 별도 provenance로 취급하고 보정 계수·기준 표적 없이 native 값을 calibrated reflectance라고 부르지 않는다.",
+      "planLocations": [
+        {"document": "Docs/PhysicalModels/intensity/01_intensity_research-plan.md", "section": "§11 source-to-decision, §11.1.4 정규화"},
+        {"document": "Docs/PhysicalModels/intensity/02_intensity_core-concepts.md", "section": "§10.1 Radiometric correction, §10.3 입사각·거리 경계"}
+      ],
+      "stageIds": ["INT-S1", "INT-S2", "INT-S6"],
+      "testIds": ["RGL.Intensity.ContractReview", "RGL.Intensity.SourcePrecedence", "INT.AB.I-Z-I-N-U-Z-I-C-U-C"],
+      "implementationUse": "S1의 source·단위·보정 범위 결정과 S2 source precedence에 연결한다. S6 비교에서는 raw/native/CPU 조건과 보정 여부를 명시하는 배경이다.",
+      "notSupported": "이 논문의 보정식·계수·정량 성능을 인용하거나 native 우선 fallback·ROS encoding·reflectivity alpha의 직접 근거로 사용할 수 없다.",
+      "remainingGap": "원문 확보 전 보정 모델의 직접 채택은 [보류]. calibration 구현을 1차 target에 추가하지 않으며, 동일 입력을 고정한 CPU identity와 실제 센서의 거리 의존성을 구분한다."
+    },
+    {
+      "paperId": "I-P03",
+      "basisLevel": "pdf_excerpt",
+      "sourceLocator": "HAL PDF 9쪽 §2.4, 10쪽 Figure 2·§3, 15쪽 §3.2.3, 17쪽 §4.1. HAL 표지 1쪽을 포함한 번호이며 본문 인쇄 쪽수는 각각 8·9·14·16.",
+      "sourceUrl": "https://hal.science/hal-03042545v1",
+      "sourceClaim": "intensity는 광학·전자·소프트웨어 처리를 거친 DN이며, raw intensity를 표면 반사율 관련 값으로 보정하려면 거리·입사각별 calibration target 관측과 조건·모델이 필요함을 설명한다.",
+      "planDecision": "native intensity를 reflectivity와 동일시하지 않고 보정 여부·계수 버전·표적·단위를 구분한다. 입력·측정 근거가 없을 때 감쇠·정규화 모델을 1차 기본 경로에 추가하지 않는다.",
+      "planLocations": [
+        {"document": "Docs/PhysicalModels/intensity/01_intensity_research-plan.md", "section": "§11 source-to-decision, §11.1.4 정규화"},
+        {"document": "Docs/PhysicalModels/intensity/02_intensity_core-concepts.md", "section": "§10.1 Radiometric correction, §10.2·10.3 calibration/normalization"}
+      ],
+      "stageIds": ["INT-S1", "INT-S3", "INT-S6"],
+      "testIds": ["RGL.Intensity.ContractReview", "RGL.Intensity.ReturnMapping", "INT.AB.I-Z-I-N-U-Z-I-C-U-C"],
+      "implementationUse": "S1의 source/단위 및 보정 범위, S3의 입력 field/provenance handoff, S6의 비교 조건 기록에 연결한다. per-return mapping 자체는 공통 계약에서 온다.",
+      "notSupported": "HAL 기탁본의 장비·표적·스케일·보정식·계수를 프로젝트 기본값으로 채택하지 않는다. DefaultIntensity·ReflectivityAlpha·fallback 순서나 실제 ROS field 준수를 이 논문이 증명하지 않는다.",
+      "remainingGap": "04에는 calibration 실행을 별도 필수 stage로 정하지 않았다. 실제 calibration의 계수 버전·target manifest schema·시험 ID는 미정이며 후속 범위 승인 전 [보류]다."
+    },
+    {
+      "paperId": "I-P04",
+      "basisLevel": "bibliographic",
+      "sourceLocator": "기존 03 §4의 DOI 제목·서지 확인 범위. 원문 PDF의 절·식·쪽수 미확인.",
+      "sourceUrl": "https://doi.org/10.1016/j.isprsjprs.2015.12.004",
+      "sourceClaim": "Oren–Nayar reflectance model을 사용한 terrestrial LiDAR intensity 보정과 lithological differentiation이라는 연구 주제를 사용했다.",
+      "planDecision": "material 반응은 native field와 별도 입력으로 취급하고 Oren–Nayar는 MaterialModel의 조사 후보로만 남긴다. ReflectivityAlpha와 reflectivity를 곱하는 임의 결합식은 채택하지 않는다.",
+      "planLocations": [
+        {"document": "Docs/PhysicalModels/intensity/01_intensity_research-plan.md", "section": "§11 source-to-decision, §11.1.1·3 관측값 분리·fallback"},
+        {"document": "Docs/PhysicalModels/intensity/02_intensity_core-concepts.md", "section": "§2 MaterialModel 보류, §10.1 재질 반응, §10.3 native vs material 분리"}
+      ],
+      "stageIds": ["INT-S1", "INT-S2", "INT-S6"],
+      "testIds": ["RGL.Intensity.ContractReview", "RGL.Intensity.SourcePrecedence", "INT.AB.FeatureCombinations"],
+      "implementationUse": "S1에서 material 입력·존재 flag·식의 승인이 필요함을 식별하고, 승인된 경우에만 S2 순수 계산과 source precedence 시험으로 연결한다. 실제 material 모델 비교는 S6의 후속 검토 위치다.",
+      "notSupported": "Oren–Nayar 구현·거칠기 파라미터·reflectivity 범위·native 우선순위·alpha 식을 논문 제목에서 도출하지 않는다. 현재 MaterialModel은 미결정이다.",
+      "remainingGap": "원문·센서/material 관측·모델 승인 전 정량 알고리즘 채택은 [보류]. 논문이 후보로 언급됐다는 사실과 프로젝트에 구현됐다는 주장을 분리한다."
+    }
+  ]
+}
