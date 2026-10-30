@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "policyId": "GP-PARALLEL-1",
   "module": "intensity",
-  "worktree": "C:/Users/user/Desktop/GP-intensity",
-  "branch": "feature/intensity-preprocessing",
-  "updatedAt": "2026-10-18T15:41:34+09:00",
+  "worktree": "C:/Users/user/Desktop/GP",
+  "branch": "main",
+  "updatedAt": "2026-10-25T12:21:50+09:00",
   "stages": [
     {
       "id": "INT-S0",
@@ -14,8 +14,13 @@
       "owner": "Intensity owner",
       "inputOutput": "FRGLPhysicalHit / FRGLIntensityInput / FRGLIntensityPreprocessSettings와 Apply 선언 → 현재 선언·native 경로 사실 목록",
       "deliverable": "현재 선언을 근거와 함께 기록; 허용: Docs/PhysicalModels/intensity/**",
-      "next": "CPU evaluator body와 graph 연결 여부를 실제 source로 확인하고 기록한다.",
+      "next": "S0의 기존 자료형·native 경로 정적 조사와 사용자 질문 기록을 완료했다. 거리·입사각 식과 Noise 전 raytrace 거리 입력 결정을 기록했다. CPU 실행 구현·물리 검증은 미완료다.",
       "evidence": [
+        {
+          "scope": "documentation",
+          "path": "Docs/PhysicalModels/intensity/stage-records/INT-S0.md",
+          "note": "2026-10-25 작업 트리 정적 조사·사용자 결정(Q1/Q2/Q3/Q5/Q6/Q7/Q8/Q9). 재질·texture 제외(별도 지시 전 DefaultIntensity 고정), 거리·입사각 감쇠, native 비교선, normalized inverse-square, positive MinimumRange floor, Noise 전 raytrace 거리 입력 기록. RGL native 비교 fixture는 texture 없이 구성해야 한다. Noise 후까지 원거리를 전달하는 sidecar는 main handoff 필요. 0은 component metadata에서 여전히 허용되어 positive validation 필요. CPU 실행 구현/물리 검증 근거가 아님. 이전 feature checkout은 회수되었으며 현재 기록 checkout은 main."
+        },
         {
           "scope": "physical_model",
           "path": "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLIntensityPreprocessor.h",
@@ -51,9 +56,9 @@
       ],
       "status": "[보류]",
       "owner": "main: shared contract; Intensity: module proposal",
-      "inputOutput": "native/material/default/off/invalid 후보 → 승인된 per-return input/output, 단위, source provenance와 failure semantics",
+      "inputOutput": "센서 DefaultIntensity (texture 무시) + Noise 전 trace distance(m) + RGL incident angle(rad) → per-return intensity; native texture-free comparison, path provenance, off/invalid semantics",
       "deliverable": "결정표와 tolerance plan; Intensity 제안만 Docs/PhysicalModels/intensity/**에 기록",
-      "next": "Strongest 선택 시점, reflectivity 존재 flag/raw field, material 식, position 단위와 off identity를 main이 확정한다.",
+      "next": "Q1/Q2/Q3/Q5/Q6/Q7/Q8/Q9를 반영했다. 감쇠 거리는 Noise 전 raytrace 물리 거리이며 Noise 후 Intensity 평가까지 immutable sidecar 전달이 필요하다. 분모 하한은 양수 sensor MinimumRangeMeters다. component 기본값은 0.1m이나 metadata가 0도 허용해 positive validation이 남는다. Strongest·provenance·invalid 계약, 고정 RGL commit/DLL 대조와 main adapter handoff를 확정한다.",
       "evidence": [
         {
           "scope": "documentation",
@@ -74,11 +79,11 @@
           "command": "main handoff review; Unreal 실행 명령 없음",
           "environment": "GP-PARALLEL-1 main + Intensity owner review",
           "passCriteria": "모든 input source/validity, units, selection stage, FeaturePath와 output field가 고정됨",
-          "failCriteria": "Strongest/reflectivity/position/publisher 질문 하나라도 미결정이면 blocked 유지",
-          "toleranceDecision": "material model과 fixtures 합의 시 수치 허용차를 첫 실험 전에 기록.",
+          "failCriteria": "Strongest/최종값 순서, off/invalid 또는 publisher schema가 미결정이면 blocked 유지",
+          "toleranceDecision": "거리·각도 model과 fixtures 합의 시 수치 허용차를 첫 실험 전에 기록.",
           "runId": null,
           "rawPath": null,
-          "blocker": "Strongest/최종Intensity stage, candidate ordering, reflectivity source/existence, local-position unit."
+          "blocker": "고정 RGL commit/DLL에서 입사각 계산의 수치적 동일성, Noise 후 Intensity까지 pre-Noise trace range를 보존할 main sidecar 계약, Strongest score/최종값 관계, invalid/off 및 publisher schema."
         }
       ]
     },
@@ -90,14 +95,14 @@
       ],
       "status": "[계획]",
       "owner": "Intensity owner",
-      "inputOutput": "immutable selected-hit snapshot + source flags + settings → finite scalar 및 unchanged geometry/ReturnKey/FeaturePath",
+      "inputOutput": "immutable selected-hit snapshot + sensor DefaultIntensity + range/incident-angle settings → finite scalar 및 unchanged geometry/ReturnKey/FeaturePath",
       "deliverable": "결정적 CPU evaluator와 모듈 테스트; 허용: Intensity-owned Public/Private/Tests/RGLIntensity 및 module docs",
-      "next": "INT-S1의 수식·fallback·off 계약이 끝난 뒤 구현·단위 시험을 추가한다.",
+      "next": "INT-S1의 range/incident-angle 식, input timing, invalid/off 계약이 끝난 뒤 구현·단위 시험을 추가한다.",
       "evidence": [
         {
           "scope": "documentation",
           "path": "Docs/PhysicalModels/intensity/01_intensity_research-plan.md",
-          "note": "후보 우선순위와 비범위."
+          "note": "사용자 결정에 따른 재질 제외·거리/입사각 감쇠 범위와 미결정 수식."
         },
         {
           "scope": "physical_model",
@@ -127,7 +132,7 @@
           "environment": "UE 5.8 Win64 Editor; NaN/Inf/negative/non-hit fixtures",
           "passCriteria": "finite/nonnegative 결과, miss 비발행, position/distance/key unchanged",
           "failCriteria": "비유한 intensity, miss 승격, geometry/key 변형",
-          "toleranceDecision": "finite/metadata는 exact invariant; scalar range는 material model 결정 뒤 확정.",
+          "toleranceDecision": "finite/metadata는 exact invariant; scalar tolerance는 선택된 DefaultIntensity·cosine·pre-Noise inverse-square 식과 fixture 조건 확정 뒤 사전 기록.",
           "runId": null,
           "rawPath": null,
           "blocker": "S1 invalid fallback/clamp 정책 및 evaluator 미구현."
@@ -137,13 +142,13 @@
           "status": "not_run",
           "implementationStatus": "proposed",
           "command": "Automation RunTests RGL.Intensity.SourcePrecedence (등록·launcher 미구현)",
-          "environment": "UE 5.8 Win64 Editor; native/reflectivity/default fixture",
-          "passCriteria": "한 source를 선택하고 provenance/FeaturePath를 보존",
-          "failCriteria": "source 중복 적용 또는 미존재 reflectivity를 유효값 취급",
-          "toleranceDecision": "우선순위는 S1 결정; material 수치 tolerance는 측정 전 고정.",
+          "environment": "UE 5.8 Win64 Editor; DefaultIntensity CPU input + native comparison fixture",
+          "passCriteria": "CPU 입력 source가 sensor DefaultIntensity이고 native 출력은 비교 결과로 구분되어 provenance/FeaturePath 보존",
+          "failCriteria": "native angle effect를 CPU에 중복 적용하거나 CPU base source를 혼동",
+          "toleranceDecision": "source/path 판정 exact; scalar tolerance는 거리·각도 식과 fixtures 합의 뒤 사전 고정.",
           "runId": null,
           "rawPath": null,
-          "blocker": "reflectivity existence flag 및 material 식 미결정."
+          "blocker": "range/incidence formula 및 native-versus-CPU feature path 미구현."
         }
       ]
     },

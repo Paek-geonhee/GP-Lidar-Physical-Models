@@ -1,5 +1,7 @@
 # Intensity 문헌 요약
 
+> 원문 보관: [Intensity 논문 목록](../../References/Papers/intensity/README.md). 공개 PDF 확보 여부와 서지 카드는 목록에서 구분한다. 2026-10-18 보관 작업은 아래 최초 조사일·열람 범위 및 `[계획]` 상태를 변경하지 않는다.
+
 상태: **[계획]** (문헌 검토 및 설계 입력이며 구현·측정 보고서가 아님)
 
 이 문서는 2026-10-17(Asia/Seoul)에 실제로 확인한 DOI landing page와 ROS 2 문서의 서지정보·제목을 요약한다. 문헌의 존재나 연구 범위를 이 프로젝트 구현의 검증 결과로 해석하지 않는다. 설계 계약과 단계별 적용은 [`01_intensity_research-plan.md`](01_intensity_research-plan.md), 결정적 모델·불변식은 [`02_intensity_core-concepts.md`](02_intensity_core-concepts.md)에 있다.
@@ -67,3 +69,7 @@
 4. finite/non-negative 및 단위(m 거리, native field 스케일) 불변식과 ROS2 PointCloud2 schema 검증은 후속 테스트 계약으로 기록한다.
 
 문헌은 구현 완료나 Sim-to-Real 검증을 주장하지 않는다. 공통 기준 문서는 현재 worktree에 동기화되어 있지만 calibration 조건·반복·하드웨어·실험 ID에 대한 실제 실행 기록은 없으므로 해당 결과는 `[보류]`로 남긴다.
+
+## 구현 계획으로의 인용 추적
+
+[논문→구현 계획 추적표](../../References/Papers/implementation-citation-map.md)와 각 논문 카드에 실제 사용한 출처 범위, 기존 `01/02`의 반영 절, `04` 단계 및 기존 시험 ID를 연결했다. PDF 확보본은 관련 쪽·절·식을 추가 확인하고, 미확보 자료는 서지·초록 범위를 넘어 알고리즘을 인용하지 않는다. 최초 조사일과 이번 추가 확인일, 문헌의 내용과 프로젝트의 설계 해석을 구분한다.

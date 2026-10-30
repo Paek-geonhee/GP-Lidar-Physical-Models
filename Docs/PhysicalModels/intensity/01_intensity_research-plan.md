@@ -1,6 +1,22 @@
 # Intensity 자료 조사 및 초기 계획
 
+**[공통 시각화 규약 — 2026-10-27, 신규 실행별 적용]** 무렌더링 실제 PIE에서 개별 RGL·통합 RGL·통합 전처리 3케이스×4센서의 유효성을 먼저 확인하고, 같은 profile을 10센서 실제 씬으로 확대해 시각 자료를 확보한다. live ROS 2 수신 확인 후 RViz2를 직접 구독하며 replay하지 않는다. [공통 규약 §10](../../PARALLEL_DEVELOPMENT_CONVENTION.md#10-물리-특성-시각화-검증-규약)과 [실험 프로토콜 §3.5](../../EXPERIMENT_PROTOCOL.md#35-공통-시각화-검증-4센서에서-10센서로-확대-계획-규약-확정-실행별-검증-필요)의 실행/산출물·게이트를 따르며 기존 stage/test 상태는 이 문서 추가로 변경하지 않는다.
+
+2026-10-25 사용자 결정 추가: 이번 모델은 **재질/texture 입력을 제외하고 센서 `DefaultIntensity`에서 시작해 거리와 RGL 입사각으로 intensity를 계산**한다(별도 지시 전에는 texture가 설정되어도 사용하지 않음; 각도 radian, 0=수직 입사). native RGL은 비교값이다. 거리 계수는 `f_d(d)=(1m/d)^2`; 1m 미만 증폭을 허용하고 d=0은 센서의 양수 `MinimumRangeMeters`를 분모 하한으로 쓴다. 각도 계수는 공개 RGL GPU source의 `cos(theta)=abs(n·r)` 동작을 따른다. native 비교 fixture는 RGL이 texture 대신 DefaultIntensity를 쓰도록 texture가 없어야 한다. 현재 component 기본 min range는 0.1m지만 UPROPERTY metadata는 0을 허용한다. CPU 모델에 필요한 양수 검증은 미정이다. 2026-10-25 답변으로 감쇠에는 Noise 전 raytrace 물리 이동 거리를 사용하고 Noise는 보고 거리만 변경한다. Intensity가 Noise distance 뒤에서 실행되므로 원래 trace distance sidecar가 필요하다. [S0 기록과 질문 결정표](stage-records/INT-S0.md)를 따른다. 이는 구현·검증 완료를 뜻하지 않는다.
+
+2026-10-25: [S0 정적 조사·질문 결정표](stage-records/INT-S0.md)에 실제 소스 대조와 사용자 결정을 기록했다. 자체 모델의 각도 항은 공개 RGL source에서 확인되는 `cos(theta)=abs(n·r)`를 재현 후보로 삼는다. 정규화 역제곱 거리 항은 RGL intensity 계산에 보이지 않는 별도 프로젝트 확장이다. 기준 거리 입력은 Noise 전 raytrace 물리 이동 거리로 정했으며, Noise 이후까지 원거리를 보존할 sidecar 계약은 main handoff 대상이다. 고정 commit/DLL 동일성과 나머지 경계는 미확정이고 구현·물리 검증 상태는 승격하지 않는다.
+
 상태: **[계획]** (설계·구현·측정 완료 문서가 아님)
+
+## 공통 경로 선택·비교 계약 [계획] — 2026-10-24
+
+Intensity 전처리기를 개발·검증할 때 Noise·Divergence/return는 기존 RGL API로 적용한다. 제안 선택 플래그 `bUseIntensityPreprocessor`는 특성 자체가 활성일 때 `false=RGL API`, `true=CPU 전처리기`를 뜻하며, 물리 특성의 활성/비활성과 분리한다. 전처리기는 문서의 전·후처리 전체를 포함하며 적용 stage를 바꾸지 않는다. 현재 설정·실행 구현이 있다는 뜻은 아니다.
+
+API 기준선과 이 플래그만 전환한 조건의 정확도·성능 비교를 필수로 수행하고, 다른 특성의 API 설정은 고정한다. 동일 특성의 native/CPU 효과만 상호 배타적이며 서로 다른 특성의 병용은 허용한다. `FeaturePath`는 특성별로 기록하도록 확장할 계획이다. 복수 전처리기 조합과 동일 CPU 모델의 독립/통합 비교는 별도 조건으로 둔다.
+
+플래그·snapshot·중립화·지원 불가 조합은 [공통 구현 계획 §5.1–5.2](../../SENSOR_MODEL_IMPLEMENTATION_PLAN.md#51-특성별-전처리기-선택-플래그-계획), 비교 행렬·측정·판정은 [실험 프로토콜 §2.3](../../EXPERIMENT_PROTOCOL.md#23-특성별-api전처리기-전환-비교-계획)을 따른다. 이 계약을 기존 계약/handoff·통합·A/B 단계에 반영하며, 미지원 조합은 사유와 함께 보류하고 다른 특성을 임의로 끄거나 CPU로 대체하지 않는다. 감쇠 확장은 기존 보류 범위를 유지한다.
+
+**[추가·수정 — 공통 B 구조]** 센서별 CaptureSequence·측정 이력은 World 센서 관리자가 보관·발급하고, 개별 센서와 통합 연산 subsystem은 공통 요청 정보를 사용한다. 전체 센서 등록과 통합 참여 목록을 분리하며 busy 판정 전 번호 발급, snapshot/result의 관리 ID·실험 키·sequence 전달, 안전한 담당 전환·공유 Scene 수명 검증을 추가한다. 기존 연산·ray 재분배·publisher는 유지한다. 정확한 변경 표와 순서는 [공통 구현 계획 §1.6](../../SENSOR_MODEL_IMPLEMENTATION_PLAN.md#16-b-구조-적용과-현재-코드-변경-요약-계획-설계-결정-확정-구현-전)을 따르며 main 소유 구현 과제다. 이 설계 확정으로 현재 stage/test 상태를 승격하지 않는다.
 
 ## 1. 목적과 적용 stage
 
@@ -15,7 +31,7 @@ Intensity를 Noise·Divergence와 독립된 물리 모듈로 정의한다. 처�
 - `Plugins/RGLUnreal/Source/ThirdParty/RGL/include/rgl/api/core.h`: `RGL_FIELD_INTENSITY_F32`는 intensity texture와 입사각에 의존하는 신호 세기, `RGL_FIELD_REFLECTIVITY_F32`는 hit material의 반사율로 정의된다. `rgl_entity_set_intensity_texture`, `rgl_node_raytrace_configure_default_intensity`, `...reflectivity_alpha` 선언과 fallback/alpha 설명이 있다. (로컬 고정 헤더, RGL 0.21.0 번들)
 - `Public/RGLPhysicalFeatureTypes.h`: CPU hit에는 hit 여부, 거리, intensity, sensor/ray/capture 식별자가 있고, `FRGLIntensityInput`에는 native intensity 존재 여부·값과 reflectivity가 있다. `FRGLIntensityPreprocessSettings`에는 enabled/default/alpha 및 opt-in attenuation 값이 선언되어 있다. `RGLIntensityPreprocessor.h`는 `Apply` 선언만 존재하며 이 작업에서는 구현하지 않는다.
 - `Docs/RGL_LIDAR_SENSOR_COMPONENT.md`: 현재 PointCloud2 field가 `x,y,z,intensity`이고, 기본값 100·alpha 0.1을 사용하며 재질별 반사도 모델은 아직 적용하지 않았다고 기록한다. native raytrace→compact→format→publish 순서와 ROS 확인 기록도 참고한다.
-- `Docs/RGL_Multi_Lidar_Initial_Testbed.md`와 `Docs/PROJECT_ROADMAP.md`: Intensity는 초기 테스트베드의 후속 후보였고, 현재 연구는 센서별 특성을 통합 ray 배열 전·후처리로 보존하는 방향이다.
+- `Docs/RGL_Multi_Lidar_Initial_Testbed.md`와 `Docs/PROJECT_ROADMAP.md`: 현재 연구는 센서별 특성을 통합 ray 배열 전·후처리로 보존하는 방향이다.
 - 관련 테스트: `Private/Tests/RGLSensorExecutionModeTests.cpp`는 Individual/Unified intensity 설정 일치를 비교하고, `RGLReturnModeTests.cpp` 및 FPS 테스트는 native default intensity를 설정한다. 이는 API 호출/설정 일치의 근거이지 물리 정합성 측정 결과가 아니다.
 
 외부 공식 문서 조회: 2026-10-17에 GitHub `https://github.com/RobotecAI/rgl` 및 raw 경로를 조회했으나 404로 회수하지 못했다. 따라서 외부 URL의 section·동작을 주장하지 않고 로컬 고정 헤더만 인용한다.
@@ -26,15 +42,17 @@ Intensity를 Noise·Divergence와 독립된 물리 모듈로 정의한다. 처�
 
 **현재 구현(사실):** RGL Raytrace node가 공통 default intensity와 reflectivity alpha를 적용하고, compact 후 `RGL_FIELD_INTENSITY_F32`를 단일 또는 센서별 PointCloud2로 전달한다. entity intensity texture 연결은 API에 선언되어 있으나 Unreal material 연계가 이 문서의 조사에서 확인되지는 않았다.
 
-**목표(제안):** raytrace 결과의 hit·거리·material/entity 입력을 복사한 뒤 순수 CPU(후속 선택으로 worker) 함수가 센서별 intensity를 결정하고, 같은 값이 unified 및 per-sensor 출력에 전달되게 한다. native 공통 경로는 A/B 기준선으로 보존하며 CPU 경로와 중복 적용하지 않는다.
+**목표(제안):** raytrace 결과의 hit, Noise 전 trace distance, incident angle을 값으로 전달한 뒤 CPU 함수가 sensor `DefaultIntensity`에서 센서별 intensity를 계산하고, 같은 값을 unified 및 per-sensor 출력에 전달한다. texture/material 입력은 별도 지시 전까지 사용하지 않는다. native 공통 경로는 A/B 기준선으로 보존하며 CPU 경로와 중복 적용하지 않는다.
 
 ## 4. 범위와 비범위
 
-범위는 기본 intensity, reflectivity/material 입력, native intensity 우선순위, zero/default identity, 출력 field와 metadata/thread 계약, 독립/통합 A/B 검증이다. `DefaultIntensity`와 `ReflectivityAlpha`는 별도 입력으로 유지한다.
+범위는 sensor `DefaultIntensity`, Noise 전 trace distance, RGL 입사각, 선택된 감쇠식, zero/default identity, 출력 field와 metadata/thread 계약, 독립/통합 A/B 검증이다. `ReflectivityAlpha`는 native RGL 비교 경로 설정일 뿐 CPU 식 입력은 아니다. Texture/material은 별도 지시 전까지 제외한다.
 
-비범위는 1차 목표의 필수 조건이 아닌 거리 감쇠·역제곱·대기/투과 모델, 실제 센서 보정, texture 생성/Unreal material 자동 변환, CUDA kernel/RGL fork, multi-return 후보 생성, Noise/Divergence 재설계다. 감쇠 확장은 별도 승인·문서화 전에는 사용하지 않는다.
+비범위는 대기/투과 모델, 실제 센서 보정, texture 생성/Unreal material 자동 변환, CUDA kernel/RGL fork, multi-return 후보 생성, Noise/Divergence 재설계다. 거리 역제곱과 cosine 입사각 식은 2026-10-25 사용자 선택으로 현재 Intensity 계획 범위에 포함한다.
 
-## 5. 제안 입력 우선순위와 모델 경계
+## 5. 이전 제안 입력 우선순위와 모델 경계 [대체됨]
+
+아래 native/material/default 우선순위는 과거의 조사 후보이며 현재 계약이 아니다. 2026-10-25 결정에 따라 CPU 경로는 entity texture와 reflectivity를 읽지 않고 sensor `DefaultIntensity`를 사용한다. 현재 식과 범위는 문서 머리의 사용자 결정 및 `02_intensity_core-concepts.md` §2를 따른다.
 
 입력 우선순위는 다음 제안으로 고정해 검토한다.
 
@@ -91,7 +109,7 @@ ROS2 판정은 intensity field 존재·타입·유한성, frame/topic, point cou
 | Dario Carrea 외 5명, “Correction of terrestrial LiDAR intensity channel using Oren–Nayar reflectance model: An application to lithological differentiation”, *ISPRS Journal of Photogrammetry and Remote Sensing*, journal article, 2016, DOI [10.1016/j.isprsjprs.2015.12.004](https://doi.org/10.1016/j.isprsjprs.2015.12.004) | 제목과 서지정보가 Oren–Nayar reflectance model을 사용한 terrestrial LiDAR intensity channel 보정을 다룬다. | 재질/거칠기 모델은 프로젝트의 API-independent `MaterialModel` 후보일 뿐이다. 식·파라미터를 임의 채택하지 않고 `[보류]`로 두며 native intensity와 material reflectivity 입력을 분리한다. |
 | Open Robotics, “msg/PointCloud2 Documentation”, ROS 2 `sensor_msgs` API 문서, 2020 문서 페이지, [stable URL](https://docs.ros2.org/latest/api/sensor_msgs/msg/PointCloud2.html) | 메시지는 `fields`가 binary point layout을 설명하고, header에 sensor acquisition time과 coordinate frame을 둔다. `intensity` 같은 추가 채널을 허용한다. | ROS2 검증은 `fields`의 이름·datatype·offset/point_step, header frame/stamp, width/height·row_step·data 크기와 유한 intensity를 함께 검사한다. 문서가 프로젝트 topic의 실제 준수를 보장한다고 주장하지 않는다. |
 
-### 11.1 정제된 단계와 경계
+### 11.1 정제된 단계와 경계 [과거 제안 — 현재 결정으로 대체]
 
 1. **관측값 분리 [계획]**: `RGL_FIELD_INTENSITY_F32` native 값, material reflectivity, `DefaultIntensity`를 서로 다른 provenance로 저장한다. native가 있으면 우선 사용하되 CPU가 다시 reflectivity/attenuation을 적용하지 않는다( native·CPU 이중 적용 금지).
 2. **각도·거리 [계획]**: Kukko 자료가 입사각 효과를 다룬다는 사실만 채택한다. 거리/입사각 항의 수식·단위·계수는 calibration 자료와 실제 장면 측정 전까지 `[보류]`; 1차 target에는 attenuation을 넣지 않는다.
