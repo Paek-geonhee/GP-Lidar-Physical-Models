@@ -1,8 +1,20 @@
 # Divergence 물리 모듈 연구·초기 계획
 
+**[공통 시각화 규약 — 2026-10-27, 신규 실행별 적용]** 무렌더링 실제 PIE에서 개별 RGL·통합 RGL·통합 전처리 3케이스×4센서의 유효성을 먼저 확인하고, 같은 profile을 10센서 실제 씬으로 확대해 시각 자료를 확보한다. live ROS 2 수신 확인 후 RViz2를 직접 구독하며 replay하지 않는다. [공통 규약 §10](../../PARALLEL_DEVELOPMENT_CONVENTION.md#10-물리-특성-시각화-검증-규약)과 [실험 프로토콜 §3.5](../../EXPERIMENT_PROTOCOL.md#35-공통-시각화-검증-4센서에서-10센서로-확대-계획-규약-확정-실행별-검증-필요)의 실행/산출물·게이트를 따르며 기존 stage/test 상태는 이 문서 추가로 변경하지 않는다.
+
 - 상태: **[계획]**
 - 문서 성격: 설계·구현·측정 전에 고정하는 연구 입력이다. 구현 완료나 측정 결과를 의미하지 않는다.
 - 짝 문서: [`02_divergence_core-concepts.md`](02_divergence_core-concepts.md)
+
+## 공통 경로 선택·비교 계약 [계획] — 2026-10-24
+
+Divergence 전처리기를 개발·검증할 때 Noise·Intensity는 기존 RGL API로 적용한다. 제안 선택 플래그 `bUseDivergencePreprocessor`는 특성 자체가 활성일 때 `false=RGL API`, `true=CPU 전처리기`를 뜻하며, 물리 특성의 활성/비활성과 분리한다. 전처리기는 문서의 전·후처리 전체를 포함하며 적용 stage를 바꾸지 않는다. 현재 설정·실행 구현이 있다는 뜻은 아니다.
+
+API 기준선과 이 플래그만 전환한 조건의 정확도·성능 비교를 필수로 수행하고, 다른 특성의 API 설정은 고정한다. 동일 특성의 native/CPU 효과만 상호 배타적이며 서로 다른 특성의 병용은 허용한다. `FeaturePath`는 특성별로 기록하도록 확장할 계획이다. 복수 전처리기 조합과 동일 CPU 모델의 독립/통합 비교는 별도 조건으로 둔다.
+
+플래그·snapshot·중립화·지원 불가 조합은 [공통 구현 계획 §5.1–5.2](../../SENSOR_MODEL_IMPLEMENTATION_PLAN.md#51-특성별-전처리기-선택-플래그-계획), 비교 행렬·측정·판정은 [실험 프로토콜 §2.3](../../EXPERIMENT_PROTOCOL.md#23-특성별-api전처리기-전환-비교-계획)을 따른다. 이 계약을 기존 계약/handoff·통합·A/B 단계에 반영하며, 미지원 조합은 사유와 함께 보류하고 다른 특성을 임의로 끄거나 CPU로 대체하지 않는다. 감쇠 확장은 기존 보류 범위를 유지한다.
+
+**[추가·수정 — 공통 B 구조]** 센서별 CaptureSequence·측정 이력은 World 센서 관리자가 보관·발급하고, 개별 센서와 통합 연산 subsystem은 공통 요청 정보를 사용한다. 전체 센서 등록과 통합 참여 목록을 분리하며 busy 판정 전 번호 발급, snapshot/result의 관리 ID·실험 키·sequence 전달, 안전한 담당 전환·공유 Scene 수명 검증을 추가한다. 기존 연산·ray 재분배·publisher는 유지한다. 정확한 변경 표와 순서는 [공통 구현 계획 §1.6](../../SENSOR_MODEL_IMPLEMENTATION_PLAN.md#16-b-구조-적용과-현재-코드-변경-요약-계획-설계-결정-확정-구현-전)을 따르며 main 소유 구현 과제다. 이 설계 확정으로 현재 stage/test 상태를 승격하지 않는다.
 
 ## 1. 근거와 증거 목록
 
@@ -14,7 +26,7 @@
 | `Docs/RGL_Multi_Lidar_Initial_Testbed.md` | 하나의 공유 Scene/통합 graph와 센서별 ray index 재분배를 목표로 하며, divergence 후보와 metadata 필드를 제안한다. 이는 계획 문서이며 구현 증거가 아니다. |
 | `Docs/RGL_LIDAR_SENSOR_COMPONENT.md` | 개별/통합 경로의 설정 이름과 return-mode 설명이 정리되어 있다. 문서 안에 과거의 “아직 적용하지 않음” 서술도 있어 소스와 충돌하는 부분은 미검증/오래된 기록으로 분리한다. |
 | `Config/DefaultRGLUnified.ini` | 통합 기본값은 divergence H/V 각 0.5°, `ReturnMode=FirstLast`, noise 활성화다. |
-| `RGLPhysicalFeatureTypes.h` | `SensorId`, `LocalRayIndex`, `CaptureSequence`, `DivergenceSampleIndex`가 ray/hit snapshot에 존재한다. `FRGLDivergencePreprocessSettings`는 각도, supplemental 수, seed를 담는다. |
+| `RGLPhysicalFeatureTypes.h` | `SensorId`, `LocalRayIndex`, `CaptureSequence`, `DivergenceSampleIndex`가 ray/hit snapshot에 존재한다. `FRGLDivergencePreprocessSettings`는 각도, supplemental 수, seed를 담는다. 계획상 `StableSensorId`는 World 관리자의 runtime `SensorId`와 구분되는 설정 저장 GUID다. |
 | `RGLDivergencePreprocessor.h` | CPU reference API `BuildSamples`가 원 ray와 supplemental 후보를 보존하도록 선언되어 있다. 구현·측정은 이 문서에서 주장하지 않는다. |
 | `RGLUnifiedLidarSubsystem.*`, `RGLidarSensorComponent.*` | unified/개별 native raytrace가 `rgl_node_raytrace_configure_beam_divergence`와 `rgl_node_raytrace_configure_return_mode`를 사용하고, 결과에 `RGL_FIELD_RAY_IDX_U32`를 요청한다. compact 이후 재분배 경계를 확인해야 한다. |
 | `RGLLidarReturnMode.h` | First/Second/Last/Strongest 및 다섯 dual 조합을 native enum으로 매핑한다. dual은 divergence가 양 축 모두 0이면 시작하지 않는다. |
@@ -65,7 +77,7 @@
 
 ## 5. metadata·grouping·좌표·스레드 제약
 
-- `SensorId`는 capture 사이에 안정적이어야 하며 compact 이후 배열 순서로 추측하지 않는다.
+- runtime `SensorId`는 World 관리 식별자이고 `StableSensorId`는 실험 재현용 설정 GUID다. 둘의 연결을 sidecar에 보존하며 compact 이후 배열 순서로 추측하지 않는다.
 - `LocalRayIndex`는 원래 sensor ray, `DivergenceSampleIndex=0`은 representative/center, 양수는 supplemental이다. `CaptureSequence`는 capture 불변 키다.
 - native 입력에는 별도 sidecar metadata 배열을 유지한다. 출력은 `RGL_FIELD_RAY_IDX_U32`와 capture sidecar로 후보를 원 ray에 연결한다. dual return은 동일 ray key의 여러 후보를 허용한다.
 - grouping은 `(SensorId, LocalRayIndex, CaptureSequence)`로 먼저 묶고, 그 안에서 후보 거리·hit·intensity를 return 정책에 맞게 선택한다. 최종 point의 sample index는 provenance로 보존하되 sensor output은 원 ray 단위로 발행한다.
@@ -86,7 +98,7 @@
 ## 7. 단계별 작업 계획(제안)
 
 1. **근거 고정**: 공통 기준 문서와 RGL 고정 헤더 버전을 확인하고 현재 native baseline을 재현한다.
-2. **계약 검토**: `02_divergence_core-concepts.md`의 metadata, 샘플 수, grouping 경계를 승인한다.
+2. **S0 계약 handoff**: [DVG-S0 계약 v1](DVG-S0-interface-v1.md)의 공통 key·sidecar·오류·publisher·Strongest 경계를 사용한다. S0는 문서 계약 산출물이며 adapter 구현이나 기능 검증 완료를 뜻하지 않는다.
 3. **reference 후보 생성**: CPU에서 center+supplemental 배열과 zero-divergence identity를 검증한다(이 문서 작성 시 미구현).
 4. **실제 교차 연결**: sidecar와 `RGL_FIELD_RAY_IDX_U32`를 사용해 통합 graph 결과를 원 ray 그룹으로 복원한다.
 5. **선택 경계**: 그룹 내 실제 후보에 대해 return mode를 적용하고, representative output 규칙을 고정한다.
@@ -121,7 +133,7 @@
 
 | 출처(저자·기관, 정확한 제목, 형식·연도, DOI/안정 URL, 접근일) | 확인한 출처 사실 | 이 계획에서의 설계 결정(제안) |
 |---|---|---|
-| A. N. Morozov, “Laser beam divergence meter for lidar systems based on integral optics elements”, SPIE Proceedings, 2006, [doi:10.1117/12.723042](https://doi.org/10.1117/12.723042), 2026-10-17 | Crossref 레코드는 lidar용 laser beam divergence를 계측하는 논문과 출판연도를 확인한다. | divergence 입력은 각도 측정량으로 기록하고, full-angle/half-angle 해석을 설정에 명시한다. native 주석의 radians 사실과 합치시키되 어느 해석도 문헌이 이 프로젝트에 대신 결정했다고 쓰지 않는다. |
+| A. N. Morozov, “Laser beam divergence meter for lidar systems based on integral optics elements”, SPIE Proceedings, 2006, [doi:10.1117/12.723042](https://doi.org/10.1117/12.723042), 2026-10-17 | Crossref 레코드는 lidar용 laser beam divergence를 계측하는 논문과 출판연도를 확인한다. | CPU reference 설정 H/V는 사용자 결정에 따라 전각으로 고정하고 내부 반각 `H/2,V/2`를 사용한다. 이는 프로젝트 설계 결정이며 문헌이 선택을 대신한 것이 아니다. native RGL과의 대응은 별도 검증 대상으로 둔다. |
 | D. J. Harding, C. C. Carabajal, “ICESat waveform measurements of within-footprint topographic relief and vegetation vertical structure”, *Geophysical Research Letters*, 2005, [doi:10.1029/2005GL023471](https://doi.org/10.1029/2005GL023471), 2026-10-17 | 수신 waveform이 laser footprint 안의 지형·식생 구조를 포함하며, 고해상도 DEM과 instrument model로 비교할 수 있다고 초록에 명시한다. | footprint 크기는 거리와 각도에서 계산하고, 단일 hit 복사 대신 footprint를 가로지르는 실제 교차 후보를 수집한다. 얇은 표적/가림을 별도 장면으로 남긴다. |
 | M. A. Hofton, J. B. Minster, J. B. Blair, “Decomposition of laser altimeter waveforms”, *IEEE Transactions on Geoscience and Remote Sensing*, 2000, [doi:10.1109/36.851780](https://doi.org/10.1109/36.851780), 2026-10-17 | waveform decomposition을 다루는 학술 논문이며, Crossref 레코드의 제목·저자·저널·연도를 확인했다. | 여러 return은 후보 waveform/교차의 관측 문제로 취급한다. 실제 후보가 하나면 Second/Last를 합성하지 않으며, 후보 그룹과 return 정책을 분리한다. |
 | Y. Luo, D. Xie, J. Qi 외, “LESS LiDAR: A Full-Waveform and Discrete-Return Multispectral LiDAR Simulator Based on Ray Tracing Algorithm”, *Remote Sensing* 15, 4529, 2023, [doi:10.3390/rs15184529](https://doi.org/10.3390/rs15184529), 2026-10-17 | 초록은 위치·방향별 ray tracing, footprint·multiple scattering·discrete returns를 모델링하고 single-ray와 multi-ray 모드 및 속도/점 수 비교를 보고한다. 수치는 이 문헌의 시뮬레이터 비교에만 해당한다. | center+supplemental은 API-independent 후보 경로로 두고 N별 정확도·비용을 측정한다. 문헌의 수치를 이 프로젝트 성능 목표로 복사하지 않는다. |
@@ -130,9 +142,9 @@
 
 ### 문헌에 따른 staged plan 보정
 
-1. **각도·footprint 계약**: 설정을 full-angle `H,V`로 기록할지 half-angle으로 기록할지 [보류]하고, 선택 전까지 내부 식은 `α_h=H/2`, `α_v=V/2`로 명시한다. 중심선으로부터 거리 `r`에서의 타원 반축은 `A(r)=r·tan(α_h)`, `B(r)=r·tan(α_v)`로 계산하는 제안이며, native beam-width 정의와 동일하다고 주장하지 않는다.
-2. **샘플링 reference**: center를 index 0으로 보존하고 타원 domain의 supplemental을 결정론적으로 생성한다. stratified/저분산 규칙과 N은 [보류]이며, 각 N에서 footprint coverage, 얇은 표적 hit/miss, 원 ray별 return 수를 측정한다.
-3. **실제 교차·multi-return**: 각 샘플을 독립 Scene ray로 query하고 `(SensorId, LocalRayIndex, CaptureSequence)`로 묶는다. 한 hit에서 다른 깊이의 return을 만들지 않는다. waveform 문헌은 이 경계의 동기이지 구현 검증이 아니다.
+1. **각도·footprint 계약**: CPU reference 설정은 전각 `H,V`로 고정하고 `α_h=H/2`, `α_v=V/2`를 사용한다. 중심선으로부터 거리 `r`에서 타원 반축은 `A(r)=r·tan(α_h)`, `B(r)=r·tan(α_v)`로 계산하는 프로젝트 제안이며 native beam-width와 동일하다고 주장하지 않는다. native 대응 관계는 별도 검증한다.
+2. **샘플링 reference**: center는 index 0이고 supplemental 수 `N`은 center 외 ray 수다. seed/key를 고정 입력에서 결정론적 재생이 가능하도록 하되, stratified/저분산 배치 규칙·경계 포함·기본 N은 S1에서 fixture를 등록하기 전에 선택한다. 각 선택에서 footprint coverage, 얇은 표적 hit/miss, 원 ray별 return 수를 측정한다.
+3. **실제 교차·multi-return**: 각 샘플을 독립 Scene ray로 query하고 `(StableSensorId, CaptureSequence, LocalRayIndex)`로 식별해 그룹화한다. 관리용 `SensorId`도 sidecar에 연결한다. 한 hit에서 다른 깊이의 return을 만들지 않는다. waveform 문헌은 이 경계의 동기이지 구현 검증이 아니다.
 4. **provenance**: emitted index가 아닌 sidecar와 `RGL_FIELD_RAY_IDX_U32`로 원 ray를 재연결하고 sample index·seed·모델 tag를 저장한다. 허용오차·반복횟수는 `Docs/EXPERIMENT_PROTOCOL.md`에 기록된 조건을 따른다.
 5. **판정 지표**: 정확도는 native를 정답으로 단정하지 않고 장면별 hit/miss, entity·거리 일치율, return 개수, footprint 공간 coverage로 보고한다. 성능은 preprocess/graph/readback/postprocess 및 p50/p95/표준편차로 분리하며, 수치 목표는 측정 후에만 기록한다.
 

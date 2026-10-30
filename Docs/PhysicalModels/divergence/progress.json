@@ -14,42 +14,45 @@
   "stages": [
     {
       "acceptance": [
-        "공통 owner와 versioned interface 합의"
+        "공통 owner와 versioned interface 계약 문서 확정",
+        "CaptureKey/RayKey/ReturnKey 및 sidecar 수명·오류 의미 명시",
+        "publisher 범위와 Strongest handoff 경계 명시"
       ],
       "allowedPaths": [
-        "main: Docs 공통 계약, RGLUnifiedLidarSubsystem.*, shared tests"
+        "main: common contracts, RGLUnifiedLidarSubsystem.*, shared tests",
+        "Docs/PhysicalModels/divergence/DVG-S0-interface-v1.md: versioned interface note"
       ],
       "dependsOn": [],
       "evidence": [
-        "Docs/PARALLEL_DEVELOPMENT_CONVENTION.md:48-57"
+        "Docs/PARALLEL_DEVELOPMENT_CONVENTION.md:48-57",
+        "Docs/PhysicalModels/divergence/DVG-S0-interface-v1.md"
       ],
       "id": "DVG-S0",
       "inputs": [
         "CaptureKey, RayKey, ReturnKey, ReturnOccurrence, FeaturePath"
       ],
       "outputs": [
-        "승인된 sidecar/field/publisher interface"
+        "DVG-S0-interface-v1.md; 공통 adapter consumer 구현과 integration test는 후속 main 작업"
       ],
       "owner": "main",
       "preconditions": [
         "GP-PARALLEL-1 소비자/생산자 합의"
       ],
-      "status": "[보류]",
+      "status": "[구현]",
       "tests": [
         {
-          "blockedReason": "Divergence는 공통 adapter와 shared fields를 수정할 수 없음",
-          "content": "main이 compact sidecar 소비자와 raw/publisher fields를 승인했는지 확인",
-          "environment": "main branch review",
-          "failCriteria": "Divergence가 공통 adapter/field를 임의 변경하거나 계약이 불완전함",
+          "content": "versioned interface 문서와 공통 키·field 계약의 수동 review; 자동화 test가 아님",
+          "environment": "main branch documentation review",
+          "failCriteria": "key, 단위, owner, sidecar 수명, 실패 의미, publisher 범위 또는 Strongest 경계가 계약 간 불일치",
           "id": "DVG.Contract.Handoff",
-          "passCriteria": "key·단위·owner·수명·failure semantics가 버전과 함께 승인됨",
-          "runCommand": "수동 review 후 승인된 interface test ID 실행",
-          "status": "blocked",
+          "passCriteria": "DVG-S0-interface-v1.md가 사용자 결정 및 공통 계약과 일치하고 후속 main consumer/test 책임이 명시됨",
+          "runCommand": "문서 review; 자동화 test 미등록",
+          "status": "not_run",
           "toleranceDecision": "수치 허용오차 없음; key exactness를 계약으로 고정"
         }
       ],
       "title": "공통 key·field·adapter handoff",
-      "toleranceGate": "API·key 의미를 테스트 등록 전에 동결"
+      "toleranceGate": "v1에서 API·key·오류 의미를 동결; DVG-S1 float 허용오차는 fixture 등록 전에 별도 고정"
     },
     {
       "acceptance": [
@@ -119,7 +122,9 @@
       "owner": "Divergence",
       "preconditions": [
         "S0 key/unit 합의",
-        "angle convention과 sampling policy freeze"
+        "CPU divergence angle full-angle convention 확정",
+        "N 의미·sample key/seed 재현성 계약 확정",
+        "sampling algorithm, boundary rule, default N을 S1 test fixture 등록 전에 결정"
       ],
       "status": "[계획]",
       "tests": [
@@ -398,6 +403,6 @@
       "toleranceGate": "fixed-target numeric tolerance and allowed scan-drop rate before run ID creation"
     }
   ],
-  "updatedAt": "2026-10-18T15:40:45+09:00",
+  "updatedAt": "2026-10-25T11:15:55+09:00",
   "worktree": "C:/Users/user/Desktop/GP-divergence"
 }

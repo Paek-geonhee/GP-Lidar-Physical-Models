@@ -1,5 +1,7 @@
 # Divergence 문헌 요약
 
+> 원문 보관: [Divergence 논문 목록](../../References/Papers/divergence/README.md). 공개 PDF 확보 여부와 서지 카드는 목록에서 구분한다. 2026-10-18 보관 작업은 아래 최초 조사일·열람 범위 및 `[계획]` 상태를 변경하지 않는다.
+
 - 상태: **[계획]**
 - 문서 성격: 실제 확인한 권위 자료를 설계 입력으로 요약한 문서다. 구현·측정 완료나 문헌에 의한 현재 코드 검증을 뜻하지 않는다.
 - 상호참조: [`01_divergence_research-plan.md`](01_divergence_research-plan.md), [`02_divergence_core-concepts.md`](02_divergence_core-concepts.md)
@@ -14,7 +16,7 @@
 - **형식·연도:** SPIE Proceedings 논문, 2006
 - **DOI/URL:** https://doi.org/10.1117/12.723042
 - **핵심 주장(출처 사실):** Crossref 레코드는 lidar 시스템의 laser beam divergence를 계측하는 장치와 논문 제목·저자·출판연도를 확인한다.
-- **Divergence 설계 적용 [계획]:** divergence를 무차원 임의 폭이 아닌 각도 측정량으로 기록하고 full-angle/half-angle convention을 metadata와 식에 함께 기록한다. `H,V`를 full-angle으로 선택할 때만 `tan(H/2), tan(V/2)`를 사용한다.
+- **Divergence 설계 적용 [계획]:** divergence를 무차원 임의 폭이 아닌 각도 측정량으로 기록한다. CPU reference의 H/V 전각과 `tan(H/2), tan(V/2)` 계약은 2026-10-25 사용자 설계 결정이며, 이 문헌이 convention을 결정한 것은 아니다.
 - **직접 일반화할 수 없는 한계:** 레코드가 이 프로젝트의 H/V 설정 의미, RGL beam-width 구현, 타원 footprint 분포를 규정하지 않는다. 따라서 전각 해석이나 API 동등성을 이 논문에서 결론내리지 않는다.
 
 ### 1.2 Footprint 안의 실제 구조
@@ -69,7 +71,7 @@
 
 ## 2. 설계로의 연결 요약 [계획]
 
-- **각도:** full-angle/half-angle은 [보류] 선택이며, 선택 전에는 어느 문헌도 전각 의미의 근거로 사용하지 않는다.
+- **각도:** CPU reference는 전각으로 결정했으며, native API와의 수치 대응은 별도 확인·검증 대상이다. 어느 문헌도 그 대응을 보장하지 않는다.
 - **Footprint:** `A(r), B(r)` 식과 실제 교차 후보 원칙은 Harding–Carabajal의 within-footprint 관측 사실에서 동기를 얻지만 API-independent 제안이다.
 - **샘플:** Pharr–Jakob–Humphreys의 stratification 원리를 coverage 실험에만 적용한다. unbiased return을 보장한다고 쓰지 않는다.
 - **Multi-return:** waveform/simulator 문헌은 여러 성분과 multi-ray 비용을 조사할 근거다. 한 hit에서 hidden return을 합성하지 않는 계약은 프로젝트 제약이다.
@@ -77,3 +79,7 @@
 - **수용 지표:** 문헌 수치를 목표값으로 복사하지 않고 hit/miss, entity·거리 일치, return 개수, coverage 및 p50/p95/표준편차를 후속 측정으로 판정한다.
 
 공통 기준 문서는 현재 worktree에 동기화되어 있다. 본 요약과 두 짝 문서는 모두 **[계획]** 상태이며, 코드·테스트·빌드·측정 결과를 대신하지 않는다.
+
+## 구현 계획으로의 인용 추적
+
+[논문→구현 계획 추적표](../../References/Papers/implementation-citation-map.md)와 각 논문 카드에 실제 사용한 출처 범위, 기존 `01/02`의 반영 절, `04` 단계 및 기존 시험 ID를 연결했다. PDF 확보본은 관련 쪽·절·식을 추가 확인하고, 미확보 자료는 서지·초록 범위를 넘어 알고리즘을 인용하지 않는다. 최초 조사일과 이번 추가 확인일, 문헌의 내용과 프로젝트의 설계 해석을 구분한다.

@@ -1,11 +1,23 @@
 # Divergence 통합 구현 계획
 
+**[공통 시각화 규약 — 2026-10-27, 신규 실행별 적용]** 무렌더링 실제 PIE에서 개별 RGL·통합 RGL·통합 전처리 3케이스×4센서의 유효성을 먼저 확인하고, 같은 profile을 10센서 실제 씬으로 확대해 시각 자료를 확보한다. live ROS 2 수신 확인 후 RViz2를 직접 구독하며 replay하지 않는다. [공통 규약 §10](../../PARALLEL_DEVELOPMENT_CONVENTION.md#10-물리-특성-시각화-검증-규약)과 [실험 프로토콜 §3.5](../../EXPERIMENT_PROTOCOL.md#35-공통-시각화-검증-4센서에서-10센서로-확대-계획-규약-확정-실행별-검증-필요)의 실행/산출물·게이트를 따르며 기존 stage/test 상태는 이 문서 추가로 변경하지 않는다.
+
 - 상태: [계획]
 - 규약: GP-PARALLEL-1
 - 대상: worktree GP-divergence, branch feature/divergence-preprocessing
 - 소유자: Divergence 모듈 owner. Capture/통합 adapter·공통 field·cross-module 경계는 main owner
 - 근거: [01 연구 계획](01_divergence_research-plan.md), [02 핵심 개념](02_divergence_core-concepts.md), [03 문헌 요약](03_divergence_literature-summary.md)과 공통 계약 문서
 - 이 문서는 계획·진척 도구다. 문서/HTML 검사, pure Python 도구 테스트, 기존 native return 회귀는 센서 물리 특성의 검증·측정 완료를 뜻하지 않는다.
+
+## 공통 경로 선택·비교 계약 [계획] — 2026-10-24
+
+Divergence 전처리기를 개발·검증할 때 Noise·Intensity는 기존 RGL API로 적용한다. 제안 선택 플래그 `bUseDivergencePreprocessor`는 특성 자체가 활성일 때 `false=RGL API`, `true=CPU 전처리기`를 뜻하며, 물리 특성의 활성/비활성과 분리한다. 전처리기는 문서의 전·후처리 전체를 포함하며 적용 stage를 바꾸지 않는다. 현재 설정·실행 구현이 있다는 뜻은 아니다.
+
+API 기준선과 이 플래그만 전환한 조건의 정확도·성능 비교를 필수로 수행하고, 다른 특성의 API 설정은 고정한다. 동일 특성의 native/CPU 효과만 상호 배타적이며 서로 다른 특성의 병용은 허용한다. `FeaturePath`는 특성별로 기록하도록 확장할 계획이다. 복수 전처리기 조합과 동일 CPU 모델의 독립/통합 비교는 별도 조건으로 둔다.
+
+플래그·snapshot·중립화·지원 불가 조합은 [공통 구현 계획 §5.1–5.2](../../SENSOR_MODEL_IMPLEMENTATION_PLAN.md#51-특성별-전처리기-선택-플래그-계획), 비교 행렬·측정·판정은 [실험 프로토콜 §2.3](../../EXPERIMENT_PROTOCOL.md#23-특성별-api전처리기-전환-비교-계획)을 따른다. 이 계약을 기존 계약/handoff·통합·A/B 단계에 반영하며, 미지원 조합은 사유와 함께 보류하고 다른 특성을 임의로 끄거나 CPU로 대체하지 않는다. 감쇠 확장은 기존 보류 범위를 유지한다.
+
+**[추가·수정 — 공통 B 구조]** 센서별 CaptureSequence·측정 이력은 World 센서 관리자가 보관·발급하고, 개별 센서와 통합 연산 subsystem은 공통 요청 정보를 사용한다. 전체 센서 등록과 통합 참여 목록을 분리하며 busy 판정 전 번호 발급, snapshot/result의 관리 ID·실험 키·sequence 전달, 안전한 담당 전환·공유 Scene 수명 검증을 추가한다. 기존 연산·ray 재분배·publisher는 유지한다. 정확한 변경 표와 순서는 [공통 구현 계획 §1.6](../../SENSOR_MODEL_IMPLEMENTATION_PLAN.md#16-b-구조-적용과-현재-코드-변경-요약-계획-설계-결정-확정-구현-전)을 따르며 main 소유 구현 과제다. 이 설계 확정으로 현재 stage/test 상태를 승격하지 않는다.
 
 ## 1. 문제와 범위
 
@@ -21,13 +33,13 @@
 - RayKey = (CaptureKey, LocalRayIndex, DivergenceSampleIndex)
 - ReturnKey = (RayKey, ReturnOccurrence)
 - DivergenceSampleIndex 0은 center다. ReturnOccurrence는 같은 RGL_FIELD_RAY_IDX_U32가 여러 번 나타나는 출력에서 각 실제 occurrence를 구분한다. 배열 위치는 identity가 아니다.
-- FeaturePath는 zero, common-native, sensor-cpu 중 하나다. divergence가 있는 출력 경로를 capture별로 기록하고 native divergence와 CPU supplemental sample을 같은 결과에 중복 적용하지 않는다.
+- FeaturePath는 특성별로 zero, common-native, sensor-cpu 중 하나를 기록하도록 확장할 계획이다. divergence가 있는 출력 경로를 capture별로 기록하고 native divergence와 CPU supplemental sample을 같은 결과에 중복 적용하지 않는다. Divergence 단독 전처리기 비교에서는 Noise·Intensity의 API 적용을 유지한다.
 - compact 후 RGL_FIELD_RAY_IDX_U32와 capture별 immutable sidecar로 RayKey를 복원한다. miss는 miss 통계로만 유지한다.
 - Unreal 좌표는 cm·왼손, RGL ray 입력은 m·오른손이다. FRGLCoordinateConverter와 센서 원점을 재사용하고 Y 부호 반전을 명시한다. 거리/range는 m, 내부 UE 위치는 cm다.
 - UObject, 설정, pose는 Game Thread에서 snapshot한다. worker는 값·배열 복사본만 받는다. process-global Scene의 update/run/release 순서를 별도 보장하고 graph 실행 중 handle을 수정·파괴하지 않는다.
 - 현재 busy 계약은 DropNewest, pending depth 1이다. 변경은 공통 owner 승인과 dropped/completed scan·latency 비교를 선행한다.
 
-sample footprint 제안은 H/V가 full-angle로 확정된 경우에만 alpha_h=H/2, alpha_v=V/2, A(r)=r*tan(alpha_h), B(r)=r*tan(alpha_v)로 쓴다. H/V convention과 supplemental sampling 규칙은 아직 보류이므로 코드 상수나 문서 수치로 확정하지 않는다. 안정 seed/sample 식별에는 StableSensorId, CaptureSequence, LocalRayIndex, DivergenceSampleIndex와 model tag가 필요하다.
+CPU reference에서 H/V는 전각이며 `alpha_h=H/2`, `alpha_v=V/2`를 사용한다. 후보 반축 제안은 `A(r)=r*tan(alpha_h)`, `B(r)=r*tan(alpha_v)`다. native RGL과의 등가성은 주장하지 않고 기준선 대응 검토를 별도로 둔다. S0에서 N은 중심 ray에 추가할 supplemental 수로, sample key·seed 재현성만 고정했다. 실제 배치 알고리즘·경계 포함 규칙·기본 N은 S1 fixture 전에 결정한다. 안정 sample 식별에는 StableSensorId, CaptureSequence, LocalRayIndex, DivergenceSampleIndex와 model tag가 필요하다.
 
 ### 다이어그램 1 — 공통 pipeline과 소유 경계
 
@@ -81,7 +93,7 @@ sequenceDiagram
 
 ~~~mermaid
 flowchart TD
-  S0["S0 main contract handoff<br/>[보류]"] --> S1["S1 reference samples + zero identity<br/>[계획]"]
+  S0["S0 main contract note<br/>[구현: 문서]"] --> S1["S1 reference samples + zero identity<br/>[계획]"]
   S1 --> S2["S2 emitted-ray sidecar + compact map<br/>[계획]"]
   S2 --> S3["S3 Scene candidates + lifecycle<br/>[계획]"]
   S3 --> S4["S4 grouping + return policy<br/>[계획]"]
@@ -92,10 +104,11 @@ flowchart TD
   classDef plan fill:#fff2cc,stroke:#bf9000,color:#111
   classDef hold fill:#f4cccc,stroke:#990000,color:#111
   class S1,S2,S3,S4 plan
-  class S0,S5,S6,T hold
+  class S0 impl
+  class S5,S6,T hold
 ~~~
 
-범례: [계획]은 구현 전, [구현]은 소스 존재, [검증]은 기능 기준 통과, [측정]은 프로토콜 실행 결과, [보류]는 선행 합의/증거 부족을 뜻한다. test status는 위 다섯 상태와 독립된 not_run/passed/failed/blocked 값이다.
+범례: S0의 [구현: 문서]는 versioned contract note 작성만을 뜻하며 공통 consumer code나 기능 검증은 포함하지 않는다. 다른 단계에서 [구현]은 source 존재, [검증]은 기능 기준 통과, [측정]은 protocol 실행 결과, [보류]는 선행 합의/증거 부족을 뜻한다. test status는 이 상태와 독립된 not_run/passed/failed/blocked 값이다.
 
 ## 3. 단계별 구현·검증 계약
 
@@ -103,15 +116,15 @@ flowchart TD
 
 | 단계 / owner | 선행조건·입력 | 처리와 출력 산출물 | 허용 경로 |
 |---|---|---|---|
-| S0 계약 handoff / main | GP-PARALLEL-1, key·FeaturePath·unit 계약 | Divergence input/output fields, sidecar lifetime, ReturnOccurrence와 publisher field consumer를 main에서 확정. 결과: versioned interface note와 승인된 test IDs | main: AGENTS.md, 공통 문서, RGLUnifiedLidarSubsystem.*, shared feature types/tests |
-| S1 reference samples / Divergence | S0 key·unit 확정; FRGLPhysicalRay/settings | center + supplemental 결정 생성, zero identity, deterministic mapping; 결과: 전용 reference source 및 unit automation | Divergence public header, Private/RGLDivergencePreprocessor.cpp, Private/Tests/RGLDivergence/** |
+| S0 계약 handoff / main | GP-PARALLEL-1, key·FeaturePath·unit 계약 | [DVG-S0 계약 v1](DVG-S0-interface-v1.md)에 input/output provenance, sidecar 수명, 오류 의미, publisher 범위와 Strongest handoff 경계를 확정. 결과: 버전 계약 문서와 review test ID | main: 공통 문서·adapter·shared fields/tests; 이 문서 작업은 Divergence 문서 범위에서 계약을 기록 |
+| S1 reference samples / Divergence | S0 key/unit 확정; `FRGLPhysicalRay`/settings; 전각 설정 확정 | 중심 + supplemental 결정 생성, zero identity, deterministic mapping; S0에서 N의 의미·키만 고정. 배치 알고리즘·경계 포함·기본 N은 S1 test fixture 전에 결정 | Divergence public header, Private/RGLDivergencePreprocessor.cpp, Private/Tests/RGLDivergence/** |
 | S2 emitted rays + sidecar / Divergence | S1 sample ID 확정, main이 sidecar consumer 계약 제공 | emitted index→RayKey immutable map; unique sample key; 결과: mapping test와 metadata fixture | 위 Divergence 코드/전용 tests |
 | S3 Scene candidate lifecycle / Divergence와 main Scene owner | S2 remap, Scene serialization/lifetime 순서 확정 | 실제 query hit/miss, raw fields/Scene entity provenance, pending work drain; 결과: scene fixture와 candidate records | Divergence 전용 코드/tests; shared Scene 변경은 main handoff |
 | S4 grouping + return / Divergence, Strongest는 Intensity owner와 main 협의 | S3 실제 후보, ReturnKey occurrence 계약 | RayKey별 실제 후보 grouping; First/Last/Second/dual은 후보 존재 수만큼만 반환. duplicate/tie deterministic rule 확정 | Divergence 전용 code/tests; shared ReturnMode enum는 main owner |
-| S5 unified adapter/publisher / main | S0-S4 handoff 승인, Noise/Intensity interface와 ordering 고정 | FeaturePath 단일값, PointCloud raw fields와 ROS2 fields, sensor/topic/frame 분리; 결과: 통합 adapter와 cross-module tests | main 통합 source/config/tests만 |
+| S5 unified adapter/publisher / main | S0-S4 handoff 승인, Noise/Intensity interface와 ordering 고정 | 특성별 FeaturePath 단일값과 선택 플래그, PointCloud raw fields와 ROS2 fields, sensor/topic/frame 분리; 결과: 통합 adapter와 cross-module tests | main 통합 source/config/tests만 |
 | S6 정확도·성능 / main + module owners | S5 기능 회귀 통과, scene/conditions/tolerance frozen | I-N/native, I-C, U-Z, U-C와 조합 시험; sequential GPU complete/readback/CPU times; 결과: 새 run ID별 raw + manifest + 판정 | Docs/Reports run-ID 경로와 실험 raw output만, 덮어쓰기 금지 |
 
-Divergence 단계 상태는 현재 S1의 참조 타입/설정 계약이 [구현]으로 문서화돼 있다는 근거만 있다. 대응 private .cpp 파일은 현재 없고, 새 테스트도 확인되지 않았다. 따라서 S1의 순수 계산 완료를 주장하지 않으며 S2-S6는 [계획]/[보류]다. 단계 상태는 Python 진척 자료의 evidence와 함께 갱신한다.
+DVG-S0 계약은 사용자 결정에 따라 [구현] 상태의 문서 산출물로 기록한다. 이는 C++/adapter 구현이나 기능 검증 완료를 뜻하지 않는다. DVG-S0 review test는 자동화되지 않았으며 `not_run`이다. S1의 참조 타입/설정 선언은 확인되지만 대응 private `.cpp`와 전용 자동화 test는 확인되지 않았다. S1 순수 계산 완료를 주장하지 않으며 S2-S6는 [계획]/[보류]다. 단계와 test 상태는 서로 독립적으로 progress 자료에 기록한다.
 
 ## 4. 자동화 test matrix와 판정
 
@@ -154,12 +167,29 @@ PROJECT_STATUS는 Divergence 보조 ray/candidate/remap을 미검증으로 기�
 
 ## 7. 미결정 handoff와 제한
 
-1. main: unified adapter에서 CaptureKey/RayKey, candidate sidecar consumer, ReturnOccurrence, raw result fields, PointCloud/ROS2 publisher field mapping을 승인한다. Divergence branch는 shared subsystem/adapter를 수정하지 않는다.
-2. main + Intensity owner: Strongest가 참조할 authoritative intensity/reflectivity field, material/entity 우선순위, 후보 selection 시점을 합의한다.
+1. main: 계약 v1을 실제 공통 adapter/shared fields consumer로 구현하고, versioned interface에 맞는 통합 test를 등록한다. Divergence branch는 shared subsystem/adapter를 수정하지 않는다.
+2. main + Intensity owner: Strongest가 참조할 authoritative intensity/reflectivity field, material/entity 우선순위, 후보 selection 시점을 합의한다. S0에서는 후보 비교값·출처·유효성 전달 경계만 정했다.
 3. Divergence owner + main: duplicate sample, 같은 distance/entity 후보, float tie epsilon의 deterministic policy를 test 전에 정한다.
 4. main Scene owner: process-global Scene update/run/release serialization, pending drain, World shutdown/lifecycle 책임을 확정한다.
 5. main + Noise owner: fixed pipeline에서 Noise angular-ray가 sample 생성보다 앞에 오도록 interface 순서를 확인한다.
 6. main + all owners: I-C/U-C definition, native/CPU exclusion and combination matrix, publish on/off, serial GPU completion/readback timing, sample N matrix, repeat schedule를 freeze한다. GPU batch concurrency 금지/순차 비교 정책을 main이 결정한다.
-7. Docs/EXPERIMENT_PROTOCOL.md의 numeric geometric tolerances와 allowed scan-drop rate는 각 자동화 fixture/성능 run 이전에 protocol owner가 승인·기록한다.
+7. `Docs/EXPERIMENT_PROTOCOL.md`의 numeric geometric tolerances와 allowed scan-drop rate는 각 자동화 fixture/성능 run 이전에 protocol owner가 승인·기록한다. CPU divergence angle은 전각으로 고정했으며 native와의 대응 검토는 별도다. sample algorithm, boundary rule, default N은 S1 test fixture 전에 결정한다.
 
 이번 범위는 문서·진척 도구다. Divergence implementation source, Unreal build, physical-model automation, ROS2, GPU experiment, commit/merge는 수행하지 않았다. 실센서와 비교 전 Sim-to-Real 검증 완료라고 표현하지 않는다.
+
+## 논문 근거와 구현 단계 연결
+
+기록일: 2026-10-18. 기존 `01/02/03`에 적힌 source-to-decision을 아래 단계에 연결했다. **논문 내용, 프로젝트의 해석, 구현 계약을 구분한다.** 원문이 없는 항목은 제목·서지 또는 초록의 확인 범위 안에서만 인용한다. 이는 단계·수식·완료 기준을 새로 승인하는 변경이 아니다.
+
+[전체 추적표](../../References/Papers/implementation-citation-map.md) · [기계 판독 목록](../../References/Papers/implementation-citation-map.json)
+
+| 논문·확인 범위 | 기존 계획에서 채택한 내용 | 관련 단계 | 관련 기존 시험 ID |
+|---|---|---|---|
+| [D-P01 · Alexander N. Morozov (2006)](../../References/Papers/divergence/2006_Morozov_Beam_Divergence_Meter.md) / 기존 제목·서지 범위; 본문 미확인 | divergence를 단위 있는 각도 측정량으로 취급한다. CPU H/V 전각은 사용자 결정이며 문헌이 이를 결정한 것은 아니다. native와 CPU 대응은 별도 검증한다. | DVG-S0, DVG-S1 | DVG.Contract.Handoff, DVG.Ref.ZeroIdentity |
+| [D-P02 · David J. Harding (2005)](../../References/Papers/divergence/2005_Harding_Carabajal_ICESat_Footprint.md) / 원문 PDF의 관련 절·식 확인 | 한 중심 hit를 footprint 전체의 관측으로 대신하지 않고 공간적으로 다른 표면의 실제 후보를 수집한다. 얇은 전경·후면·경계 장면으로 coverage와 후보 분포를 확인하는 설계 동기로 사용한다. | DVG-S1, DVG-S3, DVG-S6 | DVG.Scene.RealCandidates, DVG.AB.I-C-U-C |
+| [D-P03 · M. A. Hofton (2000)](../../References/Papers/divergence/2000_Hofton_Minster_Blair_Waveform_Decomposition.md) / 기존 제목·서지 범위; 본문 미확인 | 여러 return을 하나의 원 ray에 대응하는 관측 성분·후보 집합의 문제로 보고 후보 수집과 return 선택을 분리한다. 실제 후보가 없는 Second/Last를 생성하지 않는다. | DVG-S3, DVG-S4 | DVG.Scene.RealCandidates, DVG.Return.Grouping |
+| [D-P04 · Yaotao Luo (2023)](../../References/Papers/divergence/2023_Luo_LESS_LiDAR_Ray_Tracing.md) / 원문 PDF의 관련 절·식 확인 | center+supplemental reference에서 실제 Scene 교차 후보를 수집하고 sample 수별 coverage·return 개수·추가 ray 배수·처리시간을 비교한다. native/CPU와 독립/통합 비교는 별도 조건으로 둔다. | DVG-S1, DVG-S3, DVG-S6 | DVG.Ref.Determinism, DVG.Scene.RealCandidates, DVG.AB.I-C-U-C, DVG.AB.SequentialGPU |
+
+각 논문 카드에는 원문 위치(확보본의 PDF 쪽·절·식), 기존 `01/02`의 반영 절, 설계 해석, 직접 가져오지 않은 알고리즘·수치, 남은 공백을 기록했다. 시험 ID는 `progress.json`에 이미 있는 식별자를 사용하며 실제 Automation 등록·실행 여부와 구분한다. 논문이 해당 시험을 정의하거나 통과를 보장한다는 의미가 아니다.
+
+**근거 경계:** Morozov·Hofton은 현재 주제 동기 수준의 인용이며 정량 알고리즘 채택은 [보류]다. 타원 반축 식·center index 0·sidecar·RGL return enum·tie-break는 프로젝트 또는 RGL 계약이다. stratified sampling의 일반 원리는 논문이 아닌 PBRT 기술서에서 참조했다. LESS의 Gaussian 에너지 가중치·scattering·waveform 구현이나 성능 수치는 채택하지 않았다.
