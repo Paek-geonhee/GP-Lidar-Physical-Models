@@ -13,6 +13,7 @@
 - ray 수, range, scan rate, ring ID
 - Return mode
 - Noise/Divergence/Intensity profile
+- 비교 대상 이외 특성의 전처리기 선택 플래그·실제 적용 경로와 RGL API 설정
 - ROS 2 publish on/off
 - RHI, 그래픽 설정, 전원·clock 상태
 - Unreal, RGL, CUDA, OptiX, GPU, 드라이버와 ROS 2 식별자
@@ -31,39 +32,159 @@
 - `P0`: ROS 2 publish off
 - `P1`: ROS 2 publish on
 
-최소 비교 행렬은 `I-Z`, `I-N`, `U-Z`, `U-C`, `I-N` 대 `U-C`다. 구현되지 않은 조건은 결과 표에 `미구현`으로 기록하고 성공률 계산에서 제외한다.
+최소 검증 조건은 `I-Z`, `I-N`, `I-C`, `U-Z`, `U-N`, `U-C`이며 필수 비교는 §2.5의 네 쌍이다. `U-N`은 센서 원점 의미를 검증한 기준선이어야 한다. `I-N` 대 `U-C`는 추가 종합 비교다. `C`만으로 모든 특성이 CPU라는 뜻을 부여하지 않으며, §2.3의 특성별 경로·플래그 조합을 함께 기록한다. 구현되지 않은 조건은 결과 표에 `미구현`으로 기록하고 성공률 계산에서 제외한다.
 
 ### 2.2 센서 수와 반복
 
 - 센서 수: 1, 2, 4, 8, 16; frame budget이 허용될 때 32까지 확장
-- warm-up: 10초
+- warm-up: 10초; World 유지·재생성 및 전환 구간의 적용 규칙은 §2.4 참조
 - 측정 구간: 30–60초
 - 반복: 조건당 최소 3회
+- [계획: 2026-10-24 표본 수 확정, 미측정] Noise의 sigma>0 분포 시험은 각 반복에서 센서·하위 모델·평가 축·거리 구간별 유효 표본 최소 10,000개 (§7.4)
 - 통계: min, max, mean, median, p95, p99, 표준편차
 
 위 값은 로드맵에 정의된 계획이며 실제 실행 결과가 아니다. 실행 환경이 이를 충족하지 못하면 사유와 실제 조건을 기록한다.
 
+### 2.3 특성별 API/전처리기 전환 비교 [계획]
+
+목표 특성 하나를 CPU 전처리기로 구현하는 동안 다른 물리 특성은 기존 RGL API로 적용한다. 각 전처리기의 선택 플래그는 [구현 계획 §5.1](SENSOR_MODEL_IMPLEMENTATION_PLAN.md#51-특성별-전처리기-선택-플래그-계획)을 따른다. 다음 표의 `N,D,I`는 각각 Noise·Divergence·Intensity의 전처리기 선택 플래그이며, 세 특성 자체는 활성 상태로 고정한다. `0`은 API, `1`은 CPU 전처리기 선택을 뜻한다.
+
+| 조건 | N/D/I 플래그 | Noise | Divergence/return | Intensity | 비교 목적 |
+|---|---|---|---|---|---|
+| API 기준 | 0/0/0 | RGL API | RGL API | RGL API | 공통 기준선 |
+| Noise만 전처리기 | 1/0/0 | CPU 전·후처리 | RGL API 유지 | RGL API 유지 | Noise API 대 전처리기 |
+| Divergence만 전처리기 | 0/1/0 | RGL API 유지 | CPU sample·후보/return | RGL API 유지 | Divergence API 대 전처리기 |
+| Intensity만 전처리기 | 0/0/1 | RGL API 유지 | RGL API 유지 | CPU 평가 | Intensity API 대 전처리기 |
+
+- **한 번에 한 선택 플래그만 변경한다.** API 기준과 각 단일 전처리기 조건을 동일 실행 구조에서 쌍으로 비교한다. Noise는 angular-ray·angular-hitpoint·distance를 각각 단독 활성화한 대응 비교를 포함하고, 다른 특성의 API 설정은 그대로 둔다. 전체 zero 및 목표 특성만 zero인 identity 시험은 성능 전환 비교와 별도 조건이다.
+- **기능·입력 조건을 맞춘다.** Scene, pose, 원래 ray pattern/range, 센서 수, 물리 파라미터, return 정책, capture schedule, publish 조건을 고정한다. Divergence로 늘어나는 emitted ray 수·실제 후보 수·출력 return 수는 고정할 입력으로 취급하지 않고 결과와 비용으로 기록한다. native/CPU sample 수를 맞출 수 없으면 차이를 명시하고 순수 실행 오버헤드만의 비교로 해석하지 않는다.
+- **독립/통합 효과를 분리한다.** 지원되는 조건은 `I`와 `U`에서 각각 API 대 전처리기를 비교한다. 같은 전처리기·입력의 `I-C` 대 `U-C`를 추가해 실행 구조의 영향을 분리한다. `I-N` 대 `U-C`는 모델과 구조가 동시에 바뀌는 종합 비교로만 해석한다.
+- **개별 비교 후 조합을 추가한다.** 지원되는 두 전처리기 조합 `1/1/0`, `1/0/1`, `0/1/1`과 전체 전처리기 `1/1/1`을 별도 실행 ID로 측정한다. 조합 결과로 단일 전처리기 비용 측정을 대신하지 않는다.
+- **지원 여부를 먼저 확인한다.** 단일 native graph가 센서별 설정을 표현할 수 없는 경우에는 공통 프로파일로 대응 비교하고 센서별 이종 프로파일 실험은 분리한다. native Noise의 sensor origin·supplemental ray 적용 의미, native return과 CPU 후보 선택, Strongest intensity 입력의 호환성이 미확정이면 해당 조합을 `미구현`/`blocked`와 사유로 기록한다. 다른 특성을 조용히 끄거나 CPU로 바꾸지 않는다. 현재 미연결 native angular-hitpoint나 대응 API가 없는 감쇠 확장도 가상의 기준선으로 채우지 않는다.
+- **중복 적용과 출력 정합성을 검사한다.** 같은 특성에는 API 또는 전처리기 중 하나만 효과를 적용한다. 다른 특성은 API 유지 여부를 확인하고, 분포·후보·field 정합성을 각 모듈 기준으로 판정한다. native/CPU의 난수 표본을 bitwise 같다고 가정하지 않는다.
+- **실제 완료 비용을 비교한다.** 동일 GPU에서 조건별로 순차 실행하며 §2.2의 warm-up·반복과 §4의 snapshot/전처리, queue, GPU 완료/yield, readback, CPU 후처리, publish, 전체 latency를 분리한다. 처리량, dropped/completed scan, 추가 ray 배수 및 정확도 차이를 함께 보고한다. 비교 허용차는 실행 전에 고정한다.
+
+각 실행의 `conditions.json`에는 특성 자체의 활성값, 세 선택 플래그, 실제 특성별 `FeaturePath`, native/CPU 파라미터, Noise 하위 모델, return 정책, 조합 지원 여부·제외 이유를 보존한다. 설정 의도와 실제 경로가 다르면 해당 비교를 성공으로 판정하지 않는다. 위 행렬은 계획이며 현재 실행·측정 결과가 아니다.
+
+### 2.4 World 유지/재생성과 예열/전환 비교 [계획]
+
+2026-10-24 사용자 결정: 같은 초기 조건에서 물리 처리 방식을 비교하되 **동일 World의 실행 중 API/전처리기 전환**과 **매 조건 World 재생성 후 예열**을 모두 시험한다. 두 방식의 초기화·전환 비용과 예열 후 성능이 다를 수 있다는 가설을 검증하며, 차이가 이미 측정되었다고 표현하지 않는다.
+
+| World 조건 | 실행 흐름 | 분리할 기록 |
+|---|---|---|
+| 유지·연속 전환 | World/센서 준비 → 최초 10초 예열 → 한 경로 측정 → 안전한 경계에서 다른 경로로 전환 → 전환 직후부터 기록하며 반복 | pending drain, graph/설정 전환, capture 재개, 직후 지연·drop, 전환 후 안정 구간 |
+| 재생성·매번 예열 | 이전 World 정리 → 같은 장면·센서 구성의 새 World 생성 → 지정 경로 준비 → 매번 10초 예열 → 30–60초 측정 | World 정리/생성, 센서 등록·graph 준비, 예열 10초, 예열 후 측정 |
+
+- **전환 효과와 예열 효과를 구분한다.** 유지 조건에서 전환 직후 자료를 버리지 않고 별도 구간으로 보존한다. 예열 후 정상 성능을 재생성 조건과 비교할 때는 전환 완료 후 같은 10초 경과 구간을 별도로 나누고, 그 뒤 동일 길이의 30–60초 측정 구간을 확보한다. 최초 10초 전환 자료와 이후 자료를 섞어 하나의 정상 성능 평균으로 보고하지 않는다. 예열·초기화 비용도 별도 지표로 보고하며 정상 구간 통계에서는 제외한다.
+- **조건별로 반복한다.** 지원되는 API/전처리기·독립/통합 조합을 두 World 조건에서 각각 최소 3회 측정한다. API→전처리기와 역방향 전환의 순서·직전 경로를 기록하고 방향별 결과를 구분한다. 전체 실행 순서·정적/이동 장면의 재생 절차는 실행 전에 고정한다.
+- **입력 상태를 맞춘다.** 재생성은 같은 초기 장면·센서 pose/profile로 시작한다. 유지·연속 전환은 고정 표적 또는 대응 가능한 pose/장면 재생 구간을 사용한다. 이동 상태가 다르면 해당 차이를 경로 전환만의 효과로 해석하지 않는다. 두 조건의 World 식별자·센서 초기화·장면 복원·직전 경로와 native graph/Scene 재사용 범위를 남긴다. World 재생성을 GPU/드라이버/프로세스 전체의 cold start로 간주하지 않는다.
+- **수명과 측정 경계를 지킨다.** 전환 전에 pending capture/native 실행을 안전하게 정리하고 실행 중 graph는 수정하지 않는다. 전환 요청·drain 완료·새 경로 준비·첫 capture 재개·첫 완료 시각을 기록한다. DropNewest와 계획된 capture 중단 구간을 구분해 완료/누락과 지연을 보고한다.
+- **요청 번호를 보존한다(A 방식 우선 채택).** `CaptureSequence`는 센서별 유효 요청마다 증가하고 busy-drop도 번호를 소비한다. 같은 World의 동일 등록 센서는 경로 전환·반복 측정·예열의 경계에서도 번호를 초기화하지 않고, 새 World에서 새 관리자·센서를 준비할 때 새 번호 체계를 시작한다. 예열과 정상 측정의 시작/끝 sequence, drop 번호·사유·시각을 World/실행/전환 구간과 함께 보존한다. 초기 숫자·오버플로·센서 제거/재등록 시 연결은 후속 확정한다. 동일 노이즈 재생은 저장된 키·sequence·입력을 사용하는 별도 검사이며 실운영 카운터를 되감지 않는다.
+
+`conditions.json`에 World 유지/재생성 방식, 반복·전환 구간 식별자, 전환 방향/직전 경로, 실제 예열 시간, 구간 경계, 장면 상태 복원, 번호 초기화 정책을 보존한다. 지원되지 않는 전환은 사유와 함께 미구현/blocked로 남긴다.
+
+### 2.5 기준선 원점 검증과 개별·통합 교차 검증 [계획: 설계 결정 확정, 미실행]
+
+**[추가·수정 — 2026-10-25 사용자 결정]** 기존 통합 native 결과를 진단용으로 보존하고, API 기준선의 센서 원점·축·거리 의미를 확인·정리한 뒤 CPU 경로와 비교한다. 전처리기는 개별 연산과 통합 연산 모두에서 검증하며, 동일 CPU 모델의 두 경로 대응 검증도 필수다. `I-N` 대 `U-C`만으로 전처리기와 통합 구조를 각각 검증했다고 판정하지 않는다.
+
+| 비교 | 고정하는 조건 | 판정할 내용 |
+|---|---|---|
+| `I-Z` ↔ `U-Z` | 물리 효과 zero, 같은 입력·좌표·논리적 ray/return 귀속 | 연산 구조 자체의 좌표·재매핑·출력 정합성 |
+| `I-N` ↔ `I-C` | 개별 실행, 공통 대응 프로파일, 나머지 특성 API 고정 | 개별 경로에서 API 대비 전처리기의 물리 정확도·완료 비용 |
+| 원점 검증된 `U-N` ↔ `U-C` | 통합 실행, 공통 대응 프로파일, 나머지 특성 API 고정 | 통합 경로에서 API 대비 전처리기의 물리 정확도·완료 비용 |
+| `I-C` ↔ `U-C` | 같은 CPU 모델·설정·snapshot·ExperimentSeed·논리적 키 | 통합해도 센서별 물리 특성이 보존되는지와 통합 비용/효과 |
+
+검증 순서는 다음과 같다.
+
+1. **API 기준선 원점 확인:** 동일 local ray·센서 pose로 원점, 비영 월드 위치, 회전된 센서, 여러 센서의 서로 다른 pose를 검사한다. Angular-ray의 발사 원점/방향과 hitpoint·Distance의 보정 원점을 구분한다. zero 및 시험용 sigma=0·비영 mean 단축/복합 회전 reference로 축·순서·회전 중심을 확인하고, 현재 DLL에서 재현한다. 현재 U-native의 world-space 입력 차이는 소스 근거에 따른 위험이며 실행 실패가 확인된 것으로 쓰지 않는다.
+2. **순수 CPU 모델 검증:** 세 Noise 하위 모델의 zero identity·축 회전·signed 거리·return 키·통계를 각각 검사한다. 이 순수 계산 시험은 API 원점 조사와 독립적으로 진행할 수 있다. 기준선 문제가 순수 계산 시험을 막는 선행 조건은 아니지만 최종 대응 A/B에는 기준선 검증이 필요하다.
+3. **개별·통합 adapter 검증:** 같은 CPU helper와 계약을 두 경로에 연결하고 각 경로에서 단독 기능·통계·센서별 귀속·메타데이터/출력·native 중복 적용 방지를 검증한다. `I-C` 통과를 `U-C` 통과로 대신하지 않으며 반대도 같다. Noise의 Angular-ray·Angular-hitpoint·Distance를 분리해 수행한 뒤 지원되는 조합을 검증한다.
+4. **경로 간 대응:** `I-Z/U-Z`와 같은 CPU 입력·seed·키를 맞춘 `I-C/U-C`를 §7.7에 따라 비교한다. 점별 XYZ와 signed distance 차이는 각각 1 mm 이하, 논리적 센서/ray/sample/return 슬롯·hit 집합·point count는 정확히 대응해야 한다. 대응 replay용 입력/번호를 보관하며 실제 World의 CaptureSequence를 되감지 않는다. 같은 seed여도 입력/키가 다르면 점별 동일성 시험으로 사용하지 않는다.
+5. **정확도 후 성능 판정:** 물리적으로 대응하는 `I-N/I-C`, `U-N/U-C`를 각각 §7.1·7.8의 latency median/p95 증가 10% 이하·추가 busy-drop 없음으로 판정한다. `I-C/U-C`의 통합 효과는 별도로 보고하며 그 변화율에 API/CPU용 10% 기준을 자동 적용하지 않는다. 동일 World 전환과 매 조건 World 재생성·예열은 §2.4대로 모두 수행한다.
+
+**기준선 보존·완료 게이트:** 기존 U-native의 설정·소스/DLL 식별자·입력·결과·실행 ID를 보존하고, 원점 차이가 재현되면 별도 진단 조건으로 표시한다. 정리한 기준선은 변경 내용·버전·설정과 원점 회귀 근거를 별도 기록하며 기존 raw를 덮어쓰지 않는다. 현재 통합 native를 이름만 바꿔 검증된 `U-N`으로 쓰지 않는다. 동등한 native 기준선이나 Angular-hitpoint API 연결이 준비되지 않으면 해당 셀은 `blocked/미구현`으로 남기고 필요한 구현·근거를 기록한다. 가능한 pure/I-C/U-C 검증 결과는 개별 범위로 보존하되 전체 API/CPU A/B 완료로 승격하지 않는다.
+
+native/CPU의 서로 다른 난수 실현은 §7.2–7.6의 통계로 비교하며 bitwise 일치를 요구하지 않는다. 공통 native가 표현하지 못하는 센서별 이종 파라미터 시험은 공통 프로파일 대응 비교와 분리한다. 조건별 raw에는 경로·기준선 revision·Noise 하위 모델·입력/키·단위/frame·단계별 오차·완료/실패/drop·출력 귀속과 환경 식별자를 남긴다. 현재 구현 변경·실행 ID·측정 데이터는 없다.
+
 ## 3. 기능·정확도 측정
+
+### 2026-10-25 사용자 요청: 3/3/3/1 그룹 시각화
+
+후속 사용자 요청의 최종 가시성 조건은 `separated-lines`로 별도 실행한다. 그룹라인 실제UE x=-82.5/-7.5/67.5/127.5m, 그룹내y=-6/0/+6m,z2.5m,yaw90°(Off는y0). 반복건물전면을보는기본H/V±.1° focused pattern72×17개를고정한다. std의 PCD퍼짐을보기위한진단조건이며이전360°사양과분리한다. 노이즈후FOVclamp나표시용XYZ이동없음. 그룹카메라가로40m동일축척과실제전체씬pass를보존하고,원시점군의그룹별X범위/중첩및센서별PCD공간std를추가집계한다.
+
+기존 StreetCanyon 비영 pose·10센서·1224rays/sensor의 native개별/CPU개별/CPU통합을 유지하고 sigmaH/V A(S0–2)=.1°, B(S3–5)=3°, C(S6–8)=10°, S9는 Noise 자체 비활성으로 둔다. 이는 Gaussian std이며 최대각 제한은 추가하지 않는다. 평균0·거리/hitpoint/divergence0·FIRST·range.01..100m·native intensity100/alpha.1을 고정한다. 3고정CPUseed×18captures, 센서/축/반복당22032표본, 총120cells를 miss 포함 실제 full ray pose에서 검사한다. mean.05sigma/std5%/zero1e-4degree/geometry1mm/replayexact 기준을 유지한다. 센서별 zero/native/CPU 실제 선택과 설정을 기록하며 Off는 native angular node 미연결·CPUdisabled를 확인한다. 표시색과 그룹별 camera/show-only/topic은 원래 XYZ·RGL교차 장면을 바꾸지 않는다. 초기10렌더frames를 제외한44frames는 화면 준비용 구간 제외이며 성능 예열이 아니다. ROS30sensor streams와12group display 발행을 확인한다. GIF/MP4 재생률은 표시용이고 성능 측정으로 사용하지 않는다. 새 실행 ID별 원시 데이터와 그룹·센서별 통계 및 실제 화면을 보존한다.
+
+### 2026-10-25 사용자 요청: 360° 사양의 3/3/3/1 전체 배치
+
+streetcanyon-grouped-grid360-20261025-01은 앞선 focused separated-lines 진단과 별도 조건이다. 광선 pattern은 기존 수평72개(-180°..175°, 5° 간격)×수직17개(-16°..16°, 2° 간격), 센서당1224 ray, range0.01–100m를 그대로 유지하고 clamp/필터를 더하지 않는다. 위에서 볼 때 A 노랑(σ=.1°)·B 빨강(σ=3°)·C 파랑(σ=10°) 세 열에 각 3개를 두고, Noise 비활성 S9 검정 표식은 별도 위치에 둔다. 원래 scene XYZ·충돌 결과를 이동하지 않으며 camera만 ortho520×390m로 맞춘다. 회색 기준점은 별도 zero-noise 입력 표시이며 noisy PCD 통계에는 제외한다.
+
+3 seed×18 capture에서 native/CPU H·V 120cells와 2,643,840각을 확인한다. 같은 ray의 zero baseline 대비 XYZ 이동은 noisy hit가 baseline에서도 hit인 슬롯에 한해 집계한다. 이는 실제 scene에서 ray perturbation이 일으킨 위치 변화이지 각도 σ 자체가 아니다. 경로별 Off 점군은 54회 모두 417점/capture로 동일하다. 개별CPU/통합CPU는 matched hit XYZ/distance 476,043개가 정확히 같다. 외부 ROS는 sensor 30stream 및 group 12display를 확인한다. PIE 카메라의 실제 54frame 중 44frame을 5fps 표시 GIF/MP4로 구성했다. RViz2 window는 복원해 캡처했지만 replay 중 viewport가 빈 화면이라 비교용 RViz 시각 자료로 검증하지 않았다. 실행 조건·원시 데이터·남은 한계는 [N-AR-06](PhysicalModels/noise/stage-records/N-AR-06.md)에 기록한다.
+
+### 2026-10-25 사용자 요청: 세 실행 케이스의 종합 비교
+
+StreetCanyon10센서의 비교 케이스 명칭은 다음 세 가지로 고정한다. 실행 기록·토픽·RViz 표시·발표자료에서 같은 이름과 의미를 사용하며, 기존 `native / individual / extension` 같은 모호한 라벨로 바꾸지 않는다.
+
+| 고정 이름 | 연산 경로 | Angular-ray 설정 | 예상 발행 |
+|---|---|---|---|
+| **개별 RGL** (`individual-rgl`, I-RGL) | 센서별 native RGL graph 10개 | 센서별 σ=.1°/3°/10°/Noise OFF | 센서별 10개 PointCloud2 topic |
+| **통합 RGL** (`unified-rgl`, U-RGL) | ray를 합친 native RGL graph 1개 | 기존 통합 RGL Noise API의 공통 σ=.1°를 전체 광선에 적용. Noise OFF 센서에도 공통 설정이 적용되는 현재 경로를 그대로 기록 | 통합 PointCloud2 topic 1개 |
+| **통합 전처리** (`unified-preprocess`, U-Pre) | 센서별 CPU angular-ray 전처리 후 raytrace graph 1개 | 센서별 σ=.1°/3°/10°/Noise OFF, 해당 graph의 native angular Noise는 비활성 | 통합 PointCloud2 topic 1개 |
+
+U-RGL의 공통 σ 경로는 센서별 특성 보존 기준선이 아니다. I-RGL·U-RGL·U-Pre 결과를 혼동하지 않으며, RGL과 CPU의 유효 정확도 동등성 주장은 §2.5 기준선·원점 gate를 별도로 통과해야 한다.
+
+### 실시간 PIE → ROS 2 → RViz2 시각 검증 순서 [고정]
+
+PIE/RViz 시각 검증은 매 실행에서 아래 순서를 지킨다. 이는 저장된 PCD를 재생하는 절차가 아니며, PIE가 현재 발행하는 ROS 2 원본 topic을 확인하고 같은 원본 topic을 RViz2가 직접 구독하는 절차다.
+
+1. 프로젝트 ROS 2 환경 스크립트로 subscriber/checker를 시작하고 모든 기대 원본 topic의 subscription 준비 신호를 확인한다.
+2. 지정된 실제 맵을 headless PIE로 실행해 현재 PCD를 발행한다. 이전 실행의 CSV/PCD/recorded bag/이미지에서 메시지를 복원하거나 publish하지 않는다.
+3. ROS 2 checker가 기대 topic 모두에서 메시지를 수신해 `sensor_msgs/msg/PointCloud2` 타입, 양수 point count, frame, timestamp, 필수 field/type, point/row step과 data byte 수, finite XYZ를 확인한다. checker는 구독·검증만 하며 topic을 중계·병합하거나 point field/XYZ/ray index를 수정하지 않는다.
+4. 검증이 통과한 뒤에만 RViz2를 실행한다. RViz2는 PIE 원본 topic을 직접 구독한다. relay/replay, zero snapshot 재발행, 센서 ID를 위한 intensity 덮어쓰기, TF 이동, PCD 좌표·field 수정은 허용하지 않는다.
+5. 기대 topic 하나라도 누락되거나 메시지 검증이 실패하면 RViz2를 실행 결과로 제시하지 않고 해당 실행을 `blocked/failed`로 기록한다. 유효한 RViz frame은 live PIE가 송신 중인 동안 캡처한다.
+
+검증 설정·수신 결과·RViz config·실행 ID를 같은 raw directory에 연결하고, 비교 창 제목을 **개별 RGL**, **통합 RGL**, **통합 전처리**로 표시한다. 시각화 전용 크기·배경 변경은 manifest에 기록하되 물리 입력이나 원본 PointCloud 메시지를 변경하지 않는다.
+
+이번 시각 자료의 5px PointCloud 표시와 어두운 RViz 배경 RGB(18,24,36)는 표시 설정에 한정한다. 기본 Noise 비교·정확도 판정은 이에 의존하지 않는다.
+
+세 케이스를 같은 조건에서 비교할 때 I-RGL은 센서별 경로, U-RGL은 기존 공통 native API 경로, U-Pre는 센서별 CPU 전처리 경로를 반드시 분리한다. ②는 noise OFF가 아니며 공통 설정 σ=.1°를 전체 광선에 적용하는 기존 통합 RGL 구현을 실행한다. U-RGL의 profile·원점·축 불일치는 정확도 결과로 기록하고 실행 비용 행에서 숨기지 않는다. 유효 API/CPU 동등 기준선으로 승격하지 않으며 기존 §2.5 gate는 유지한다. 이번 세 케이스는 모델·구조의 종합 비교다.
+
+주 지표는 공통 capture dispatch 실제 시작부터 해당 주기10센서 마지막 출력 준비까지의 `max(ready_i)-dispatch_start`다. native publisher 처리·readback 완료를 포함하며 외부 수신 시각과 구분한다. 센서별 latency와 개별 native 실행구간10개의 합/통합배치1개의 비용을 보조 지표로 둔다. latency 합으로 주기 전체 시간을 대신하지 않는다. 10개가 모두 완료된 주기의 분포와 완전완료/부분완료/drop/실패 비율을 함께 보고하며, 누락 주기를 제거해 개선으로 판단하지 않는다.
+
+FPS는 같은 새 실행의 D3D12 RenderOffscreen 헤드리스 PIE에서 고정1280×720 scene capture, 같은 카메라·렌더 설정으로 World tick 경계의 실제 wall-clock interval을 기록한다. 정상 구간에 완전히 들어간 프레임의 `frame_count/sum(frame_interval_seconds)`를 평균FPS로 쓰며 `mean(1/frame_ms)`나 `1/capture_latency`로 대신하지 않는다. 이는 해당 offscreen 렌더 조건의 UE World 업데이트 FPS이며 화면 표시·순수 GPU kernel FPS와 다르다. 기존 NullRHI 결과와 합쳐 동일 환경 수치로 표현하지 않는다.10초 예열·30초 측정·3반복·두 World 조건·10Hz 요청과 GPU idle/telemetry 규칙을 유지한다.
+
+정확도는 같은 pose·ray 조건에서 케이스별 센서/축/반복당10,000이상 표본의 희망profile 일치율, 평균·std오차, ray origin·XYZ/distance 관계·ray_idx·외부schema를 수집한다. ②의 알려진 특성 상실은 자동화 수집 실패와 구분하며 숨기지 않는다. 시각 자료와 통계를 새 실행 ID로 연결하고 소스·설정·환경/프레임 raw를 보존한다.
 
 ### 3.1 공통 기록
 
 각 capture에 다음을 기록한다.
 
 - 실행 ID, 조건 ID, timestamp
-- 센서 ID, capture sequence, topic, frame ID
+- World 관리용 `SensorId`, 최초 구성 때 자동 생성·저장한 전체 GUID `StableSensorId`(계획: FGuid 128비트), 센서 표시 이름, capture sequence, topic, frame ID
+- [계획] capture별 ReturnMode·슬롯 역할 표, point별 ReturnType·ReturnOccurrence와 원래 RayKey. 슬롯은 정책 역할로 복원하고 누락 슬롯을 당기거나 거리/배열 순서로 재번호하지 않는다.
 - 입력 ray 수, 출력 point 수, 유효 hit 수
 - non-finite point 수
 - XYZ bounding box, 거리 min/max/mean
 - intensity min/max/mean
 - dropped scan 수와 latency
+- 유효 요청마다 부여한 sequence, 요청/수락/완료/busy-drop 구분, drop 사유·요청 시각 및 World/반복/전환 구간
+- [계획] B 구조의 관리자 발급 요청 정보와 개별/통합 요청 주체, 센서별 완료/실패/zero-hit, 통합 batch 식별자·batch drop 및 센서별 drop의 대응. 모드 전환 전후 같은 센서의 ID·실험 키·sequence 연속성을 확인한다.
 - 기준 표적의 선택 ray 거리·좌표 오차
 
 ### 3.2 Noise
 
 - zero-noise에서 입력 ray/hit identity와 좌표 변환을 확인한다.
+- [계획] CPU Noise 내부 위치·원점·거리는 m, 외부 UE/snapshot 위치는 cm·거리 필드는 m로 확인한다. cm↔m 왕복·Y 부호·nonzero sensor origin·native adapter의 이중 스케일 방지를 검사하며 zero/disabled는 불필요한 변환으로 입력을 바꾸지 않는다. 단위 계약은 [공통 구현 계획 §2.1](SENSOR_MODEL_IMPLEMENTATION_PLAN.md#21-cpu-noise-내부-길이-단위--a-방식-계획-설계-결정-확정-구현-전)을 따른다.
 - 평면 표적을 5 m, 20 m, 50 m에 배치해 거리 bias·표준편차·outlier 비율을 계산한다.
 - angular-ray, angular-hitpoint, distance를 각각 단독 활성화한 조건을 유지한다.
-- 고정 seed와 동일한 `SensorId + CaptureSequence + LocalRayIndex + 모델`에서 반복 결과가 일치하는지 확인한다.
+- 고정 seed와 동일한 `StableSensorId + CaptureSequence + LocalRayIndex + DivergenceSampleIndex + 모델`에서 반복 결과가 일치하는지 확인한다. **[계획: 거리 표본 A 방식] Distance는 ReturnOccurrence도 key에 포함하고 return별 독립 표본을 사용한다.** 같은 입력·ReturnKey로 compact 재정렬과 독립/통합 CPU 경로의 재현성을 검사한다. `StableSensorId`는 센서 설정에 저장한 고정 실험 키이며 관리자가 자동 발급한 `SensorId`와 구분한다.
+- [계획] Distance는 angular-hitpoint 이후 방향을 보정축으로 XYZ/signed distance 동기화를 확인한다. sigma>0 유효 입력에서 음수 출력도 포함한 표준화 잔차 `(d_out-d_in-mean)/sigma(d_in)`로 return 간 상관이 0과 부합하는지 검사하고, 표본 수·허용치는 실행 전에 N-01에서 고정한다. native/CPU는 평균·표준편차·분위수·상관으로 비교하며 표본별 bitwise 일치를 요구하지 않는다. 수식·남은 ReturnOccurrence/입력 경계 계약·근거 한계는 [Noise 구현 계획 §3.1](PhysicalModels/noise/04_noise_integrated-implementation-plan.md#31-거리-노이즈의-return별-독립-표본--a-방식-계획-설계-결정-확정-구현-전)을 따른다. 현재 시험은 미실행이다.
+- **[계획: 2026-10-24 사용자 결정, 구현 전] 음수 보정 거리는 RGL처럼 그대로 저장한다.** 음수/0/양수 출력에서 signed 거리·XYZ 관계와 point count·IS_HIT·metadata 보존을 검사한다. 내부 m 기준 `dot(P_out-O,u_before_distance)=d_out`, `norm(P_out-O)=abs(d_out)`를 사용하며 외부 cm 위치에는 `*0.01`을 적용한다. 음수 발생 건수·비율·최솟값을 실행 ID별 원시 signed 거리와 함께 보존하고, 전체 분포에서 음수 표본을 제거하거나 clamp/abs 처리하지 않는다. 음수 결과 자체는 실패가 아니며 예기치 않은 필터링·부호 소실·비유한 값·관계식 불일치가 실패다. 근거·예제·회귀는 [Noise 구현 계획 §3.2](PhysicalModels/noise/04_noise_integrated-implementation-plan.md#32-음수-보정-거리의-native-방식-보존-계획-설계-결정-확정-구현-전)를 따른다. d=0 입력은 API 우선·잔여 예외 bypass로 결정했으며 NaN/inf 처리는 별도 결정 항목이다.
+
+- **[계획: 2026-10-24 API 우선·0거리 입력 bypass, 구현 전]** native range/IS_HIT/compact와 CPU 모델의 병용을 검사한다. non-hit 표시값 0의 제외, 잔여 유효 0거리 입력의 exact bypass·생략 사유/건수, 정상 입력의 보정 결과 0/음수 보존을 별도 조건으로 둔다. 최소거리 기본값 0.1 m/0 설정 및 지원되는 모듈별 API/CPU 조합에서 ray/sample range·metadata·진입 상태 보존과 native/CPU Noise 중복 0건을 확인한다. hit count 0인 capture도 정상 완료/sequence 소비를 기록한다. 임의 epsilon이나 새 범위 clipping은 추가하지 않는다. bypass 입력은 Gaussian 분포 표본과 분리하고 입력·판정·수량을 보존한다. [Noise 구현 계획 §3.3](PhysicalModels/noise/04_noise_integrated-implementation-plan.md#33-유효성-판정의-rgl-api-유지와-0거리-입력-계산-생략-계획-설계-결정-확정-구현-전)의 검증 계획이며 실제 혼합 경로 시험은 미실행이다.
+
+- **[계획: 2026-10-24 정책 출력 슬롯 A 방식, 구현 전]** ReturnOccurrence는 capture 정책 슬롯으로 고정한다. 동일 ray index의 FIRST/LAST 등 다른 역할, compact 재정렬·누락 슬롯·동일 후보의 다른 역할, UNKNOWN/type 불일치와 정책별 single/dual 대응을 시험한다. 정상적으로 식별된 슬롯은 별도 Distance stream과 ReturnKey별 재현성을 보존해야 하며 모호한 출력을 배열 순서로 구제하지 않는다. raw 기록에는 ReturnMode·ReturnType·슬롯·원래 ray/sample과 field 수집 조건을 포함한다. [Noise 구현 계획 §3.4](PhysicalModels/noise/04_noise_integrated-implementation-plan.md#34-returnoccurrence의-정책-출력-슬롯--a-방식-계획-설계-결정-확정-구현-전)의 검증 계획이며 현재 미실행이다.
+
+- **[계획: 2026-10-24 자동 생성 GUID A 방식, 구현 전]** 최초 구성→저장→재로딩과 World/PIE 재생성·등록 순서 변경·반복·API/CPU 전환에서 같은 실험 센서의 GUID 유지 및 관리 ID 대응을 검사한다. 로그·원시 기록과 seed vector에는 전체 GUID를 보존한다. GUID 생성/저장 hook·복제/동적 생성·오류 정책·직렬화는 별도 확정/구현 과제다. [Noise 구현 계획 §3.5](PhysicalModels/noise/04_noise_integrated-implementation-plan.md#35-stablesensorid의-자동-생성-guid--a-방식-계획-설계-결정-확정-구현-전)의 미실행 검증 계획이며 기존 asset을 수정하거나 시험 상태를 승격하지 않는다.
 
 ### 3.3 Divergence와 return
 
@@ -78,11 +199,68 @@
 - reflectivity 입력과 기본값 조건별 `intensity` field를 기록한다.
 - PointCloud 결과와 ROS 2 PointCloud2의 field 값이 동일한지 확인한다.
 
+### 3.5 공통 시각화 검증: 4센서에서 10센서로 확대 [계획: 규약 확정, 실행별 검증 필요]
+
+**2026-10-27 사용자 결정.** Noise·Divergence·Intensity의 신규 시각화와 재검증은 **렌더링 없는 실제 PIE의 3개 케이스×서로 다른 설정의 센서 4개 → 유효성 확인 → 실제 테스트 씬의 같은 3개 케이스×센서 10개** 순서로 진행한다. 이 규약은 앞으로 수행할 절차이며 과거 실행을 소급해 통과시키지 않는다. 기존 물리 연산·정확도/성능 기준은 유지한다.
+
+#### 세 케이스와 센서 profile
+
+| 고정 명칭 | 실행 경로 | 4센서 → 10센서 |
+|---|---|---|
+| **개별 RGL** (individual-rgl) | 센서별 비동기 native graph, 센서별 설정 적용 | 4개 → 10개 센서 각각 실행 |
+| **통합 RGL** (unified-rgl) | ray 병합 뒤 기존 단일 비동기 graph의 공통 native API 적용 | 4개 → 10개 센서 ray를 각각 병합 |
+| **통합 전처리** (unified-preprocess) | 센서별 목표 특성의 CPU 전·후처리와 통합 비동기 raytrace | 4개 → 10개 센서의 특성별 처리 |
+
+통합 RGL을 Noise OFF·개별 CPU·수정된 동등 API 기준선으로 바꿔 부르지 않는다. 목표 특성만 CPU로 전환하고 다른 특성은 API로 유지하며 실제 활성값·FeaturePath·graph 수를 기록한다. 기존 경로에 해당 모듈/하위 모델의 연결이 없으면 미구현/blocked로 기록하고 다른 케이스로 대체하지 않는다.
+
+4개는 서로 다른 설정의 실제 센서 4개(A/B/C/Off)이며 하위 노이즈 모델 4종을 뜻하지 않는다. 목표 특성의 서로 다른 비영 설정 3개와 비활성 대조 1개를 배치하고, 개별 RGL·통합 전처리에 같은 센서별 profile을 전달한다. 통합 RGL에는 실제 기존 공통값을 전달하며 Off 센서에도 공통 효과가 적용되는지 관측한다. 10센서에서는 같은 A/B/C를 각 3개, Off를 1개로 확대한다(3/3/3/1).
+
+Angular-ray의 참조 profile은 최신 그룹 시험의 A:sigmaH/V=0.1°, B:3°, C:10°, Off:noiseEnabled=false다. 평균은 0°이며 sigma는 최대 허용각이 아니다. 통합 RGL의 기존 공통 sigma=0.1°는 센서별 값과 구분한다. 다른 모듈에 도 단위 수치를 복사하지 않고, 해당 01/02와 구현 단계에서 정한 파라미터·단위를 manifest에 명시해 4→10 단계에서 유지한다. 초기 4센서 기록의 sigma=0/0.01/1/5°는 별도 과거 조건이며 새 profile로 재해석하지 않는다.
+
+#### 무렌더링 PIE와 live 수신 순서
+
+- UE는 실제 PIE World와 실제 RGL CUDA raytrace를 **-NullRHI**로 실행한다. headless와 렌더링 비활성은 구분하며 -RenderOffscreen/SceneCapture 자료는 새 규약의 무렌더링 조건으로 세지 않는다. CUDA/native/ROS 2 의존성은 여전히 필요하다.
+- UE 렌더링이 없으므로 **PIE 원본 PointCloud2를 RViz2가 직접 구독한 화면**을 주 시각 증거로 사용한다. RViz2 표시 GPU 사용은 UE 렌더링 재활성화를 뜻하지 않는다. raw로 만든 정적 분석 그림은 보조 자료로 표시하고 live 화면이라고 부르지 않는다.
+- 프로젝트 ROS 2 환경 스크립트 → checker의 모든 기대 topic 구독 준비 → PIE 실행/원본 발행 → 모든 topic 수신 검사 통과 → RViz2 직접 구독 → PIE 송신 중 캡처 → 안전한 drain/종료 순서를 지킨다. 앞의 실시간 PIE→ROS 2→RViz2 절차를 그대로 적용한다.
+- 기대 topic마다 최소 5개 live 메시지의 타입·양수 point count·frame·timestamp·필수 field/type·point/row step·data byte 수·finite XYZ를 검사한다. 센서별/통합 topic 구성은 사전에 고정하고 4/10개 센서가 모두 포함되는지 귀속 자료로 대조한다. 빈 hit의 정상 완료 기능 시험은 유지하되 점군을 보여줄 fixture의 빈 결과는 시각 검증 성공으로 세지 않는다.
+- replay/bag/저장 PCD 재발행, relay/중계 topic으로의 대체, zero snapshot 반복 발행, 색을 위한 intensity 덮어쓰기, 사후 TF 이동, 원본 XYZ/field 수정은 금지한다. raw 저장·사후 통계·영상 인코딩은 허용하되 새 live 실행처럼 재발행하지 않는다.
+
+#### 4센서 유효성 게이트와 10센서 확대
+
+1. **4센서 수집:** 센서별 설정·pose·ray pattern/range·scene·seed 정책·return/publish 조건을 고정하고 세 케이스를 동일 조건으로 순차 실행한다. 설정 차이가 보이도록 실제 센서 배치와 표적을 준비한다. 비교 중 케이스마다 센서를 옮기거나 FOV/거리/해상도를 좁혀 차이를 만들어내지 않는다.
+2. **기능·수신 검증:** 실제 실행 경로·설정·센서 귀속·live 수신·frame/단위를 확인한다. 개별 RGL/통합 전처리는 각 모듈의 설정 보존·비활성 identity·분포/field 기준을 적용한다. 통합 RGL의 공통값 적용·센서별 특성 손실·원점/축 차이는 진단 결과로 보존한다. 세 케이스가 같은 결과여야 한다는 뜻은 아니며 예상과 다른 관측도 숨기지 않는다.
+3. **시각 유효성:** 동일 축척·시점·표시 기준으로 전체 배치와 센서/profile별 점군을 PNG 및 GIF/MP4로 확보한다. 센서 이름·값/단위·Off·케이스 이름을 읽을 수 있게 표시하고 센서별 raw 수치와 연결한다. 노이즈 입력 분포와 장면 XYZ 산포를 구분한다. 차이가 안 보이면 raw·시점을 점검하고 가시성/표본 부족을 기록하며 이미지 강조를 정확도 통과로 대신하지 않는다.
+4. **확대 허용:** 위 기능·수신·시각 유효성을 기록한 뒤에만 새 10센서 실행을 시작한다. 누락 topic·오귀속·빈 RViz 화면·미확인 경로는 failed/blocked로 남긴다. 기존 통합 RGL의 재현 가능한 특성 손실을 진단으로 확보한 것은 시각 비교 확대가 가능하지만 물리 동등성 실패를 통과로 바꾸지는 않는다. §2.5 및 §7의 완료 gate는 유지한다.
+5. **실제 테스트 씬:** 지정한 실제 맵에서 같은 세 케이스·profile·ray 사양·range·비교/표시 기준으로 10센서 시험을 수행한다. 센서 수·배치/scene 차이는 단계별 manifest에 명시하고 4센서 run ID를 선행 근거로 연결한다. 기존 Content/Blueprint 저장 없이 임시 배치하고 map hash 전후를 기록한다. 전체 10센서 배치·그룹별 확대·세 케이스 비교 시각 자료를 모두 확보한다.
+
+Angular-ray의 실제 씬 참조는 StreetCanyon의 원래 360° 사양(72 yaw×17 pitch=1,224 ray/센서, range 0.01–100m)과 3/3/3/1 profile 기록이다. 이는 테스트 profile이며 현재 component 기본값을 뜻하지 않는다. 신규 실행은 실제 HFOV/HRES/VFOV/VRES·ray 수·pose를 다시 기록한다. 가시성을 이유로 테스트 사양을 조용히 바꾸지 않는다.
+
+#### 산출물·갱신 확인·판정
+
+각 단계는 새 run ID의 Artifacts 하위 모듈별 시각화 폴더에 보존한다. 실제 raw 경로와 관련 stage 기록을 연결하며 기존 raw·이미지를 덮어쓰지 않는다. 필수 산출물은 다음과 같다.
+
+- 실제 명령, module/submodel·case·stage(4/10)·profile·활성값/FeaturePath·센서 ID/GUID/pose·ray/range·좌표/원점·seed/sequence·map/DLL/source/설정 hash·환경·topic/frame manifest
+- PIE 로그·자동화 결과, 수정 없는 ray/hit/PCD/field 자료와 센서별 수치/정확도 통계, 모든 기대 topic의 live 수신 검사
+- RViz 설정, PIE 송신 중 원본 캡처 frame, 전체/그룹 PNG, 세 케이스 비교 GIF와 MP4, 패널별 원본 run ID·capture 시각 대응
+- 4센서 게이트 결과, 연결된 10센서 결과, 실패/blocked·기존 통합 경로의 물리 한계·검증 범위를 명시한 stage 기록
+
+topic timestamp/sequence·payload hash·캡처 시각·원본 frame 수·서로 다른 이미지 수로 데이터와 표시 갱신을 확인한다. Off/정적 입력은 점군이 같을 수 있으므로 활성 노이즈의 갱신과 구분한다. 프레임 번호/진행 막대만 움직이는 것을 점군 변화 증거로 쓰지 않는다. 변화가 기대되는데 고정 화면이면 수신·RViz 갱신·캡처 타이밍을 재확인하고 미확인 상태로 남긴다.
+
+GIF/MP4는 디코딩 frame 수·순서·실제 재생·GIF loop/duration·MP4 duration을 확인한다. 5fps 등 인코딩 속도는 표시용이며 센서 FPS/처리 성능이 아니다. -NullRHI에서 UE 렌더링 FPS를 주장하지 않는다. 점 크기(참조 5px)·배경(참조 RGB18/24/36)·색·카메라 차이는 표시 설정으로 기록하며 원본 필드나 정확도 판정을 바꾸지 않는다.
+
+#### 근거와 현재 적용 한계
+
+- 참고 채팅: **Noise 구현(Angular Ray)**, thread ID 01a170c9-7a7a-79c1-8466-784062e45ab0, 2026-10-27 열람. 세 케이스 이름 통일·원본 live 수신 우선·replay 금지·그룹 배치·360° 유지·프레임 갱신/재생 검사를 반영했다.
+- 과거 조건/절차: [4센서 시각화](PhysicalModels/noise/stage-records/N-AR-01-unified-visual.md), [실제 씬 배치](PhysicalModels/noise/stage-records/N-AR-01-posed-scenes.md), [360° 그룹 시각화](PhysicalModels/noise/stage-records/N-AR-06.md). 당시 기록은 새 4→10 무렌더링 게이트의 완료 근거가 아니다.
+- 현재 Scripts/Run-RGLPosedNoiseVisual.ps1 및 -Inner.cmd는 sensorCount=10과 -RenderOffscreen -d3d12를 사용하고 Scripts/Check-RGLPosedNoiseLive.py도 개별 10topic을 고정한다. 4센서 선택·무렌더링 PIE·가변 기대 topic/manifest·live 캡처/게이트 연결은 main의 후속 하네스 구현/검증 과제다. 아직 없는 SensorCount/NullRHI 옵션을 현재 실행 가능한 것으로 제시하지 않는다.
+- 이번 변경은 문서 규약 추가이며 새 4/10센서 실행·시각 자료 생성·물리/성능 검증을 수행했다는 뜻이 아니다. 시각화 gate는 모듈 전체 통계·A/B·성능·외부 수신·실센서 검증 완료를 대신하지 않는다.
+
 ## 4. 성능 측정
 
 다음 시간을 분리한다.
 
 - Game Thread snapshot 및 ray preparation
+- [계획] 관리자 요청 번호 발급·메타데이터/로그 처리 시간; 비교군의 로그 설정을 고정하고 ray 처리/GPU 실행과 분리
 - worker queue 대기
 - graph 실행 호출
 - 실제 GPU 완료 또는 terminal yield 대기
@@ -90,6 +268,7 @@
 - CPU 후처리
 - ROS 2 format/publish
 - 전체 capture latency
+- World 정리/생성·센서 등록·graph 준비·예열 시간과 경로 전환/drain/capture 중단·재개 시간 (§2.4의 정상 측정 구간과 분리)
 
 `rgl_graph_run()` 호출 시간만 GPU 완료 시간으로 사용하지 않는다. Unreal Insights trace와 ROS 2 수신 기록은 동일 실행 ID로 연결한다.
 
@@ -136,19 +315,214 @@ Scripts\Run-RGLLidarRViz.cmd
 - run ID는 조건, 센서 수, 실행 시각을 식별하되 Actor runtime name이나 등록 순서만으로 재현성을 정의하지 않는다.
 - 기존 원시 기록은 덮어쓰지 않는다.
 - `manifest.json`에는 commit 또는 작업 트리 식별자, 설정 파일 해시, 하드웨어·소프트웨어 버전을 기록한다.
+- 실행별 조건 기록에 World/실행 맥락, 관리용 `SensorId`와 고정 실험 키 `StableSensorId`의 대응을 보존한다. 비교 조건 사이에 관리용 ID가 달라져도 같은 실험 센서의 키를 유지한다. World 유지 전환과 재생성 후 예열을 모두 시험하며, 같은 World의 동일 등록 센서는 번호를 유지하고 새 World에서 새 체계를 시작한다. 초기 숫자·센서 재등록 연결의 후속 결정과 §7.5의 반복 seed 목록·실제 초기화 절차를 기록한다.
 - 측정값이 없으면 표의 값을 `TBD`로 유지한다.
 
 ## 7. 판정 기준
 
 - topic/frame 혼선: 0건
 - 손상되거나 non-finite인 point: 0건
-- scan 누락: 사전에 정한 허용률 이하; 허용률은 실행 전에 기록
+- busy-drop: 동일 구조 API/CPU 대응 비교에서 CPU의 센서별 비율이 API보다 증가하지 않음 (§7.8). 처리 실패·빈 hit 완료·ROS 2 수신 누락과 구분
 - 고정 표적 좌표·거리 오차: 조건별 tolerance 이내
 - 반복 실행 point count 변화: noise 및 return 조건으로 설명 가능
 - 통합 경로: 독립 경로 대비 센서·ray 재분배 오류 0건
-- 성능 결론: median만이 아니라 p95/p99와 반복 편차를 포함
+- 성능 결론: median만이 아니라 p95/p99와 반복 편차를 포함. 특성별 API/CPU 비교의 capture latency 허용 한계는 §7.1의 signed 변화율 +10% 이하
+- API/전처리기 전환 비교: 목표 특성의 플래그만 바뀌고 다른 특성의 RGL API 적용이 유지되며, 특성별 경로와 중복 적용 검사·정확도·성능 결과가 같은 실행 ID로 연결됨
 
 위 기준을 충족하지 못하면 해당 조건은 [측정] 또는 [검증] 완료로 승격하지 않는다. 빌드 성공만으로 정확도·통계·성능 완료를 판정하지 않는다.
+
+### 7.1 API 대비 CPU 처리시간 변화율 +10% [계획: 판정 기준 확정, 미측정]
+
+2026-10-24 사용자 결정: **같은 실행 구조의 API 경로와 목표 특성만 CPU로 전환한 경로를 비교할 때, capture latency의 median과 p95 변화율을 각각 +10% 이하로 정한다.** CPU가 더 빠르면 변화율은 음수이며 그대로 개선 결과로 기록한다. 이는 사전 연구 목표이며 실제 성능을 측정하거나 달성했다는 뜻이 아니다.
+
+```text
+Delta_median_percent = 100 * (Median_CPU - Median_API) / Median_API
+Delta_p95_percent    = 100 * (P95_CPU - P95_API) / P95_API
+
+latency 목표 충족: Delta_median_percent <= +10 AND Delta_p95_percent <= +10
+동등 표현: Median_CPU <= 1.10*Median_API AND P95_CPU <= 1.10*P95_API
+```
+
+분모의 API 측정 시간이 유효한 양수인 비교에만 적용한다. 절댓값을 취하거나 음수 결과를 0으로 바꾸지 않는다. 예를 들어 API 10 ms·CPU 8 ms는 -20%로 개선, API 10 ms·CPU 11 ms는 +10%로 허용 경계, API 10 ms·CPU 12 ms는 +20%로 목표 미달이다. 두 통계량 중 하나라도 +10%를 초과하면 해당 비교의 성능 목표 미달로 기록한다.
+
+적용 조건:
+
+- §2.3의 API 0/0/0 대비 단일 전처리기 1/0/0·0/1/0·0/0/1 비교를 우선 대상으로 한다. I/U 실행 구조를 각각 고정하고 다른 특성의 API 적용·센서 수·원래 ray/pose/range·물리 파라미터·capture schedule·publish·환경을 맞춘다. 단일 native graph로 대응 가능한 공통 프로파일 비교와 센서별 이종 파라미터 실험을 구분한다.
+- capture latency는 수락되어 완료한 capture의 유효 요청 시각부터 GPU 완료·readback·CPU 후처리를 거쳐 출력 준비까지의 시간으로 정의한다. publish on 조건이면 설정된 publisher의 완료까지 포함하고 off 조건이면 출력 준비까지 측정한다. 비교군의 경계를 동일하게 두며 외부 subscriber 수신 시간은 별도 기록한다. graph 제출 호출 시간만으로 대신하지 않는다.
+- §2.2–2.4의 예열·반복과 정상 구간 규칙을 유지한다. World 유지/재생성 조건과 반복별 API/CPU 원시 시간·median·p95·signed 변화율을 보존하고, 전환 직후·초기화·예열 비용은 별도 보고한다. 여러 조건을 합쳐 특정 구간의 +10% 초과를 숨기지 않는다.
+- 정확도·센서별 특성 보존·재매핑 기준을 먼저 충족해야 한다. 완료 scan 수·요청 수·busy-drop·scan rate도 함께 확인하며 더 많은 요청을 버려 얻은 짧은 latency를 성능 개선 근거로 사용하지 않는다. busy-drop은 §7.8의 센서별 API 대비 증가 없음과 함께 판정한다. 나머지 모델/수치 허용치는 본 측정 전에 고정한다.
+- I-N 대 U-C의 모델/구조 동시 변경, I-C 대 U-C의 통합 구조 효과, 여러 CPU 모듈의 조합 결과는 별도 비교로 보고한다. 이 단일 특성 전환 기준을 서로 다른 비교에 자동으로 적용하지 않는다. API/CPU 입력·sample 조건을 대응시키지 못하는 경우 제한을 명시하고 동등 조건의 목표 달성으로 판정하지 않는다.
+
+성능 목표를 넘은 실행도 원시 데이터를 보존하고 정확도·성능 절충의 연구 결과로 보고한다. 목표 미달을 원시 결과 삭제나 연구 자체의 무효로 해석하지 않으며, 해당 성능 조건을 [검증]/[측정] 통과로 표시하지 않는다. 현재 실행 ID·측정값·raw 데이터는 없다.
+
+### 7.2 Noise 표준편차 상대오차 5% [계획: 판정 기준 확정, 미측정]
+
+2026-10-24 사용자 결정: **Noise의 관측 표준편차는 해당 설정 표준편차 대비 상대오차 5% 이하로 판정한다.** Angular-ray·Angular-hitpoint·Distance를 분리하고 센서별, 각도 축별, 거리 조건별로 평가한다. 서로 다른 센서나 하위 모델을 합쳐 특정 조건의 오차를 숨기지 않는다. 이는 사전 허용치이며 현재 표본·측정값·실행 ID는 없다.
+
+설정 표준편차가 양의 상수인 시험의 판정식:
+
+```text
+StdDevRelativeError = abs(sigma_observed - sigma_configured) / sigma_configured
+통과: StdDevRelativeError <= 0.05
+동등 표현: 0.95*sigma_configured <= sigma_observed <= 1.05*sigma_configured
+```
+
+**[추가·수정 — 2026-10-25 각도 A 방식, 미실행]** Angular-ray/Angular-hitpoint의 각도 평가값은 RGL Y→X 선택 축 회전에 실제 적용한 `e_h`, `e_v`다. 축별 mean/stddev를 같은 단위로 대조한다. 회전 결과의 Δazimuth/Δelevation이나 raw XYZ 산포를 설정 sigma로 직접 판정하지 않는다. H/V를 동시에 적용한 최종 점 하나에서 두 회전각을 항상 유일하게 복원할 수 있다고 가정하지 않으며, CPU 주입각 기록과 native 단축 시험·식별 가능한 stage별 잔차 수집을 설계한다. native 잔차를 수집/복원하지 못하면 해당 분포 검증은 보류한다. 현재 U-native는 이미 world-space인 ray 배열에 angular noise를 적용하므로 센서-local CPU와의 회전 중심 동등성이 미검증이다. 비영 센서 위치·자세에서 원점/축 동등성을 먼저 확인하고 차이가 있으면 기존 U-native 결과는 진단 조건으로 구분한다. frame 차이를 CPU 물리 오차나 최적화 성능으로 혼동하지 않으며 동등한 기준선이 준비되기 전 해당 A/B 완료를 보류한다. 기존 평균·분산·표본 수·seed 기준은 유지하며 Angular-ray는 Divergence 자손/return의 공유 오차로 표본 수를 늘리지 않는다. 축·좌표·키 계약은 [Noise 구현 계획 §3.6](PhysicalModels/noise/04_noise_integrated-implementation-plan.md#36-각도-노이즈의-rgl-축-회전-재현--a-방식-계획-설계-결정-확정-구현-전)을 따른다.
+
+여기서 관측 대상은 해당 stage의 노이즈 오차/잔차이며 장면의 raw XYZ 좌표나 여러 거리의 점 분포 자체가 아니다. 각도는 같은 단위(degree 또는 radian)로 맞추고 거리 오차는 m로 평가한다. 표준편차는 평균을 제거한 표본 표준편차(N-1 분모)로 계산한다. 평균 편향은 별도 지표이며 표준편차 통과로 평균 정확도까지 통과했다고 간주하지 않는다.
+
+Distance의 sigma가 각 입력 거리마다 달라지는 경우에는 보정 전 거리로 정규화한다:
+
+```text
+epsilon_i = distance_after_i - distance_before_i
+sigma_i = base + rise*distance_before_i
+z_i = (epsilon_i - mean_configured_i) / sigma_i   // sigma_i > 0
+s_z = sample_stddev(z_i)                        // 평균 제거, N-1 분모
+통과: abs(s_z - 1) <= 0.05
+```
+
+- 센서·사전 정의 거리 bin별로 정규화 잔차를 평가한다. bin 안의 sigma가 서로 다른 점을 단순히 모아 하나의 설정 sigma와 비교하지 않는다. 평균·표준편차·분위수·표본 수 및 bin 정의를 함께 기록한다.
+- 거리 보정 결과가 0/음수인 표본도 그대로 포함한다. non-hit와 진입 시 0거리 bypass는 이미 정한 입력 판정으로 구분하고 사유·건수를 보존한다. 결과값을 보고 통계 표본을 임의로 제거하지 않는다.
+- Angular-ray의 오차 표본은 hit/miss 선택에 따른 편향이 없도록 raytrace 전의 유효 ray를 기준으로 수집한다. Angular-hitpoint·Distance는 각 stage의 유효 입력과 전후 값을 대응시킨다. 경계/가는 표적의 hit 선택·표면 오차 시험은 별도로 유지한다. 단계별 잔차 수집·복원 adapter는 구현 과제다.
+- sigma=0에는 상대오차 식을 적용하지 않는다. 해당 평가 축/모델에서 mean도 0이거나 disabled이면 그 오차 성분의 identity를 검사한다. mean이 0이 아니면 결정론적 편향을 적용하는 결과를 검사하며 identity로 취급하지 않는다. ray/hit 전체의 identity는 활성 오차 성분의 mean/sigma가 모두 0인 조건으로 검사한다. 이는 앞선 zero-sigma 설명의 적용 조건을 명확히 한 것이다. 수치 연산의 절대 허용치는 별도 동결한다.
+- API/CPU에서 대응 가능한 설정·입력 조건을 고정하고 각 경로의 설정값 대비 결과와 native/CPU 관측 차이를 함께 보고한다. API에서 같은 잔차를 복원하지 못한 조건은 미검증 범위로 명시하며 CPU 설정값 기준 5% 통과만으로 native 등가성을 선언하지 않는다.
+- 평균 편향은 §7.3의 설정 sigma 5% 기준, 표본 수는 §7.4의 각 평가 단위/반복 최소 10,000개로 별도 판정한다. seed/반복은 §7.5의 고정 목록·상이한 CPU seed와 별도 재생 검사로 구성한다. 상관·좌표 오차 허용치는 본 시험 전에 별도 고정한다. 표본 부족은 통과로 해석하지 않고 보류한다. 이번 표준편차 5%를 Intensity·Divergence 오차나 모든 출력 필드의 포괄적 허용치로 확대하지 않는다.
+
+정확도 목표를 넘은 실행도 원시 자료와 조건을 보존하고 해당 시험의 목표 미달로 기록한다. §7.1의 성능 +10% 목표와 별도 판정하며 표준편차 5% 확정만으로 전체 정확도·모듈·N-01 상태를 승격하지 않는다.
+
+### 7.3 Noise 평균 편향 오차는 설정 표준편차의 5% [계획: 판정 기준 확정, 미측정]
+
+2026-10-24 사용자 결정: **관측 평균과 설정 평균의 차이는 설정 표준편차의 5% 이하로 판정한다.** 설정 평균 자체에 대한 상대오차가 아니므로 mean=0에도 적용할 수 있다. 표준편차의 5% 상대오차(§7.2)와 평균 편향 오차(본 절)를 각각 통과해야 한다.
+
+설정 sigma가 양의 상수인 시험의 판정식:
+
+```text
+MeanBiasError = abs(mean_observed - mean_configured)
+통과: MeanBiasError <= 0.05*sigma_configured
+동등 표현: abs((mean_observed - mean_configured)/sigma_configured) <= 0.05
+```
+
+예를 들어 설정 sigma=0.03 m이면 mean 오차 허용치는 0.0015 m(1.5 mm)다. 각도도 같은 단위로 맞춰 센서·모델·수평/수직 축별로 검사한다. 장면의 raw XYZ 평균과 비교하지 않고 해당 stage에서 적용된 오차/잔차의 평균을 사용한다.
+
+Distance처럼 sigma_i가 입력에 따라 달라지는 경우에는 §7.2와 같은 표본을 사용한다:
+
+```text
+z_i = (epsilon_i - mean_configured_i) / sigma_configured_i  // sigma_i > 0
+통과: abs(sample_mean(z_i)) <= 0.05
+```
+
+센서·모델·축·사전 정의 거리 bin을 구분하고 raw 잔차 평균(각도 단위/m), 설정 mean·sigma와 정규화 평균·표본 수를 함께 기록한다. 정규화에는 관측 표준편차를 사용하지 않는다. native/CPU 각 경로의 설정값 기준 결과와 경로 간 관측 차이를 별도로 보존하며, 잔차를 복원하지 못하는 native 조건의 검증 완료를 추정하지 않는다.
+
+sigma=0은 비율을 적용하지 않고 해당 성분의 결정론적 편향 epsilon=mean 결과를 검사한다. mean도 0인 성분은 identity이며 모든 활성 오차가 0일 때 ray/hit 전체 identity를 검사한다. 이 경우의 부동소수점 절대 허용치는 별도 고정한다. 유효한 양수 입력에서 발생한 signed 0/음수 출력도 표본에 포함하며, non-hit·진입 시 0거리 bypass와 invalid 입력은 기존 사전 정의 규칙·사유 기록으로 구분한다.
+
+표본 수는 §7.4의 평가 단위/반복별 최소 10,000개로 정한다. CPU 반복 seed와 재현성 검사는 §7.5로 구성한다. 좌표/상관·결정론적 절대 허용치는 본 시험 전에 고정한다. 이번 결정은 평균 편향과 sigma의 검증 목표이며 실제 실행·물리 정확도·모듈 완료를 뜻하지 않는다. 실행 ID·표본·측정값은 아직 없다.
+
+### 7.4 Noise 분포 시험의 유효 표본 최소 10,000개 [계획: 판정 기준 확정, 미측정]
+
+2026-10-24 사용자 결정: **sigma>0인 Noise 분포 시험은 각 반복에서 센서·하위 모델·평가 축·거리 구간별 유효 표본을 최소 10,000개 수집한다.** 조건당 최소 3회 반복은 유지한다. 10,000개는 전체 센서나 모든 구간을 합친 총수가 아니며, 3회 자료를 합쳐 한 반복의 부족을 채우지 않는다.
+
+```text
+각 평가 단위 = (실행 경로/조건, 반복, 센서, Noise 하위 모델, 평가 축, 거리 구간)
+N_valid_unique >= 10,000
+평가: §7.2 표준편차 상대오차<=5% AND §7.3 정규화 평균 절댓값<=0.05
+```
+
+Angular-ray/Angular-hitpoint는 활성 수평·수직 축을 각각 평가하며 Distance에는 해당 radial 오차 축을 적용한다. 거리 구간은 해당 시험에 사전 정의한 구간으로 고정하고, 여러 센서·모델·축·구간을 섞어 N을 채우지 않는다. sigma=0 identity/결정론적 편향 검사는 본 Gaussian 분포 표본 수 규칙과 분리한다.
+
+- 유효 표본은 해당 stage의 유효 입력에서 생성한 노이즈 오차/잔차다. 입력 ray 수·출력 point 수를 곧바로 N으로 사용하지 않는다. Angular-ray는 raytrace 전의 원래 ray별 오차를 기준으로 하며 그 오차를 공유한 Divergence sample/여러 return으로 N을 늘리지 않는다.
+- 모델의 실제 난수 키·sample counter·축과 capture별 불변 메타데이터로 표본의 정체성을 기록한다. 동일 키·입력·설정의 재생은 재현성 검사이며 새 독립 표본으로 중복 집계하지 않는다. 다른 return이라도 같은 난수 표본을 공유했다면 반복 계수하지 않는다. 값이나 XYZ가 우연히 같은 서로 다른 표본을 값 비교로 제거하지도 않는다.
+- 반복별 N을 따로 보고한다. 다른 실행 ID/World라는 이유만으로 같은 키·같은 난수 실현을 새로운 독립 반복이라고 주장하지 않는다. §7.5의 ExperimentSeed를 전체 난수 키에 포함하고 반복별 고정 목록과 대응을 저장한다. 관리자의 실운영 CaptureSequence를 되감지 않는다.
+- §7.2–7.3의 signed 0/음수 보정 결과는 포함한다. non-hit·진입 시 0거리 bypass·invalid 입력은 사전 정의한 판정과 제외 사유/건수를 기록한다. 통과할 때까지 결과값을 골라 버리거나 재추출하지 않는다.
+- 구간별 N·키 범위·조건·정규화 전후 잔차·통계량과 원시 데이터를 실행 ID에 연결한다. 평균과 표준편차는 같은 유효 표본 집합으로 계산한다. 평균·표준편차·상관 검증에서 중복 표본으로 표본 수를 부풀리지 않는다.
+- N이 부족하면 해당 평가 단위는 판정 보류다. 사전 지정한 조건으로 추가 통계 수집을 수행하고 기존 원시 기록을 보존한다. 통계 수집을 연장하거나 별도 run으로 수행했다면 성능의 30–60초 정상 측정 창과 구분해 기록한다. +10% 성능 판정을 위해 서로 다른 길이/경계의 측정 창을 임의 비교하지 않는다.
+
+10,000개 충족은 검증 통과의 충분조건이 아니다. 독립성·평균/표준편차·기하/재매핑·동일 입력 조건을 함께 검사한다. 표본 수·수집 경로·원시 데이터가 아직 없으므로 단계/시험 상태는 승격하지 않는다.
+
+### 7.5 반복별 고정 CPU seed와 별도 재현성 검사 [계획: 설계 결정 확정, 미실행]
+
+2026-10-24 사용자 결정: **CPU 분포 시험은 반복마다 서로 다른, 사전에 고정한 seed를 사용하고 동일 seed·입력·키의 재생 검사는 별도로 유지한다.** 조건당 최소 3회 반복과 각 평가 단위/반복 최소 10,000개를 유지한다. 다른 seed라는 사실만으로 독립성 검증을 완료했다고 주장하지 않으며 stream/키·상관 시험과 원시 기록으로 확인한다.
+
+CPU Noise에는 반복별 실험 난수 seed `ExperimentSeed`를 별도 값으로 전달하는 계약을 추가한다. 이 이름은 제안 필드이며 현재 runtime에 구현되었다는 뜻은 아니다.
+
+```text
+공통 식별: CaptureKey/RayKey/ReturnKey는 기존 정의 유지
+일반 CPU Noise 난수 키 = Hash(ExperimentSeed, RayKey, ModelTag)
+Distance 난수 키       = Hash(ExperimentSeed, ReturnKey, "distance")
+```
+
+- 본 시험 전에 반복별 seed 목록과 순서를 고정하고 버전·조건·반복 index를 함께 기록한다. 구체 숫자는 실행 구성에서 정하며 결과를 보고 통과하는 seed로 교체하지 않는다. 같은 비교 묶음의 대응 CPU 조건(I/U·World 유지/재생성 등)은 같은 반복 index에 같은 ExperimentSeed를 배정한다.
+- ExperimentSeed·전체 GUID·sequence·ray/sample·return 슬롯·모델 구분과 설정을 capture에 고정해 Worker에는 값으로 전달한다. seed 변경을 이유로 GUID를 재발급하거나 같은 World의 CaptureSequence를 초기화하지 않는다. 동일 seed라도 capture sequence나 입력이 다르면 같은 표본을 기대하지 않는다.
+- 분포 시험은 서로 다른 seed의 반복별 통계·표본 수를 따로 보고한다. 재현성 검사는 저장된 seed·완전한 입력 snapshot·키·파라미터로 재생한다. 독립/통합 CPU 결과의 ReturnKey별 일치도 완전히 대응한 입력·seed에서 검사하며 실운영 카운터를 되감지 않는다.
+- conditions/manifest와 raw 잔차에는 seed 목록·반복별 값·입력/설정 hash·키 범위·수집/재생 구분을 보존한다. 같은 seed/입력/키의 재생 자료를 새 독립 표본으로 합산하지 않는다. 값이 우연히 같은 서로 다른 표본을 값 비교로 제거하지 않는다.
+- native RGL seed를 CPU와 동일하게 제어할 수 있다고 가정하지 않는다. pinned API의 seed 제어 지원 여부·실제 제어 범위와 graph 재사용/재생성 맥락을 기록하고, 제어할 수 없는 경우 native RNG seed는 uncontrolled로 명시한다. CPU seed를 native에도 적용했다고 표시하지 않으며 API/CPU는 대응 가능한 설정의 분포로 비교한다. native와 CPU의 표본별 bitwise 일치는 요구하지 않는다.
+
+필수 검증 [계획]: 같은 seed/입력/키의 재현성, ExperimentSeed 변경이 반영되는 기준 vector·stream 구분, 모듈별 키 분리와 전체 GUID 보존, Worker snapshot의 seed 불변성, 반복/World 전환 시 GUID·sequence 규칙과 seed 기록의 일치, 재생 자료 중복 집계 방지. seed 자료형·직렬화/hash·실제 전달 필드는 공통 adapter와 Noise 구현에서 명시하고 동결한다. source 연결·시험·측정 결과는 아직 없다.
+
+### 7.6 Distance return 간 Pearson 상관계수 절댓값 0.05 이하 [계획: 판정 기준 확정, 미측정]
+
+2026-10-24 사용자 결정: **같은 원래 광선에서 나온 서로 다른 정책 슬롯의 정규화 거리 노이즈 사이에서 관측 Pearson 상관계수의 절댓값을 0.05 이하로 판정한다.** 적용 대상은 Distance의 return별 오차이며 XYZ 좌표의 상관, 한 return 안의 각도/거리 공분산, 다른 모델의 상관 허용치까지 확정한 것이 아니다.
+
+```text
+z_a_i = (epsilon_a_i - mean_a_i) / sigma_a_i
+z_b_i = (epsilon_b_i - mean_b_i) / sigma_b_i
+epsilon = signed_distance_after - distance_before
+sigma   = base + rise*distance_before                // 각 return의 설정값
+r = sum((z_a-mean(z_a))*(z_b-mean(z_b)))
+    / sqrt(sum((z_a-mean(z_a))^2)*sum((z_b-mean(z_b))^2))
+통과: abs(r) <= 0.05
+```
+
+동일 실행 조건/반복 안에서 ExperimentSeed·StableSensorId·CaptureSequence·원래 LocalRayIndex로 광선을 대응시키고 사전에 지정한 서로 다른 정책 슬롯 a/b를 짝짓는다. 각 return의 원래 DivergenceSampleIndex·ReturnKey·ReturnType도 보존한다. 선택된 sample이 서로 다를 수 있으므로 sample index가 같아야 한다고 제한하지 않으며, compact 배열에서 이웃한 점을 짝으로 추측하지 않는다.
+
+- 센서·반복·리턴 정책/슬롯 쌍·사전 정의 거리 조건을 나누어 평가한다. §7.4의 표본 수 규칙에 따라 각 상관 평가 단위/반복에 유효한 고유 짝 최소 10,000개가 필요하며 한 쌍을 두 개의 독립 관측으로 세지 않는다. 평균/표준편차의 개별 return N과 pair N을 따로 기록한다.
+- 두 return 모두 해당 stage의 유효 입력이고 sigma>0이며 paired 잔차가 유한한 경우에 계산한다. non-hit·누락 슬롯·진입 시 0거리 bypass·invalid는 사전 판정과 사유/건수를 기록한다. Noise 보정 결과의 signed 0/음수는 그대로 포함한다. 짝이 부족하면 보류하며 다른 센서/반복/슬롯 쌍을 합쳐 부족을 숨기지 않는다. single-return 조건은 적용 대상 아님으로 기록하고 지원되는 dual/multi-return 조건의 검사를 대신하지 않는다.
+- 설정 sigma=0인 성분은 §7.2–7.3의 결정론적 검사 대상으로 분리하고 상관계수를 0으로 대입해 통과시키지 않는다. 설정 sigma>0인데 관측 분산이 0이면 Pearson 값은 정의되지 않으며 분포/난수 생성 이상으로 조사한다. §7.2의 표준편차 검사와 함께 판정하고 상관 통과로 표시하지 않는다.
+- 반복별 r·짝 수·seed·키 범위·슬롯/거리 조건·짝짓기/제외 사유와 원시 paired z를 보존한다. 같은 키 재생이나 같은 오차 복사로 pair 수를 늘리지 않고, 결과에 맞춰 짝을 재배열·제거하거나 seed를 바꾸지 않는다.
+- native/CPU에서 대응 가능한 residual 수집 조건은 같은 규칙으로 보고하되 native 표본을 CPU 표본에 일대일 대응시키거나 같은 seed를 적용했다고 가정하지 않는다. 잔차/역할 정보를 복원하지 못한 조건은 미검증으로 명시한다.
+
+이 기준은 유한 표본의 선형 상관을 검사하는 지표이며 Pearson만으로 모든 형태의 통계적 독립성을 증명하지 않는다. return별 난수 키/stream 분리·재현성·평균/표준편차 검사와 함께 사용한다. 허용치를 초과한 결과도 원시 기록을 보존하고 해당 목표 미달로 보고한다. 현재 paired 표본·실행 ID·측정 결과는 없으며 stage/test 상태를 승격하지 않는다.
+
+### 7.7 독립/통합 경로의 XYZ·거리 차이 1 mm 이하 [계획: 판정 기준 확정, 미측정]
+
+2026-10-24 사용자 결정: **zero-noise 조건 또는 같은 CPU 입력·ExperimentSeed·키·파라미터를 맞춘 독립/통합 비교에서, 대응 점의 XYZ 유클리드 차이와 signed distance 차이를 각각 1 mm 이하로 판정한다.** 센서·원래 ray·return 슬롯과 point count의 정확한 대응이 전제다.
+
+```text
+E_xyz = norm(P_independent - P_unified)           // 동일 좌표계, m
+E_d   = abs(d_independent - d_unified)            // signed 거리, m
+통과: E_xyz <= 0.001 AND E_d <= 0.001             // 대응하는 각 점마다
+```
+
+- 비교 전에 두 결과를 같은 센서-local frame·축·단위로 맞춘다. UE cm 위치는 m로 변환하고 RGL/UE 좌표 변환은 기존 converter/adapter 계약을 따른다. sensor origin·capture pose·Scene 상태를 맞추며 raw world/local 또는 cm/m 값을 혼용하지 않는다.
+- 같은 입력·키가 확정된 값 재생 검사 또는 정합한 zero-noise I-Z/U-Z, 동일 CPU I-C/U-C 조건에 적용한다. 저장된 capture 입력 재생은 실운영 manager sequence를 되감는 절차와 구분한다. 움직이는 장면의 상태를 대응시키지 못한 조건을 같은 입력이라고 가정하지 않는다.
+- StableSensorId와 capture·원래 LocalRayIndex·DivergenceSampleIndex·정책 슬롯/ReturnKey로 대응시킨다. native 전역 RAY_IDX의 통합 offset이나 World별 관리 ID 숫자가 같아야 한다고 요구하지 않고 sidecar의 원래 센서/광선 귀속과 ID 대응을 검증한다. 배열 위치·거리순·최근접 XYZ로 짝을 추측하지 않는다.
+- 센서 정체성·원래 ray/sample·정책 역할/슬롯·유효 hit 집합과 point count는 정확히 일치해야 한다. 누락·중복·오귀속은 1 mm 허용치로 용인하지 않는다. 빈 결과는 별도 zero-hit 정상 완료 검사로 확인하며 좌표 표본이 없는 것을 1 mm 정확도 검증 완료로 대체하지 않는다.
+- 각 대응 점의 E_xyz/E_d와 키·pose·변환 조건·원시 XYZ/signed distance를 보존하고 max·mean·분위수·허용치 초과 건수를 보고한다. 평균만 낮다는 이유로 1 mm 초과 점을 통과시키거나 제거하지 않는다. signed 거리의 부호를 norm/abs로 지운 뒤 비교하지 않는다.
+- pure helper의 disabled/all-zero identity는 기존 입력 보존 계약 그대로 검사한다. 이 1 mm를 identity나 모든 결정론적/단위 변환 시험의 포괄적 수치 허용치로 사용하지 않는다. sigma=0 결정론적 편향·각도/방향 등 나머지 수치 절대 허용치는 시험 구현에서 별도 명시한다.
+- native와 CPU의 서로 다른 난수 실현은 점별 1 mm로 비교하지 않고 §7.2–7.6의 대응 가능한 분포/잔차로 비교한다. Intensity나 모든 물리 모델 정확도에 1 mm 기준을 확대하지 않는다. metadata/잔차를 복원하지 못한 조건은 미검증 범위를 명시한다.
+
+허용치를 넘은 점·실행도 원시 기록을 보존하고 해당 대응 시험의 목표 미달로 보고한다. 이는 설정한 연구 목표이며 현재 대응 표본·실행 ID·실제 오차 측정은 없다. 단계/시험 상태는 승격하지 않는다.
+
+### 7.8 CPU 경로의 센서별 추가 busy-drop 없음 [계획: 판정 기준 확정, 미측정]
+
+2026-10-25 사용자 결정: **같은 실행 구조·요청 계획·작업 조건에서 CPU 경로의 센서별 관측 busy-drop 비율이 API 경로보다 증가하지 않아야 한다.** §7.1의 capture latency median·p95 변화율 각각 +10% 이하와 함께 만족해야 한다. 절대 drop 0을 모든 부하에 요구하는 것이 아니라 API 대비 추가 busy-drop을 허용하지 않는 연구 목표다.
+
+```text
+p_API = busy_dropped_valid_requests_API / valid_requests_API
+p_CPU = busy_dropped_valid_requests_CPU / valid_requests_CPU
+Delta_drop_percentage_points = 100 * (p_CPU - p_API)
+통과: p_CPU <= p_API   // 동등 표현: Delta_drop_percentage_points <= 0
+```
+
+API 5%이면 CPU 5% 이하, API 0%이면 CPU 0%를 목표로 한다. 낮아진 CPU 비율은 음수 변화량으로 보존하며 abs를 취하지 않는다. 요청 수가 다른 경우 raw drop 개수만으로 비교하지 않는다. 분모가 0인 조건은 비율을 0으로 대입해 통과시키지 않고 비교 불가/보류로 기록한다.
+
+- busy-drop은 depth 1·DropNewest에서 이전 capture가 처리 중이라 새 유효 capture 요청을 수락하지 않은 경우다. capture 하나에는 여러 광선이 포함되며 ray miss/out-of-range·point count·return 수와 구분한다. hit가 0개여도 정상 처리한 capture는 완료로 집계한다. native 실행/처리 실패·ROS 2 외부 subscriber 수신 누락을 busy-drop으로 섞지 않는다.
+- 관리자/로그는 센서별 유효 요청·수락·완료·실패·busy-drop·미완료를 별도로 기록한다. 동일 World의 요청 번호 소비 규칙은 유지한다. 통합 batch drop 1회와 센서별 요청 drop을 구분하며 분모/분자는 모두 같은 센서의 capture 요청 단위로 집계한다.
+- 센서 수·원래 ray pattern/range·scan rate·물리 profile·다른 특성의 API 적용·publish·Scene/환경·정상 측정 기간을 고정한다. 실제 요청 수·요청률·완료 수·완료 scan rate도 보고해, 요청을 덜 생성하거나 선별한 조건을 동등한 성능 비교로 처리하지 않는다.
+- 정상 구간에 요청 시각이 속한 capture를 같은 방식으로 집계한다. 구간 종료 후 수락된 작업은 안전하게 정리해 완료/실패/미완료를 확인하고 해당 요청의 실제 완료 latency를 보존한다. 진행 중 작업을 drop 또는 완료로 임의 분류하거나 끝난 시점에서 latency를 잘라내지 않는다.
+- 센서·실행 조건·반복·World 유지/재생성의 각 대응 비교를 따로 보고한다. 다른 센서나 반복의 개선으로 증가한 조건을 숨기지 않는다. 계획된 경로 전환/capture 중단·초기화·예열의 요청 공백과 비용은 §2.4대로 별도 기록한다.
+- 정확도·메타데이터·처리 성공과 동등 입력 조건을 확인한 뒤 §7.1과 함께 판정한다. 일부 capture가 실패하거나 관측/입력 조건이 불명확한 실행을 낮은 drop 비율만으로 통과시키지 않는다. 기준선 자체의 drop·목표 scan rate 미달도 원시 결과로 보고한다.
+
+각 raw 실행은 센서/World/조건·repeat/seed·요청 sequence 범위, 요청/수락/완료/실패/drop count·사유·시각, p_API/p_CPU·변화량, 처리시간 통계를 연결한다. 실패/부족/추가 busy-drop이 있는 결과도 보존하며 해당 성능 목표 미달/보류로 기록한다. 이 기준은 관측 비율에 대한 연구 목표이며 현재 실행 ID·counts·측정값은 없다. 실제 drop/latency 통과나 stage 완료로 승격하지 않는다.
 
 ## 8. 근거와 현재 한계
 
@@ -166,3 +540,28 @@ Scripts\Run-RGLLidarRViz.cmd
 - [미측정] 이 프로토콜에 연결된 실행 ID와 원시 데이터가 없다.
 - [미검증] 통합 경로에서 센서별 CPU 물리 특성 보존
 - [보류] 실제 센서 rosbag 또는 실측 데이터 calibration
+
+## 2026-10-30 사용자 요청: 통합 비동기 Hitpoint/Distance 4조건 증분 비용
+
+이 실험은 native API와 CPU의 물리 동등성 비교와 구분되는 사용자 지정 CPU 후처리 ablation이다. off / hitpoint / distance / both를 실제 URGLUnifiedLidarSubsystem의 async worker에서 실행한다. OFF는 두 목표 후처리 효과가 없고, hitpoint/distance는 각각 해당 CPU 모델만 활성, both는 Angular-hitpoint→Distance다. target 효과의 OFF와 CPU 선택을 conditions/manifest에 기록한다.
+
+- StreetCanyon 원본 asset, 10센서(3/3/3/1 A/B/C/Off), 센서당 1224 ray(72×17, 360°/34°, range 0.1–100 m), 10 Hz 요청, 같은 pose와 원본 센서별 10개 ROS topic을 고정한다.
+- H/V hitpoint sigma .05/.15/.35 degree, mean .01 degree; Distance base .01/.03/.08 m, mean .005 m, rise .002 m/m. Off 센서는 bEnableNoise=false다. 물리 calibration 값이 아닌 측정용 합성 profile이다.
+- Angular-ray는 CPU zero 경로로 네 조건에서 동일하게 유지한다. native divergence0, FIRST, intensity100/alpha.1, native Distance 효과0도 동일하다. 비영 native angular-ray의 원점 문제를 이 비교에 섞지 않는다. 다른 물리 특성을 CPU로 변경하지 않는다.
+- 조건별 10초 예열+30초 정상 측정, 3회, 같은 World 연속 전환과 조건별 PIE World 재생성을 각각 수행한다. 반복별 순서는 off→hitpoint→distance→both / both→distance→hitpoint→off / off→hitpoint→distance→both로 사전 고정한다. seed는 104729/130363/155921이다. 같은 World에서 sequence를 되감지 않는다.
+- 실제 요청 timestamp로 정상 구간을 고르고, nominal tick·실제 dispatch·예열·지연 요청·전환/drain 비용도 보존한다. worker-ready 전체 latency, GT snapshot, queue, native 잠금 대기, GPU 완료 포함 readback, CPU 후처리, native 발행 완료를 기록한다. 완료/실패/drop/미완료와 센서별 횟수를 함께 집계한다.
+- 하나의 unified batch timing이 센서별 raw에 중복되므로 batch 통계는 한 번만 집계하고, sensor latency는 따로 계산한다. 각 조건·반복·World별 min/max/mean/median/p95/p99/std와 OFF 대비 signed 변화를 보고한다. 서로 다른 반복의 결과로 실패를 숨기지 않는다.
+- 이 비교의 OFF 대비 변화에 native/CPU용 latency +10% gate를 자동 적용하지 않는다. full API/CPU·개별/통합 gate와 신규 물리모델의 RViz 시각 게이트도 대체하지 않는다. NullRHI 조건에서 rendering FPS를 보고하지 않는다.
+- checker 준비→PIE 원본 발행→기대 topic의 frame/field/count/timestamp/유한값/signed 기하 검사 순서를 지킨다. replay/relay·XYZ 수정 없이 직접 구독하며 native publisher 완료와 외부 수신을 구분한다. 모든 원시 자료·source snapshot·환경/DLL/map hash·GPU telemetry는 새 실행 ID에 저장한다.
+
+## 2026-10-30 사용자 요청: API 재현성과 Angular-ray 결합 분석
+
+API 재현성을 (1) 정상 입력의 결정론적 기하/필드, (2) 확률 분포, (3) 경계 입력 정책으로 구분한다. pinned DLL 직접 호출을 근거로 하고 local RGL kernel source는 설계 설명으로만 사용한다. CPU와 native RNG bitwise 일치를 요구하지 않는다. 정상 기하 기준은 기존1mm, 분포 기준은 센서/profile·축·거리·return-slot별 N>=10000·3반복·평균.05sigma/std5%, Distance slot pair abs(r)<=.05다. KS/Wasserstein/두 경험분포 차이는 진단 수치이며 사후 합격 기준으로 만들지 않는다.
+
+- Direct API: point-array origin frame/rigid pose에서 Angular-hitpoint Y→X와 Distance, mean-only/양수·음수 출력, .02/50m와 3개 profile/3반복을 비교한다. 합성 두 slot은 실제 multi-return 후보 생성 검증과 구분한다. zero/음수 입력·XYZ/distance 불일치는 정상 hit parity에서 분리한다.
+- Native geometry: 실제 StreetCanyon 10센서에서 sensor-local ray → native angular-ray → sensor transform → raytrace/compact → native hitpoint → distance의 올바른 기준선을 CPU 통합과 비교한다. ray mean .5deg / hitpoint mean .25deg / distance mean .02m, sigma0 controls와 목표 OFF를 사용한다. 실제 기존 unified native 경로(월드 ray 병합 뒤 공통 AR/Distance, hitpoint 미연결)는 진단으로 보존한다.
+- Combined accuracy: 4→10센서, ray OFF/ON×post4조건. 같은 capture key·canonical world ray를 독립 RGL graph로 trace한 뒤 CPU reference를 적용해 실제 unified worker 출력과 비교한다. 이것을 운영 independent CPU adapter 완료로 부르지 않는다. zero 대비 XYZ 변위·hit 추가/손실·entity 변화는 의도된 물리 모델 효과이며 API 재현 오차와 분리한다. 원래 precompact ray 각도/키를 raw로 저장하고 반복/센서/축별 N>=10000을 확인한다.
+- 성능: 기존 4조건과 ray OFF/ON을 교차한8조건. StreetCanyon10센서, 원래360°×34°/72×17=1224rays/sensor, range .1–100m, 10Hz, native divergence0/FIRST/intensity100 alpha.1, 원본 센서별10topic을 고정한다. post profile은 직전 실험과 같다. AR ON sigma H/V A=.1deg/B=3deg/C=10deg/Off0, mean0. 3/3/3/1 합성 진단 profile이며 실센서 calibration 값이 아니다.
+- 각 World 방식별8조건×3회, 조건마다10초 예열/전환 직후+30초 정상 측정. 순서는 ray0_off/H/D/both→ray1_off/H/D/both, 둘째 반복 역순8, 셋째 정순8. seed104729/130363/155921, 같은 World sequence 유지, 재생성 World 새 번호를 유지한다. 새8조건의 ray0 대조군도 재측정해 과거 실행과 하드웨어 상태가 다른 자료를 임의로 짝짓지 않는다.
+- AR는 교차를 다시 계산하므로 출력 hit 수가 변할 수 있다. AR ON/OFF의 point count exact를 합격 기준으로 두지 않는다. 같은 key·AR 입력을 대응시킨 조건의 post 처리 전후 hit 집합 보존은 별도 검사한다. CPU ray 처리 비용은 현재 GT Prepare에, hitpoint/distance 비용은 worker Postprocess에 들어간다. latency·queue·readback·publish·drop·point 수를 함께 기록한다.
+- 같은 AR 상태에서 post 효과 차이와, 같은 post 상태에서 AR 추가 차이를 각각 paired repeat/World별로 계산한다. normal request timestamp window, warmup/drop/late, 원본 source/DLL/map hash와 GPU telemetry를 보존한다. 이8 CPU ablation은 native API 대비 성능 동등성 gate나 전체 Noise/Sim-to-Real 완료를 대신하지 않는다.

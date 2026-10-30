@@ -6,7 +6,17 @@
 
 프로젝트는 **초기 → 중기 → 후기 → 최종** 순서로 진행한다. 각 단계는 구현, ROS 2 시각화, 성능 측정과 문서화를 하나의 검증 루프로 취급한다. 이전 단계의 결과가 재현 가능하게 기록되기 전에는 다음 단계의 최적화를 기준 결과로 사용하지 않는다.
 
+2026-10-30 Hitpoint/Distance 후속 순서: 순수 계산 검증 이후 N-01의 남은 GUID/return metadata 공통 계약과 N-UT-02 운영 수명 검사를 완료하고, N-03 handoff → N-04 독립/통합 adapter → N-05 실제 씬 기능·통계 → 4센서 RViz export gate/10센서 확대 → N-06 A/B·성능 순서를 따른다. 순수 계산 표본은 운영/native/시각 게이트를 대체하지 않는다.
+
+2026-10-30 통합 hit 후처리 4조건 이후 완료 조건: 독립 CPU 후처리 연결과 I-C/U-C 대응, native Angular-hitpoint/Distance의 센서 원점·축 기준선 연결, 실제 return 역할/sample 메타데이터, 센서 수·ray 밀도 확대를 순서대로 검증한다. 현재 FIRST/10센서 증분 비용 결과로 전체 API/CPU·Noise 완료를 대신하지 않는다.
+
+2026-10-30 API/결합 정확도 이후 순서: AR OFF/ON×post4조건의 두 World 성능과 모든 Noise CPU 활성 조건은 [N-AR-HPD-MATRIX](PhysicalModels/noise/stage-records/N-AR-HPD-MATRIX.md)에서 측정했다. 다음 완료 조건은 native/CPU 동등 입력 성능, 운영 independent CPU adapter, non-FIRST return 계약과 모델 범위 확대다. CPU ablation 측정을 native API 대비 성능 목표나 전체 Noise 완료로 대신하지 않는다.
+
 ## 2. 공통 원칙
+
+그룹별 Noise 가시성은 focused 진단 조건과 사용자가 재요청한 원래360° 조건을 구별한다. 360° 조건은 실제72×17 ray·원래range를 보존하고, 3/3/3센서 색 그룹과 별도 Off 센서를 전체 카메라에 배치한다. 정확도 로그·동일 zero-ray 대응 PCD 변위·무노이즈 repeat·실제 PIE 및 ROS/RViz 자료를 실행별로 연결한다. 좁은 FOV focused 조건은 이전 N-AR-05 결과로 유지하고 360° 자료와 혼합하지 않는다. 새 whole-layout 실험 [N-AR-06](PhysicalModels/noise/stage-records/N-AR-06.md)은 PIE/수치/ROS 수신을 통과했지만 RViz screenshot은 확보하지 못해 구현 상태로 유지한다.
+
+2026-10-25 후속 우선순위: Angular-ray 운영 adapter의 부분 증거는 [N-AR-02](PhysicalModels/noise/stage-records/N-AR-02.md), 성능·보고 범위는 [N-AR-03](PhysicalModels/noise/stage-records/N-AR-03.md)에서 추적한다. 다음 완료 조건은 센서-local 원점·축이 검증된 U-native 기준선 확보와 비영 native Distance 병용 adapter 검증이다. 기존 통합 native의 원점 실패를 CPU 성능 성공으로 대체하지 않으며 Angular-hitpoint·Distance와 전체 Noise 단계의 완료 조건을 유지한다.
 
 - 동일한 Unreal 레벨, Geometry, 센서 pose와 Ray pattern으로 성능을 비교한다.
 - 모든 성능 결과에 RGL, Unreal Engine, CUDA, OptiX, GPU와 드라이버 버전을 기록한다.
@@ -213,6 +223,12 @@ B. Noise/Divergence 없는 Ray 통합 graph
 
 ### 5.1 Noise 및 Divergence 통합 방식 연구
 
+Angular-ray만 요청한 프로토타입은 Noise `N-AR-01`로 범위를 분리한다. 순수 계산 → 헤드리스 PIE의 개별/batch 실제 raytrace·분포·외부 ROS 2 수신을 선행 검증하고, 이후 B 구조 관리자·운영 adapter에 연결한다. 이 단계는 N-02의 세 Noise 하위 모델이나 N-04~N-06의 운영 연결·두 World 조건·정확도/성능 완료 조건을 대신하지 않는다. 현재 결과는 [현황 §2.5](PROJECT_STATUS.md#25-angular-ray-프로토타입-n-ar-01--2026-10-25)에 둔다.
+
+사용자가 요청한 통합 연산 시각화는 센서별 Angular-ray 값을 크게 다르게 한 조건에서 공통native와 센서별CPU의 profile 보존을 보여주는 N-AR-01 보충 범위다. 운영 통합 연결의 완료 조건에는 별도로 비영 원점·두 World·latency/drop A/B를 유지한다.
+
+N-AR-01의 추가 범위는 서로 다른 위치·자세10센서의 zero/CPU 개별·통합 대응과 실제 사용자 지정 StreetCanyon의 native/CPU 센서별 분포·외부ROS·실제PIE/RViz 근거다. prototype의 수치 입력 경계를 고정하고 운영 경로 연결·기존 통합native 원점·두 World/성능 완료 조건과 구분한다. 결과와 실패 이력은 현황 및 해당 stage 기록에 둔다.
+
 RGL Noise Node와 Beam Divergence 설정은 graph 또는 Raytrace Node 전체에 공통 적용되므로 센서별 파라미터가 다른 통합 graph에 그대로 사용할 수 없다. 다음 방식을 연구한다.
 
 Angular Noise 후보:
@@ -242,6 +258,16 @@ Beam Divergence 후보:
 - 재현 가능한 random seed
 - 센서 수 증가에 따른 확장성
 
+단계적 구현·평가 원칙 [계획]:
+
+- **[추가·수정] B 구조의 공통 관리 경계를 먼저 마련한다.** World 센서 관리자에 전체 센서 등록·관리 ID/실험 키·센서별 요청 번호·측정 이력을 모으고, 기존 통합 subsystem은 참여 목록·주기·연산·publisher를 유지한다. 관리자/공통 요청 자료 → 개별 연결 → 통합 연결 → 담당 전환·공유 Scene 수명 검증 → 반복 실험 순서와 변경 표는 [구현 계획 §1.6](SENSOR_MODEL_IMPLEMENTATION_PLAN.md#16-b-구조-적용과-현재-코드-변경-요약-계획-설계-결정-확정-구현-전)을 따른다.
+- 특정 물리 특성만 전처리기로 구현하는 동안 다른 특성은 기존 RGL API를 그대로 활용한다. 각 전처리기에 독립적인 API/전처리기 선택 플래그를 두며, 물리 특성의 활성/비활성과 구현 경로 전환을 분리한다.
+- **[추가·수정 — 2026-10-25]** API 기준선의 센서 원점·축·거리 의미를 먼저 검증·정리하고 기존 통합 native 결과는 진단용으로 보존한다. 각 전처리기를 개별·통합 모두 검증하고 I-Z/U-Z, I-N/I-C, 검증된 U-N/U-C, 같은 CPU 입력·seed·키의 I-C/U-C를 필수 비교로 둔다. 나머지 특성은 API로 고정하고 목표 플래그만 바꾼다. 순수 CPU 시험은 기준선 조사와 독립적으로 수행할 수 있지만 동등 기준선 없이는 대응 A/B 완료로 표시하지 않는다. 여러 전처리기 조합과 I-N/U-C 종합 비교는 별도 조건이다. 순서·게이트는 [실험 프로토콜 §2.5](EXPERIMENT_PROTOCOL.md#25-기준선-원점-검증과-개별통합-교차-검증-계획-설계-결정-확정-미실행)를 따른다.
+- 같은 World의 실행 중 경로 전환과 매 조건 World 재생성·예열을 모두 시험한다. 전환 직후·초기화/예열·정상 구간 성능을 분리하고, 유효 capture 요청마다 증가하는 sequence와 busy-drop 기록을 연결한다. 비교 구간·실행 조건은 [실험 프로토콜 §2.4](EXPERIMENT_PROTOCOL.md#24-world-유지재생성과-예열전환-비교-계획)를 따른다.
+- 플래그·특성별 실제 경로 계약은 [구현 계획 §5.1–5.2](SENSOR_MODEL_IMPLEMENTATION_PLAN.md#51-특성별-전처리기-선택-플래그-계획), 비교 조건·측정·판정은 [실험 프로토콜 §2.3](EXPERIMENT_PROTOCOL.md#23-특성별-api전처리기-전환-비교-계획)을 따른다. 지원되지 않는 조합을 구현·측정 완료로 간주하지 않는다.
+
+- [계획: 2026-10-24 성능 목표 확정, 미측정] 동일 실행 구조의 특성별 API/CPU 대응 비교는 capture latency median·p95의 signed 변화율이 각각 +10% 이하인 것을 목표로 한다. 음수는 처리시간 개선으로 보존한다. 정확도·동일 조건·완료/drop 확인과 적용 범위·측정 경계는 [실험 프로토콜 §7.1](EXPERIMENT_PROTOCOL.md#71-api-대비-cpu-처리시간-변화율-10-계획-판정-기준-확정-미측정)을 따른다. 실제 목표 달성은 측정으로 판정한다.
+
 ### 5.2 통합 연산 확장
 
 중기 통합 파이프라인에 선택된 Noise 및 Divergence 방식을 추가한다.
@@ -251,7 +277,7 @@ Beam Divergence 후보:
 - 센서별 Angular Noise
 - 센서별 Distance Noise
 - 센서별 Beam Divergence
-- 후속 후보: Return Mode, Intensity, Motion Distortion
+- 후속 후보: Return Mode, Motion Distortion
 - `RGL_FIELD_RAY_IDX_U32` 기반 compact 이후 재매핑
 - CPU 및 GPU 전·후처리 경로 선택
 
@@ -260,8 +286,25 @@ Beam Divergence 후보:
 - 서로 다른 특성의 센서가 하나의 통합 graph를 공유함
 - 각 센서 출력의 통계가 프로파일과 일치함
 - 센서별 독립 방식과 비교 가능한 정확도를 유지함
+- 특성별 전처리기 선택 플래그로 API/CPU를 전환하고, 다른 특성의 API 유지·동일 특성 중복 적용 방지 및 개별 API/전처리기 성능 비교의 근거가 남음
+
+- [계획: 2026-10-24 Noise 정확도 목표 확정, 미측정] Angular-ray·Angular-hitpoint·Distance의 센서/축/거리 조건별 노이즈 표준편차 상대오차는 설정 sigma 대비 5% 이하를 목표로 한다. 가변 sigma 정규화·sigma=0 처리·적용 범위와 남은 좌표/상관 기준은 [실험 프로토콜 §7.2](EXPERIMENT_PROTOCOL.md#72-noise-표준편차-상대오차-5-계획-판정-기준-확정-미측정)를 따른다. 실제 통과는 표본과 원시 기록으로 판정한다.
+
+- [계획: 2026-10-24 Noise 평균 편향 목표 확정, 미측정] sigma>0에서 평균 오차는 설정 표준편차의 5% 이하로 한다. 가변 sigma 정규화 평균·sigma=0 결정론적 결과·나머지 수치 허용치는 [실험 프로토콜 §7.3](EXPERIMENT_PROTOCOL.md#73-noise-평균-편향-오차는-설정-표준편차의-5-계획-판정-기준-확정-미측정)을 따른다. 설정 mean=0에도 적용하며 실제 통과는 측정 기록으로 판정한다.
+
+- [계획: 2026-10-24 Noise 유효 표본 수 확정, 미측정] sigma>0 분포 시험은 센서·하위 모델·평가 축·거리 구간별로 각 반복에서 최소 10,000개의 유효 표본을 수집하고 조건당 최소 3회 반복한다. 동일 키 재생·공유 오차를 독립 표본으로 중복 집계하지 않으며 부족한 조건은 보류한다. [실험 프로토콜 §7.4](EXPERIMENT_PROTOCOL.md#74-noise-분포-시험의-유효-표본-최소-10000개-계획-판정-기준-확정-미측정)를 따르며 실제 수집/판정은 아직 없다.
+
+- [계획: 2026-10-24 반복 seed 운용 확정, 미실행] CPU 통계 반복은 서로 다른 사전 고정 seed를 사용하고 동일 seed/입력/키의 재현성 검사는 별도로 수행한다. seed·반복·조건 대응을 raw 기록에 보존하고 native seed 일치 제어를 가정하지 않는다. [실험 프로토콜 §7.5](EXPERIMENT_PROTOCOL.md#75-반복별-고정-cpu-seed와-별도-재현성-검사-계획-설계-결정-확정-미실행)의 미실행 계획이다.
+
+- [계획: 2026-10-24 Distance return 간 상관 목표 확정, 미측정] 같은 원래 광선의 다른 정책 슬롯에 적용된 정규화 거리 노이즈의 Pearson 상관계수는 절댓값 0.05 이하를 목표로 한다. 유효 고유 짝·판정 예외·XYZ 상관과의 구분은 [실험 프로토콜 §7.6](EXPERIMENT_PROTOCOL.md#76-distance-return-간-pearson-상관계수-절댓값-005-이하-계획-판정-기준-확정-미측정)를 따른다. 실제 통과·독립성 주장은 키/stream과 paired 원시 기록을 함께 검증한 범위로 한정한다.
+
+- [계획: 2026-10-24 경로 대응 오차 목표 확정, 미측정] zero-noise/동일 CPU 입력·seed·키의 독립/통합 비교에서 각 대응 점의 XYZ 유클리드 차이와 signed distance 차이는 각각 1 mm 이하로 한다. 센서·원래 ray/sample·return 슬롯과 point count는 정확히 대응시킨다. 좌표/단위 정렬·pure identity/분포 시험과의 구분은 [실험 프로토콜 §7.7](EXPERIMENT_PROTOCOL.md#77-독립통합-경로의-xyz거리-차이-1-mm-이하-계획-판정-기준-확정-미측정)을 따르며 실제 결과는 아직 없다.
+
+- [계획: 2026-10-25 추가 busy-drop 없음 목표 확정, 미측정] 같은 실행 구조·요청 계획의 특성별 API/CPU 비교에서 CPU 센서별 busy-drop 비율이 API보다 증가하지 않아야 하며 latency median/p95 변화율 각각<=+10%와 함께 만족해야 한다. 빈 hit 완료·처리 실패·수신 누락·미완료와 actual scan rate를 분리한 판정은 [실험 프로토콜 §7.8](EXPERIMENT_PROTOCOL.md#78-cpu-경로의-센서별-추가-busy-drop-없음-계획-판정-기준-확정-미측정)을 따른다. 실제 성능 달성은 미측정이다.
 
 ### 5.3 ROS 2 기반 시각화
+
+**[계획: 2026-10-27 공통 시각화 완료 조건]** 먼저 무렌더링 실제 PIE에서 개별 RGL·통합 RGL·통합 전처리의 3케이스×4센서(A/B/C/Off) 기능·live 수신·시각 유효성을 검증한다. 그 근거를 확보한 뒤 실제 테스트 씬에서 같은 profile을 10센서(3/3/3/1)로 확대하고 전체/그룹별 PNG 및 세 케이스 GIF/MP4를 확보한다. 새 실행별 gate를 적용하고 기존 stage/offscreen 자료는 소급 승격하지 않는다. 규약은 [공통 규약 §10](PARALLEL_DEVELOPMENT_CONVENTION.md#10-물리-특성-시각화-검증-규약), 실제 비교·수신·산출물·갱신/재생 판정은 [실험 프로토콜 §3.5](EXPERIMENT_PROTOCOL.md#35-공통-시각화-검증-4센서에서-10센서로-확대-계획-규약-확정-실행별-검증-필요)를 따른다. 하네스의 4센서·NullRHI 대응과 실제 두 단계 실행은 후속 구현/검증 작업이며 이번 문서 변경으로 완료되지 않는다.
 
 RViz2에서 다음 차이를 시각적으로 검증한다.
 
@@ -351,3 +394,13 @@ Throughput improvement (×)
 ## 8. 다음 작업
 
 현재 다음 구현 항목은 초기 단계 2번인 **RGL LiDAR Component 및 Mesh Registry 구현**이다. 구현은 좌표 변환 자동 테스트, Mesh Registry, 단일 LiDAR Component, 결과 버퍼 순으로 진행한다. ROS 2 연결 전에 Unreal 내부 Debug Visualization으로 hit 위치와 거리를 먼저 검증한다.
+
+## 9. 하네스 조회 운영의 완료 조건
+
+물리 모듈의 단계·우선순위와 별도로 원본 브랜치의 조회 도구는 다음 조건을 유지한다.
+
+- 기존 커밋 게이트 판정을 보존하면서 검사 기록과 완료 HEAD를 로컬 뷰어에 전달한다.
+- 커밋 후 문서·진척 변경은 뷰어를 다시 열지 않고 반영하며, 기록된 시험 상태를 자동 승격하지 않는다.
+- 수동 갱신·훅 우회·자료 읽기 실패를 실제 검사 통과와 구분한다. 공유 ZIP의 정적 스냅샷과 원본의 Git 훅 연동 모드를 구분한다.
+
+데이터·실행 경로는 [하네스 공유 안내](HARNESS_SHARE_GUIDE.md), 현재 구현·검증 사실은 [현황](PROJECT_STATUS.md)에 기록한다.

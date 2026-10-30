@@ -2,10 +2,364 @@
   "schemaVersion": 1,
   "policyId": "GP-PARALLEL-1",
   "module": "noise",
-  "worktree": "C:/Users/user/Desktop/GP-noise",
-  "branch": "feature/noise-preprocessing",
-  "updatedAt": "2026-10-18T15:38:03+09:00",
+  "worktree": "C:/Users/user/Desktop/GP",
+  "branch": "main",
+  "updatedAt": "2026-10-30T11:23:17+09:00",
   "stages": [
+    {
+      "id": "N-AR-01",
+      "title": "Angular-ray 순수 계산·헤드리스 PIE 프로토타입",
+      "status": "[검증]",
+      "owner": "main / Noise prototype, sequential work",
+      "dependsOn": [
+        "N-00"
+      ],
+      "preconditions": [
+        "사용자 요청의 Angular-ray 전용 prototype 범위",
+        "01/02와 공통 구현 계약에 해당 부분의 pose/key/invalid 경계 구체화"
+      ],
+      "outputs": [
+        "전체 local pose CPU 회전과 v1 key",
+        "pure/native 분포 raw, 실제 PIE individual/batch GPU 대응, 외부10topic 수신"
+      ],
+      "allowedPaths": [
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLNoisePreprocessor.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLNoisePreprocessor.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLNoise",
+        "Plugins/RGLUnreal/Source/RGLUnreal/RGLUnreal.Build.cs",
+        "Scripts/Run-RGLAngularRayPrototype.ps1",
+        "Scripts/Run-RGLAngularRayPrototype-Inner.cmd",
+        "Scripts/check_rgl_noise_prototype.py",
+        "Scripts/Run-RGLPosedNoiseVisual.ps1",
+        "Scripts/Run-RGLPosedNoiseVisual-Inner.cmd",
+        "Scripts/relay_rgl_posed_noise_visual.py",
+        "Scripts/Capture-RGLPosedNoiseRViz.mjs",
+        "Scripts/Analyze-RGLPosedNoiseVisual.py",
+        "Scripts/Make-RGLPosedNoiseGifs.py",
+        "Scripts/Export-RGLPosedNoiseReport.py",
+        "Docs/PhysicalModels/noise"
+      ],
+      "blocker": null,
+      "remaining": [
+        "운영 B 관리자·영속GUID·capture sequence/busy-drop·CPU adapter/flags는 N-01/N-03/N-04 범위",
+        "Angular-hitpoint/Distance 및 전체 N-02/N-05/N-06 gate 유지",
+        "기존 U-native 원점 정리·두World 조건·latency/drop 성능 A/B 미완료"
+      ],
+      "documentation": {
+        "path": "Docs/PhysicalModels/noise/stage-records/N-AR-01.md",
+        "coreConcepts": "Noise 01/02와 04 §3.6, RGL 선택축 C inverse Rx Ry C",
+        "design": "전체 sensor-local rigid pose·explicit128bit GUID/64bit seed/capture·v1 hash와 H/V draw·zero exact bypass. 비영pose 실제씬 CPU비교는 noise/body 뒤 canonical float world snapshot을 공유해 graph partition만 변경; N-AR-01-posed-scenes.md 참조",
+        "troubleshooting": "UBA RootDir 권한, numeric_limits, ROS_LOG_DIR, PowerShell stderr/exit, intensity yield 수정과 실패raw 보존. 실제씬 localGPU/worldCPU 경계1mm초과 실패 보존 후 canonical snapshot 통일; 카메라 가림·TF·중단녹화는 posed-scenes 기록",
+        "testResults": "Editor/Game build, RGL.*8개, CPU/native각60cells·외부10topic·raw passed. 개별GIF6개/통합4센서GIF8개 passed. 추가 비영pose평면·실제StreetCanyon·보조OpenField 각각automation1passed/120cells·I-Z/U-Z10checks·I-C/U-C XYZ/distance0m·외부30streams·GIF8개·독립raw/QA passed. final Editor build와 post-posed-scenes RGL.*8passed. stage-records/N-AR-01-posed-scenes.md 참조",
+        "commitRationale": "Angular-ray prototype만 검증 완료; 운영/후처리/성능은 미완료 유지. 커밋하지 않았으며 기존 사용자 변경을 일괄stage하지 않음"
+      },
+      "evidence": [
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-AR-01-posed-scenes.md",
+          "scope": "integration",
+          "claim": "실제StreetCanyon2505entities/10개서로다른pose·sigma/12240mergedrays. canonical float world snapshot의 I-Z/U-Z10checks 및 I-C/U-C 원시626336hit 귀속/count exact, XYZ/distance0m. native/CPU120cells·2643840각·외부30streams·실제PIE/RViz·Editor빌드/회귀 통과. 초기수치경계실패 보존. 운영adapter/기존U-native수정/성능 미완료",
+          "runId": "streetcanyon-10-20261025-02",
+          "rawPath": "Artifacts/NoisePosedVisuals/streetcanyon-10-20261025-02"
+        },
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-AR-01-posed-scenes.md",
+          "scope": "integration",
+          "claim": "비영pose10센서 평면120cells·1211760각 및I-C/U-C noisy268676hit exact·원점/zero/replay·외부30streams·PIE44/RViz7frames 실제시각화 통과. 보조OpenField도별도passed",
+          "runId": "posed-10-20261025-03",
+          "rawPath": "Artifacts/NoisePosedVisuals/posed-10-20261025-03"
+        },
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-AR-01-unified-visual.md",
+          "scope": "integration",
+          "claim": "동위치4센서 sigmaH/V0/.01/1/5degree, 하나의2244ray CPU graph에서 센서별profile 보존. 공통native .1degree는 이종profile 미보존 진단. 전체pose양축각72cells/727056개·I-C/U-C exact·외부12topic·PIE/RViz GIF8개 passed. 운영adapter/비영원점/성능 미완료",
+          "runId": "unified-extreme-20261025-02",
+          "rawPath": "Artifacts/NoiseUnifiedVisuals/unified-extreme-20261025-02"
+        },
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-AR-01-visual.md",
+          "scope": "integration",
+          "claim": "native/extension 실제 offscreen rendered PIE 각60PNG 및 실제RViz2 창 각24프레임, 개별4/비교2 GIF와 QA; 설정 mean0/sigmaH,V.10degree, 표시용 색상만 구분. 운영adapter/성능 완료 아님",
+          "runId": "angular-visual-20261025-04",
+          "rawPath": "Artifacts/NoiseVisuals/angular-visual-20261025-04"
+        },
+        {
+          "path": "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLNoisePreprocessor.cpp",
+          "scope": "physical_model",
+          "claim": "전체pose CPU 전처리, identity/축/키/worker/golden 및 CPU/native 각각60cells 분포 gate passed",
+          "runId": "angular-ray-20261025-final-01",
+          "rawPath": "Artifacts/NoisePrototype/angular-ray-20261025-final-01"
+        },
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-AR-01.md",
+          "scope": "integration",
+          "claim": "actual headless PIE fixture의 개별/batch GPU·원점·compact귀속·경계와 외부ROS수신 통과; 운영adapter/성능은 포함하지 않음",
+          "runId": "angular-ray-20261025-final-01",
+          "rawPath": "Artifacts/NoisePrototype/angular-ray-20261025-final-01"
+        }
+      ],
+      "tests": [
+        {
+          "id": "N-AR-P-POSE",
+          "title": "서로다른 위치·자세10센서 평면 대응",
+          "state": "passed",
+          "implemented": true,
+          "command": "Run-RGLPosedNoiseVisual.ps1 -RunId posed-10-20261025-03 -Scenario poses; Analyze-RGLPosedNoiseVisual.py",
+          "environment": "UE5.8 D3D12 PIE / RGL0.21 / Jazzy42",
+          "passCriteria": "automation1passed,120cells 각10098고유각, I-Z/U-Z10checks, I-C/U-C hit귀속/count exact, 원점·replay·30streams receipt passed",
+          "failCriteria": "분포/원점/좌표/metadata/수신 실패",
+          "tolerance": "mean .05sigma,std5%,XYZ/distance1mm,복원각1e-4degree",
+          "runId": "posed-10-20261025-03",
+          "rawPath": "Artifacts/NoisePosedVisuals/posed-10-20261025-03/analysis.json"
+        },
+        {
+          "id": "N-AR-P-SCENE",
+          "title": "StreetCanyon 실제2505entities·10센서",
+          "state": "passed",
+          "implemented": true,
+          "command": "Run-RGLPosedNoiseVisual.ps1 -RunId streetcanyon-10-20261025-02 -Scenario testbed -Map /Game/RGLBenchmarks/Maps/LV_RGL_04_StreetCanyon; Analyze-RGLPosedNoiseVisual.py",
+          "environment": "actual level transient PIE, native10/CPU10/CPU1graphs",
+          "passCriteria": "automation1passed,120cells 각22032고유각, I-Z/U-Z10checks/I-C/U-C exact귀속·count, 원점/replay/30streams/maphash passed",
+          "failCriteria": "같은canonical snapshot 대응/분포/Scene/수신 실패",
+          "tolerance": "mean .05sigma,std5%,XYZ/distance1mm,복원각1e-4degree; 실제maxXYZ/distance0",
+          "runId": "streetcanyon-10-20261025-02",
+          "rawPath": "Artifacts/NoisePosedVisuals/streetcanyon-10-20261025-02/analysis.json"
+        },
+        {
+          "id": "N-AR-P-OPEN",
+          "title": "보조OpenField 실제10센서",
+          "state": "passed",
+          "implemented": true,
+          "command": "Run-RGLPosedNoiseVisual.ps1 -RunId openfield-10-20261025-02 -Scenario testbed -Map /Game/RGLBenchmarks/Maps/LV_RGL_01_OpenField; Analyze-RGLPosedNoiseVisual.py",
+          "environment": "actual189entities PIE",
+          "passCriteria": "automation1passed,120cells/2643840각,I-C/U-C exact·외부30streams·maphash pass",
+          "failCriteria": "통계/기하/수신 실패; 첫01수치경계실패는 보존",
+          "tolerance": "protocol .05sigma/5%/1mm",
+          "runId": "openfield-10-20261025-02",
+          "rawPath": "Artifacts/NoisePosedVisuals/openfield-10-20261025-02/analysis.json"
+        },
+        {
+          "id": "N-AR-P-GIF",
+          "title": "비영pose·StreetCanyon 실제GIF·원시/소스QA",
+          "state": "passed",
+          "implemented": true,
+          "command": "Make-RGLPosedNoiseGifs.py; Export-RGLPosedNoiseReport.py (각 최종실행)",
+          "environment": "actual PIE pass/captured RViz, Python/Pillow",
+          "passCriteria": "최종2조건 각각8GIF·보조8GIF,전체프레임decode/변화·실제window·preview·보존sourcehash/maphash/원시로그 확인",
+          "failCriteria": "static/black/errorwindow/해시불일치",
+          "tolerance": "PIE44frames; RViz평면7/Street20/Open20; 화면pixel exact는물리gate아님",
+          "runId": "streetcanyon-10-20261025-02",
+          "rawPath": "Artifacts/NoisePosedVisuals/streetcanyon-10-20261025-02/final-qa.json"
+        },
+        {
+          "id": "N-AR-P-REG",
+          "title": "최종Editor빌드·전체RGL 회귀",
+          "state": "passed",
+          "implemented": true,
+          "command": "Editor Development build; Run-RGLAngularRayPrototype.ps1 -RunId angular-ray-20261025-post-posed-scenes -Filter RGL. -SkipSubscriber",
+          "environment": "UE5.8 Win64 NullRHI; rendered visual tests excluded",
+          "passCriteria": "Editor build succeeded; RGL.*8succeeded0failed0notRun exit0",
+          "failCriteria": "compile/link/regression failure",
+          "tolerance": "all passed; FPS functional only",
+          "runId": "angular-ray-20261025-post-posed-scenes",
+          "rawPath": "Artifacts/NoisePrototype/angular-ray-20261025-post-posed-scenes/automation/index.json"
+        },
+        {
+          "id": "N-AR-U-VIS",
+          "title": "통합4센서 극단적profile 실제PIE·RViz·분포",
+          "state": "passed",
+          "implemented": true,
+          "command": "Scripts/Run-RGLUnifiedNoiseVisual.ps1 -RunId unified-extreme-20261025-02; Capture-RGLUnifiedNoiseRViz.mjs via initialized sky",
+          "environment": "UE5.8 D3D12 offscreen PIE, RGL0.21, Jazzy FastDDS42",
+          "passCriteria": "automation1passed, profile통계72cells 각10098개, I-C/U-C exact귀속 및1mm, 외부12topic receipt passed",
+          "failCriteria": "설정/각도/귀속/수신 failure; 공통native 요구profile 미보존은 의도한 진단",
+          "tolerance": "평균<=.05sigma,std상대오차<=5%; 복원각<=1e-4degree; XYZ/distance<=1mm",
+          "runId": "unified-extreme-20261025-02",
+          "rawPath": "Artifacts/NoiseUnifiedVisuals/unified-extreme-20261025-02/automation/index.json"
+        },
+        {
+          "id": "N-AR-U-RAW",
+          "title": "통합 전체원시각도 독립재집계",
+          "state": "passed",
+          "implemented": true,
+          "command": "python -B Scripts/Analyze-RGLUnifiedNoiseVisual.py Artifacts/NoiseUnifiedVisuals/unified-extreme-20261025-02",
+          "environment": "Python/Pillow; compact전 miss포함",
+          "passCriteria": "72cells/727056각 unique, 각cell10098, Unreal summary일치, 분포·I-C/U-C·receipt pass",
+          "failCriteria": "duplicate/missing/mismatch/stat failure",
+          "tolerance": "summary<=1e-8degree, std5%, mean.05sigma, mapping1mm",
+          "runId": "unified-extreme-20261025-02",
+          "rawPath": "Artifacts/NoiseUnifiedVisuals/unified-extreme-20261025-02/analysis.json"
+        },
+        {
+          "id": "N-AR-U-GIF",
+          "title": "통합 실제화면 GIF8개 QA",
+          "state": "passed",
+          "implemented": true,
+          "command": "python -B Scripts/Make-RGLUnifiedNoiseGifs.py Artifacts/NoiseUnifiedVisuals/unified-extreme-20261025-02",
+          "environment": "Python/Pillow, actual renderedPIE/activatedRViz",
+          "passCriteria": "PIE44/RViz20frames, 8GIF first/mid/last decode, actualRVizsize및변화, preview육안확인",
+          "failCriteria": "black/static/errorwindow/undecodable",
+          "tolerance": "visual evidence; no performance verdict",
+          "runId": "unified-extreme-20261025-02",
+          "rawPath": "Artifacts/NoiseUnifiedVisuals/unified-extreme-20261025-02/gifs/manifest.json"
+        },
+        {
+          "id": "N-AR-U-REG",
+          "title": "통합시각화 추가 후 Editor빌드·전체기능회귀",
+          "state": "passed",
+          "implemented": true,
+          "command": "Editor build; Scripts/Run-RGLAngularRayPrototype.ps1 -RunId angular-ray-20261025-post-unified-extreme -Filter RGL. -SkipSubscriber",
+          "environment": "UE5.8 Win64; full RGL.* NullRHI; visualNonNullRHI제외",
+          "passCriteria": "Editor build success and automation8succeeded0failed0notRun exit0",
+          "failCriteria": "compile/link/assert failure",
+          "tolerance": "all passed; FPS functional only",
+          "runId": "angular-ray-20261025-post-unified-extreme",
+          "rawPath": "Artifacts/NoisePrototype/angular-ray-20261025-post-unified-extreme/automation/index.json"
+        },
+        {
+          "id": "N-AR-VIS",
+          "title": "실제 rendered PIE / RViz2 시각화",
+          "state": "passed",
+          "implemented": true,
+          "command": "Scripts/Run-RGLAngularRayVisual.ps1 -RunId angular-visual-20261025-04; Capture-RGLAngularRayRViz.mjs via initialized sky",
+          "environment": "UE5.8 D3D12 RenderOffscreen PIE / ROS2 Jazzy RViz2",
+          "passCriteria": "VisualCapture automation success1 warnings0; GPU points raw and native/extension actual images, RViz GlobalStatusOk",
+          "failCriteria": "test/render/topic/capture failure",
+          "tolerance": "visual evidence only; original physics tolerances unchanged",
+          "runId": "angular-visual-20261025-04",
+          "rawPath": "Artifacts/NoiseVisuals/angular-visual-20261025-04/automation/index.json"
+        },
+        {
+          "id": "N-AR-GIF",
+          "title": "GIF 인코딩·가시성·원시출력 QA",
+          "state": "passed",
+          "implemented": true,
+          "command": "python -B Scripts/Make-RGLAngularRayGifs.py Artifacts/NoiseVisuals/angular-visual-20261025-04; preserved visual-qa.json",
+          "environment": "Python/Pillow; genuine rendered/captured frames",
+          "passCriteria": "6GIF decode first/middle/last; PIE50postwarmup/RViz24frames each, frames change and visible colored points; plane x and raw hit counts",
+          "failCriteria": "missing/static/black/undecodable image",
+          "tolerance": "x plane<=.001m; no physical/performance verdict from GIF",
+          "runId": "angular-visual-20261025-04",
+          "rawPath": "Artifacts/NoiseVisuals/angular-visual-20261025-04/visual-qa.json"
+        },
+        {
+          "id": "N-AR-VIS-REG",
+          "title": "시각화 추가 후 전체 기능 회귀",
+          "state": "passed",
+          "implemented": true,
+          "command": "Scripts/Run-RGLAngularRayPrototype.ps1 -RunId angular-ray-20261025-post-visual-regression -Filter RGL. -SkipSubscriber",
+          "environment": "UE5.8 NullRHI; visual test explicitly NonNullRHI",
+          "passCriteria": "8succeeded0failed0notRun,exit0",
+          "failCriteria": "regression failure",
+          "tolerance": "all passed",
+          "runId": "angular-ray-20261025-post-visual-regression",
+          "rawPath": "Artifacts/NoisePrototype/angular-ray-20261025-post-visual-regression/automation/index.json"
+        },
+        {
+          "id": "N-AR-EDITOR",
+          "title": "Editor Development build",
+          "state": "passed",
+          "implemented": true,
+          "command": "Build.bat GPEditor Win64 Development -Project=GP.uproject -NoUBA -UBARootDir=<project>/Intermediate/NoisePrototypeUBA",
+          "environment": "UE5.8 Win64 MSVC14.44",
+          "passCriteria": "build success",
+          "failCriteria": "compile/link failed",
+          "tolerance": "exit0",
+          "runId": "20261025-angular-ray-01",
+          "rawPath": "Artifacts/NoisePrototype/20261025-angular-ray-01/editor-build-final.log"
+        },
+        {
+          "id": "N-AR-GAME",
+          "title": "Game Development build",
+          "state": "passed",
+          "implemented": true,
+          "command": "Build.bat GP Win64 Development -Project=GP.uproject -NoUBA -UBARootDir=<project>/Intermediate/NoisePrototypeUBA",
+          "environment": "UE5.8 Win64",
+          "passCriteria": "build success",
+          "failCriteria": "compile/link failed",
+          "tolerance": "exit0",
+          "runId": "20261025-angular-ray-01",
+          "rawPath": "Artifacts/NoisePrototype/20261025-angular-ray-01/game-build-final.log"
+        },
+        {
+          "id": "N-AR-CONTRACT",
+          "title": "전체pose·identity·축·key·worker·invalid",
+          "state": "passed",
+          "implemented": true,
+          "command": "RGL.Noise.AngularRay.Contract via Scripts/Run-RGLAngularRayPrototype.ps1",
+          "environment": "UE5.8 Editor NullRHI",
+          "passCriteria": "zero exact, full axes/offset reference, fullwidth key/golden, copied worker replay, invalid no mutation",
+          "failCriteria": "assert failure",
+          "tolerance": "pure vector1e-12, offset1e-10cm, golden1e-15rad; identity exact",
+          "runId": "angular-ray-20261025-final-01",
+          "rawPath": "Artifacts/NoisePrototype/angular-ray-20261025-final-01/automation/index.json"
+        },
+        {
+          "id": "N-AR-DISTRIBUTION",
+          "title": "CPU/native sensor/axis별 분포",
+          "state": "passed",
+          "implemented": true,
+          "command": "RGL.Noise.AngularRay.Distribution + HeadlessPIE native single-axis",
+          "environment": "UE5.8 / RGL0.21 CUDA12.8",
+          "passCriteria": "각10sensor*2axis*3repeat*10000original rays, 적용회전각/compact전nativepose 수집",
+          "failCriteria": "mean/std5% 초과 또는 N부족",
+          "tolerance": "mean error<=.05*sigma, std relative error<=.05",
+          "runId": "angular-ray-20261025-final-01",
+          "rawPath": "Artifacts/NoisePrototype/angular-ray-20261025-final-01/analysis.json"
+        },
+        {
+          "id": "N-AR-PIE",
+          "title": "헤드리스PIE 원점·I/U·경계",
+          "state": "passed",
+          "implemented": true,
+          "command": "RGL.Noise.AngularRay.HeadlessPIE",
+          "environment": "transient actual PIE NullRHI, RTX4070 Laptop",
+          "passCriteria": "native determinisitic9cases, edge hit->miss,10sensor fixture I-Z/U-Z I-C/U-C compact sidecar, CPU native node absent",
+          "failCriteria": "wrong origin/axis/order/remap or duplicate angular effect",
+          "tolerance": "XYZ norm/distance<=.001m, metadata/count exact",
+          "runId": "angular-ray-20261025-final-01",
+          "rawPath": "Artifacts/NoisePrototype/angular-ray-20261025-final-01/gpu-points.csv"
+        },
+        {
+          "id": "N-AR-ROS",
+          "title": "外部 ROS2 PointCloud2 수신",
+          "state": "passed",
+          "implemented": true,
+          "command": "Scripts/check_rgl_noise_prototype.py via Run-RGLAngularRayPrototype-Inner.cmd + Enter-ROS2Environment-Inner.cmd",
+          "environment": "Jazzy/FastDDS/domain42 external process",
+          "passCriteria": "10topics 각3msgs+,map/count59/fields/bytes/finite/time nondecrease,(sensor,ray_idx) GPU reference match",
+          "failCriteria": "missing/wrong topic or output mismatch",
+          "tolerance": "XYZ norm/distance<=.001m, metadata exact; static replay native clock",
+          "runId": "angular-ray-20261025-final-01",
+          "rawPath": "Artifacts/NoisePrototype/angular-ray-20261025-final-01/ros2/receipt.json"
+        },
+        {
+          "id": "N-AR-REGRESSION",
+          "title": "전체 RGL.* 회귀",
+          "state": "passed",
+          "implemented": true,
+          "command": "powershell -NoProfile -ExecutionPolicy Bypass -File Scripts/Run-RGLAngularRayPrototype.ps1 -RunId angular-ray-20261025-final-01 -Filter RGL.",
+          "environment": "UE5.8 NullRHI",
+          "passCriteria": "8succeeded,0failed,0notRun,process exit0",
+          "failCriteria": "suite failure",
+          "tolerance": "all passed; FPS numbers are not performance verdict",
+          "runId": "angular-ray-20261025-final-01",
+          "rawPath": "Artifacts/NoisePrototype/angular-ray-20261025-final-01/automation/index.json"
+        },
+        {
+          "id": "N-AR-RAW",
+          "title": "원시각도 독립 재집계",
+          "state": "passed",
+          "implemented": true,
+          "command": "python -B Docs/PhysicalModels/noise/tools/analyze_angular_ray_prototype.py Artifacts/NoisePrototype/angular-ray-20261025-final-01",
+          "environment": "Python3.11.5 Welford variance",
+          "passCriteria": "raw keys unique,120cells each10000,raw mean/std equal Unreal summary,all protocol gates/receipt/report pass",
+          "failCriteria": "duplicate/missing/mismatch/gate fail",
+          "tolerance": "summary difference<=1e-9degree; protocol5%",
+          "runId": "angular-ray-20261025-final-01",
+          "rawPath": "Artifacts/NoisePrototype/angular-ray-20261025-final-01/analysis.json"
+        }
+      ]
+    },
     {
       "id": "N-00",
       "title": "기존 실행 기준선 조사",
@@ -68,15 +422,33 @@
       "allowedPaths": [
         "Docs/PhysicalModels/noise"
       ],
-      "blocker": "StableSensorId/CaptureSequence 발급, cm/m·원점, ReturnOccurrence·correlation, tolerance 미확정",
+      "blocker": "사용자 선택 대기 없음. 확정된 계약을 바탕으로 담당 구현 stage에서 snapshot/pose·원점/return adapter·RNG/키 직렬화/axis vector·invalid/공유 Scene 수명 상세를 구체화하고 실제 계약/물리 시험을 수행해야 함. 동등 기준선 없는 API A/B는 보류하되 순수 계산 시험은 독립 진행 가능",
       "remaining": [
-        "main handoff에서 공통 tuple·field·tolerance 승인"
+        "실제 구현 단계에서 native 원점 회귀·기준선 정리 및 angular-hitpoint API 비교 연결 결정; 기존 U-native 진단 기록과 구분",
+        "실제 구현 단계에서 Gaussian 생성·전체 GUID/ExperimentSeed/키 직렬화·hash·H/V draw vector와 단위 시험 허용치 구체화",
+        "담당 adapter 구현 단계에서 관리자 요청/번호·snapshot/Worker/result 필드·return sidecar·재매핑·publisher 연결 구체화",
+        "실행/수명 adapter 구현 전에 공유 native Scene 동기화·pending/해제·World 종료와 invalid 처리 결정 및 회귀",
+        "고정 연구 rig에 필수 아닌 GUID 편집/동적 생성/migration 등은 필요 시 범위 판단; 확정된 물리·검증 기준 변경이 필요한 경우만 사용자와 재협의"
       ],
       "evidence": [
         {
           "path": "Docs/PhysicalModels/noise/04_noise_integrated-implementation-plan.md",
           "scope": "documentation",
-          "claim": "미결정 계약과 확정 게이트를 기록함",
+          "claim": "[계획: 2026-10-25 각도 A 결정, 구현 전] Angular-ray/Angular-hitpoint는 RGL 선택 축 회전 Y→X를 재현하고 UE basis에서 C^-1*R_X*R_Y*C를 사용한다. 구면각 직접 가산/clamp를 제거하며 H/V draw를 분리하고 hitpoint는 ReturnKey별 표본을 사용한다. 순수 zero identity, 내부 m/외부 cm, signed Distance·0거리 입력 guard·정책 슬롯·GUID/ExperimentSeed·B 구조는 유지한다. 통계는 적용 회전각과 Distance 잔차를 평가한다. protocol §7.1~7.8의 median/p95 증가<=10%, std 상대오차<=5%, 평균 오차<=0.05sigma, 평가 단위별 고유 N>=10000/최소3회, 반복별 고정 seed/별도 재생, Distance return abs(r)<=0.05, 대응 XYZ/signed거리 각<=1mm와 metadata/count exact, busy-drop 비율 추가 증가 없음은 미측정 사전 기준이다. 출처는 공식 문서/로컬 정적 확인이며 checkout/DLL 일치와 실행 검증은 미확인. field/pose·원점·seed adapter 및 검증 미완료로 N-01 보류; 2026-10-25 소스 대조에서 I-native는 local noise 뒤 월드 transform, U-native는 world-space ray 배열 뒤 noise 적용임을 확인했다. 로컬 누적 변환/원점 처리상 U-native의 센서 원점 보존은 미검증이므로 비영 위치·자세 회귀와 동등 기준선 설계가 A/B 선행 과제다. 현재 DLL 실행이나 수정 완료를 주장하지 않음",
+          "runId": null,
+          "rawPath": null
+        },
+        {
+          "path": "Docs/EXPERIMENT_PROTOCOL.md",
+          "scope": "documentation",
+          "claim": "[계획: 2026-10-25 사용자 결정, 미실행] 기존 U-native는 진단용으로 보존하고 센서 원점·축·거리 의미를 검증·정리한 API 기준선으로 비교한다. protocol §2.5에 I-Z/U-Z, I-N/I-C, 검증된 U-N/U-C, 같은 CPU 입력·ExperimentSeed·키의 I-C/U-C를 필수 비교로 확정했다. Noise 전처리기는 개별·통합 각각의 기능/통계·metadata/출력과 경로 대응을 검증한다. I-N/U-C는 종합 비교다. pure 계산 시험은 기준선 조사와 독립 수행할 수 있으나 동등 기준선 없는 API A/B는 blocked이며 전체 완료로 승격하지 않는다. 기존 1mm·통계·10%/추가drop 없음·두 World 운용 기준을 유지한다. 원점 수정/adapter 구현·실행 결과는 없음",
+          "runId": null,
+          "rawPath": null
+        },
+        {
+          "path": "Docs/PhysicalModels/noise/04_noise_integrated-implementation-plan.md",
+          "scope": "documentation",
+          "claim": "[계획: 2026-10-25 사용자 결정] 남은 native 원점/기준선 연결, RNG/seed 직렬화, snapshot·재매핑, 공유 Scene 비동기 수명 상세는 실제 구현에서 필요할 때 소스와 테스트 근거로 결정한다. 추가 사용자 선택을 선행 게이트로 두지 않는다. 확정한 물리 동작·비교 행렬/순서·판정 기준은 유지하고 연구 범위나 물리 동작/판정 변경이 필요하면 다시 협의한다. 결정 근거와 시험은 해당 stage 기록/progress에 연결한다. 필수 검증·커밋 게이트를 면제하거나 상태를 승격하지 않으며 현재 구현/물리 시험은 없음",
           "runId": null,
           "rawPath": null
         }
@@ -89,7 +461,7 @@
           "implemented": false,
           "command": "git diff --check; main 계약 표와 Noise 01/02 대조",
           "environment": "문서 리뷰",
-          "passCriteria": "main 승인·공통 문서 링크 정합",
+          "passCriteria": "main 승인·공통 문서 링크 정합; 각도 A의 RGL Y→X 순서·C 켤레 변환·단축/비영 mean 주입각·pose/센서 원점·길이 보존·zero bypass와 적용 회전각 H/V 독립 수집을 검증",
           "failCriteria": "식별자/단위/정책 모호성이 남으면 blocked",
           "tolerance": "N-01에서 N-05/N-06 전 동결",
           "runId": null,
@@ -102,7 +474,7 @@
           "implemented": false,
           "command": null,
           "environment": "순수 metadata vector; 구현 전",
-          "passCriteria": "같은 key 재현, 각 key 축 변경 구분",
+          "passCriteria": "같은 key 재현, 각 key 축 변경 구분; single/dual 정책별 역할→슬롯 표와 누락 슬롯 유지·같은 후보의 다른 역할 vector 포함; 전체 128비트 GUID 입력·직렬화 vector 및 등록 순서 변경에도 동일 실험 키 보존; ExperimentSeed 포함 기준 vector·seed 변경 stream 구분과 동일 seed/입력/키 재생 확인; 각도 A의 RGL Y→X 순서·C 켤레 변환·단축/비영 mean 주입각·pose/센서 원점·길이 보존·zero bypass와 적용 회전각 H/V 독립 수집을 검증",
           "failCriteria": "충돌/불안정 직렬화",
           "tolerance": "N-01 승인 시 고정",
           "runId": null,
@@ -113,7 +485,7 @@
     {
       "id": "N-02",
       "title": "순수 CPU Noise 계산과 단위 시험",
-      "status": "[계획]",
+      "status": "[구현]",
       "owner": "Noise",
       "dependsOn": [
         "N-01"
@@ -129,9 +501,10 @@
         "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLNoise",
         "Docs/PhysicalModels/noise"
       ],
-      "blocker": "구현 전; 공통 계산 계약 미승인",
+      "blocker": "N-01 full runtime/metadata handoff remains incomplete; N-UT-02 GUID persistence and registration-order runtime checks remain blocked. Pure calculation evidence is in N-HPD-CALC.",
       "remaining": [
-        "angular-ray, angular-hitpoint, distance 순수 계산과 불변식 test 구현"
+        "N-01 full common runtime/return metadata contract approval",
+        "N-UT-02 persisted GUID and registration-order lifecycle tests; actual adapter mapping is not covered by synthetic keys"
       ],
       "evidence": [
         {
@@ -140,73 +513,81 @@
           "claim": "구현 및 시험 계획만 기록함",
           "runId": null,
           "rawPath": null
+        },
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-HPD-CALC.md",
+          "scope": "pure_calculation",
+          "claim": "zero-range bypass fixed; frozen full-width hit keys, worker replay, single-axis/mean-only rotation, 96 distribution cells and signed output geometry passed; no native/production/visual verdict",
+          "runId": "hpd-calculation-20261030-01",
+          "rawPath": "Artifacts/NoisePrototype/hpd-calculation-20261030-01"
         }
       ],
       "tests": [
         {
           "id": "N-UT-01",
           "title": "disabled/zero identity",
-          "state": "not_run",
-          "implemented": false,
-          "command": "<UE58>/Engine/Binaries/Win64/UnrealEditor-Cmd.exe GP.uproject -NullRHI -unattended -ExecCmds=\"Automation RunTests RGL.Noise; Quit\" -TestExit=\"Automation Test Queue Empty\"",
-          "environment": "Win64 UE 5.8 Editor; 미실행 제안",
+          "state": "passed",
+          "implemented": true,
+          "command": "See raw run-tests.cmd, regression/run-tests.cmd, final-contract/run-tests.cmd and independent-analysis.json",
+          "environment": "UE5.8.3 Win64 NullRHI; pure value snapshots; runtime/visual tests excluded",
           "passCriteria": "입력 ray/hit와 metadata identity",
           "failCriteria": "입력 변경 또는 metadata 손실",
           "tolerance": "N-01 동결",
-          "runId": null,
-          "rawPath": null
+          "runId": "hpd-calculation-20261030-01",
+          "rawPath": "Artifacts/NoisePrototype/hpd-calculation-20261030-01"
         },
         {
           "id": "N-UT-02",
           "title": "결정적 key 반복·축 변경",
-          "state": "not_run",
-          "implemented": false,
-          "command": null,
-          "environment": "UE automation; 미구현",
-          "passCriteria": "같은 key 반복 일치, key component 차이는 vector 검토로 확인",
+          "state": "blocked",
+          "implemented": true,
+          "command": "See raw run-tests.cmd, regression/run-tests.cmd, final-contract/run-tests.cmd and independent-analysis.json",
+          "environment": "UE5.8.3 Win64 NullRHI; pure value snapshots; runtime/visual tests excluded",
+          "passCriteria": "같은 key 반복 일치, key component 차이는 vector 검토로 확인; 고정 capture 정책의 ReturnKey별 재현과 슬롯별 별도 stream; 전체 128비트 GUID 입력·직렬화 vector 및 등록 순서 변경에도 동일 실험 키 보존; ExperimentSeed 포함 기준 vector·seed 변경 stream 구분과 동일 seed/입력/키 재생 확인",
           "failCriteria": "순서/thread 의존",
           "tolerance": "정확한 RNG vector는 N-01 승인",
-          "runId": null,
-          "rawPath": null
+          "runId": "hpd-calculation-20261030-01",
+          "rawPath": "Artifacts/NoisePrototype/hpd-calculation-20261030-01",
+          "coverage": "Frozen vectors and every pure key field/worker replay passed. Persisted GUID, runtime registration order and full common contract are not verified."
         },
         {
           "id": "N-UT-03",
           "title": "angular 표본 평균/표준편차",
-          "state": "not_run",
-          "implemented": false,
-          "command": null,
-          "environment": "UE automation; 미구현",
-          "passCriteria": "사전 동결한 표본 통계 구간 내",
+          "state": "passed",
+          "implemented": true,
+          "command": "See raw run-tests.cmd, regression/run-tests.cmd, final-contract/run-tests.cmd and independent-analysis.json",
+          "environment": "UE5.8.3 Win64 NullRHI; pure value snapshots; runtime/visual tests excluded",
+          "passCriteria": "사전 동결한 표본 통계 구간 내; protocol §7.2의 노이즈 잔차 표준편차 상대오차<=5% 및 sigma=0의 mean별 identity/결정론적 편향 처리; protocol §7.3: abs(mean_observed-mean_configured)<=0.05*sigma_configured, 가변 sigma는 abs(mean(z))<=0.05; protocol §7.4: sigma>0 평가 단위/반복별 유효 고유 표본>=10,000, 조건당 최소 3회 반복. 동일 키 재생·공유 오차 중복 집계 금지, 부족 시 보류·raw N/키 범위/제외 사유 보존; 각도 A의 RGL Y→X 순서·C 켤레 변환·단축/비영 mean 주입각·pose/센서 원점·길이 보존·zero bypass와 적용 회전각 H/V 독립 수집을 검증",
           "failCriteria": "구간 밖 또는 분포 편향",
-          "tolerance": "N-01에서 표본수와 통계별 기준 동결",
-          "runId": null,
-          "rawPath": null
+          "tolerance": "EXPERIMENT_PROTOCOL §7.2 sigma 상대오차<=5%; §7.3 평균 오차<=0.05*설정sigma; §7.4 sigma>0 평가 단위/반복별 N>=10,000. 좌표/상관·sigma=0 절대 허용치는 본 시험 전 고정",
+          "runId": "hpd-calculation-20261030-01",
+          "rawPath": "Artifacts/NoisePrototype/hpd-calculation-20261030-01"
         },
         {
           "id": "N-UT-04",
           "title": "hitpoint XYZ/distance/miss 동기",
-          "state": "not_run",
-          "implemented": false,
-          "command": null,
-          "environment": "UE automation; 미구현",
-          "passCriteria": "거리 norm·원점·ray ID 보존",
+          "state": "passed",
+          "implemented": true,
+          "command": "See raw run-tests.cmd, regression/run-tests.cmd, final-contract/run-tests.cmd and independent-analysis.json",
+          "environment": "UE5.8.3 Win64 NullRHI; pure value snapshots; runtime/visual tests excluded",
+          "passCriteria": "내부 m에서 dot(P-O,u_before_distance)=signed distance, norm(P-O)=abs(distance); 외부 cm에 0.01 적용. 음수/0/양수 출력의 부호·point count·원점·ray ID 보존, cm/m·Y 부호 이중 변환 없음; 보정 전 유효 0거리 입력은 정규화 전에 exact bypass, 입력 전체와 생략 사유 보존; 각도 A의 RGL Y→X 순서·C 켤레 변환·단축/비영 mean 주입각·pose/센서 원점·길이 보존·zero bypass와 적용 회전각 H/V 독립 수집을 검증",
           "failCriteria": "miss 승격·좌표 불일치",
           "tolerance": "N-01에서 단위별 float 기준 동결",
-          "runId": null,
-          "rawPath": null
+          "runId": "hpd-calculation-20261030-01",
+          "rawPath": "Artifacts/NoisePrototype/hpd-calculation-20261030-01"
         },
         {
           "id": "N-UT-05",
           "title": "거리 편향·거리 의존 sigma",
-          "state": "not_run",
-          "implemented": false,
-          "command": null,
-          "environment": "UE automation; 미구현",
-          "passCriteria": "근/원거리 분포가 사전 구간 내, finite/nonnegative",
-          "failCriteria": "NaN/inf·음수·구간 밖",
-          "tolerance": "N-01 동결",
-          "runId": null,
-          "rawPath": null
+          "state": "passed",
+          "implemented": true,
+          "command": "See raw run-tests.cmd, regression/run-tests.cmd, final-contract/run-tests.cmd and independent-analysis.json",
+          "environment": "UE5.8.3 Win64 NullRHI; pure value snapshots; runtime/visual tests excluded",
+          "passCriteria": "근/원거리 base+rise*d 분포가 사전 구간 내, return별 별도 stream, angular-hitpoint 이후 보정축·XYZ/signed distance 관계 보존, 유한한 음수/0/양수 출력을 native처럼 그대로 저장; 보정 전 0 입력 bypass와 양수 입력의 보정 결과 0/음수 보존을 구분; protocol §7.2의 노이즈 잔차 표준편차 상대오차<=5% 및 sigma=0의 mean별 identity/결정론적 편향 처리; protocol §7.3: abs(mean_observed-mean_configured)<=0.05*sigma_configured, 가변 sigma는 abs(mean(z))<=0.05; protocol §7.4: sigma>0 평가 단위/반복별 유효 고유 표본>=10,000, 조건당 최소 3회 반복. 동일 키 재생·공유 오차 중복 집계 금지, 부족 시 보류·raw N/키 범위/제외 사유 보존; protocol §7.6의 해당 Distance return pair에서 abs(Pearson r)<=0.05, 조건/반복별 유효 고유 짝>=10,000. sigma/분산 0·single-return·누락/부족은 별도 판정하고 raw pair/제외 사유 보존",
+          "failCriteria": "NaN/inf·구간 밖 또는 예기치 않은 clamp/drop/abs/재추출·거리 부호 소실",
+          "tolerance": "EXPERIMENT_PROTOCOL §7.2 정규화 std 0.95–1.05; §7.3 abs(mean(z))<=0.05; §7.4 평가 단위/반복 N>=10,000; §7.6 해당 Distance pair abs(r)<=0.05·유효 고유 짝>=10,000. 좌표/기타 상관·sigma=0 절대 허용치는 별도",
+          "runId": "hpd-calculation-20261030-01",
+          "rawPath": "Artifacts/NoisePrototype/hpd-calculation-20261030-01"
         }
       ]
     },
@@ -229,15 +610,15 @@
       "allowedPaths": [
         "Docs/PhysicalModels/noise (제안 전달만)"
       ],
-      "blocker": "공통 FRGL types와 adapter는 main 소유이며 ReturnOccurrence 의미·candidate order 미결정",
+      "blocker": "공통 FRGL types/adapter는 main 소유; ReturnOccurrence 정책 출력 슬롯 의미는 결정했으나 ReturnType/정책/슬롯 field 전달·직렬화·후보 동률/중복 선택과 raw readback은 미구현/미확정",
       "remaining": [
-        "strongest/final과 Intensity 순서, candidate tie/duplicate, return Noise correlation, raw yield/publisher field handoff"
+        "strongest/final과 Intensity 순서, 후보 동률/중복·정책 슬롯/seed 전달 구현, 다른 Noise 하위 모델의 return 상관, raw yield/publisher field handoff; Distance 독립 표본과 정책 출력 슬롯 의미는 결정"
       ],
       "evidence": [
         {
           "path": "Docs/PhysicalModels/noise/04_noise_integrated-implementation-plan.md",
           "scope": "documentation",
-          "claim": "main에 전달할 미결정 사항을 목록화함",
+          "claim": "main에 전달할 미결정 사항을 목록화함; 2026-10-24 사용자 결정으로 §3.4에 ReturnOccurrence 정책 출력 슬롯(A)을 기록함. capture 정책/역할로 복원하고 compact 순서·거리순에 의존하지 않으며 누락 슬롯 유지·같은 후보의 다른 역할도 별도 Distance stream을 계획함. 필드 연결·동률/중복 규칙과 실제 검증은 남아 있어 stage 상태는 유지",
           "runId": null,
           "rawPath": null
         }
@@ -250,7 +631,7 @@
           "implemented": false,
           "command": null,
           "environment": "main + Noise + Divergence design review",
-          "passCriteria": "types/fields/ownership 승인",
+          "passCriteria": "types/fields/ownership 승인; FGuid 전체 값과 관리 ID의 값 전달 계약, 생성/저장·복제/동적 생성 경계 명시; ExperimentSeed의 GT 고정·Worker 값 전달·raw seed 목록/반복/조건/재생 대응",
           "failCriteria": "누락 field 또는 role 충돌",
           "tolerance": "정확한 key equality",
           "runId": null,
@@ -263,7 +644,7 @@
           "implemented": false,
           "command": null,
           "environment": "synthetic metadata; 미구현",
-          "passCriteria": "센서/ray/sample/occurrence를 정확히 복원",
+          "passCriteria": "센서/ray/sample과 capture 정책의 ReturnType/ReturnOccurrence를 정확히 복원; compact 재정렬·누락 슬롯에도 슬롯/Distance key 유지, 같은 후보의 다른 역할은 별도 슬롯. UNKNOWN/type 불일치·동일 슬롯 복수 결과를 순번으로 추측하지 않음; 같은 원래 광선의 다른 정책 슬롯을 대응시키고 서로 다른 selected sample도 source metadata를 보존해 paired 잔차 복원, 배열 이웃으로 짝짓지 않음",
           "failCriteria": "오귀속·비결정 순서",
           "tolerance": "metadata exact",
           "runId": null,
@@ -284,20 +665,29 @@
         "Scene lifecycle 결정"
       ],
       "outputs": [
-        "FeaturePath 분기, compact sidecar 재매핑, 결과 fields/publish"
+        "FeaturePath 분기, compact sidecar 재매핑, 결과 fields/publish",
+        "B 구조의 관리자/통합 참여 분리, busy 전 센서별 요청 발급, snapshot/result 귀속, 완료/실패/drop 기록과 안전한 담당 전환"
       ],
       "allowedPaths": [
         "main 통합 경계; Noise는 Noise helper/test만"
       ],
       "blocker": "공통 subsystem·RGL field·publisher 코드는 Noise 소유가 아님",
       "remaining": [
-        "main adapter 구현 후 Noise와 shared regression 연결"
+        "main의 B 관리자·개별/통합 공통 요청 연결·담당 전환 구현 후 Noise와 shared regression 연결",
+        "protocol §2.5의 native 원점 회귀/기준선 정리와 I-C/U-C 개별 검증·경로 간 대응·각 모드 API/CPU A/B 연결; 기존 U-native 진단 raw와 기준선 revision 분리"
       ],
       "evidence": [
         {
           "path": "Docs/PhysicalModels/noise/04_noise_integrated-implementation-plan.md",
           "scope": "documentation",
-          "claim": "공통 adapter는 main 단일 owner임을 기록함",
+          "claim": "공통 adapter와 B 관리자/요청·결과·전환 경계는 main 소유임을 기록함; 구현과 물리 회귀는 미실행; 2026-10-24 사용자 결정으로 protocol §7.7의 zero-noise/동일 CPU 입력·seed·키 독립/통합 대응에서 점별 XYZ 유클리드 차이·signed 거리 차이 각각<=0.001 m와 논리적 센서/ray/sample/슬롯·point count exact를 확정함. 같은 frame/단위·sidecar 귀속 복원·raw 초과 점을 계획하며 pure identity/다른 난수 실현의 분포 검사는 분리함. 실제 대응 시험/측정은 없음; 2026-10-25 사용자 결정으로 protocol §7.8의 같은 구조/요청 조건에서 CPU 센서별 busy-drop 비율<=API 비율을 latency median/p95 변화율 각각<=+10%와 함께 판정하도록 연결함. 유효 요청·수락·완료·실패·drop·미완료와 빈 hit/ROS 수신을 분리하고 요청 구간/drain·실제 요청/완료률·raw count를 계획함. 실제 연결·counts·측정 결과는 없음",
+          "runId": null,
+          "rawPath": null
+        },
+        {
+          "path": "Docs/EXPERIMENT_PROTOCOL.md",
+          "scope": "documentation",
+          "claim": "[계획: 2026-10-25 사용자 결정, 미실행] 기존 U-native는 진단용으로 보존하고 센서 원점·축·거리 의미를 검증·정리한 API 기준선으로 비교한다. protocol §2.5에 I-Z/U-Z, I-N/I-C, 검증된 U-N/U-C, 같은 CPU 입력·ExperimentSeed·키의 I-C/U-C를 필수 비교로 확정했다. Noise 전처리기는 개별·통합 각각의 기능/통계·metadata/출력과 경로 대응을 검증한다. I-N/U-C는 종합 비교다. pure 계산 시험은 기준선 조사와 독립 수행할 수 있으나 동등 기준선 없는 API A/B는 blocked이며 전체 완료로 승격하지 않는다. 기존 1mm·통계·10%/추가drop 없음·두 World 운용 기준을 유지한다. 원점 수정/adapter 구현·실행 결과는 없음",
           "runId": null,
           "rawPath": null
         }
@@ -323,9 +713,9 @@
           "implemented": false,
           "command": null,
           "environment": "RGL result + immutable sidecar",
-          "passCriteria": "센서/ray/sample/return 재매핑 exact",
+          "passCriteria": "관리 ID·실험 키·sequence와 센서/ray/sample/return 재매핑 exact; 부분 실패·zero-hit 완료 귀속 보존, 음수 거리의 부호·XYZ·point count가 adapter/저장/publish 경계에서 유지; native range/IS_HIT/compact 혼합 경로와 sample별 range·진입 시 0거리 판정 전달 보존; return type/정책 기반 슬롯 복원과 single/dual·누락 슬롯·동일 후보의 다른 역할 metadata 보존; 저장/재로딩·World/PIE 재생성·경로 전환에서 GUID 유지 및 관리 ID↔전체 GUID의 snapshot/result·로그 대응; ExperimentSeed의 GT 고정·Worker 값 전달·raw seed 목록/반복/조건/재생 대응; 같은 원래 광선의 다른 정책 슬롯을 대응시키고 서로 다른 selected sample도 source metadata를 보존해 paired 잔차 복원, 배열 이웃으로 짝짓지 않음; protocol §7.7의 zero-noise/동일 CPU snapshot·seed·키 대응 비교는 같은 frame/m에서 점별 XYZ norm 차이<=0.001 m AND signed 거리 차이<=0.001 m, 원래 센서/ray/sample/정책 슬롯·hit 집합·point count exact. raw offset/World 관리 ID는 원래 귀속으로 복원하고 배열/최근접 XYZ로 짝짓지 않음; A/B 전 native I/U 입력 frame·센서 원점을 비영 월드 위치/자세에서 확인; protocol §2.5에 따라 개별/통합 각각 검증하고 I-Z/U-Z 및 같은 CPU 입력·seed·키의 I-C/U-C를 대응시킴. 원점 검증 전 U-native를 동등 기준선으로 사용하지 않음",
           "failCriteria": "배열 순서로 추정하거나 오귀속",
-          "tolerance": "metadata exact",
+          "tolerance": "metadata/count exact; EXPERIMENT_PROTOCOL §7.7의 해당 독립/통합 대응 XYZ Euclidean 및 signed distance 각<=0.001 m. pure identity·다른 난수 실현은 이 기준으로 대체하지 않음",
           "runId": null,
           "rawPath": null
         },
@@ -336,7 +726,7 @@
           "implemented": false,
           "command": null,
           "environment": "async integration",
-          "passCriteria": "busy capture drop 및 completed/dropped count 일치",
+          "passCriteria": "관리자에서 요청당 번호 1회 발급·busy-drop 번호 소비; 센서별 요청/수락/완료/drop과 batch count 일치; capture hit count 0도 빈 결과 정상 완료로 기록하고 sequence 소비; protocol §7.8의 센서별 유효 요청/수락/완료/실패/busy-drop/미완료 구분·동일 요청 구간/drain 집계, batch/센서 단위 일치 및 empty-hit 정상 완료",
           "failCriteria": "queue policy drift",
           "tolerance": "count exact",
           "runId": null,
@@ -349,7 +739,7 @@
           "implemented": false,
           "command": null,
           "environment": "async integration and world shutdown",
-          "passCriteria": "in-flight graph 변경/파괴 없음, process-global 순서 보장",
+          "passCriteria": "in-flight graph 변경/파괴 없음, process-global 순서 보장, 담당 전환의 ID/키/sequence 보존·요청 주체 중복 0건·약한 참조와 World 종료 수명 보장",
           "failCriteria": "use-after-free/race/scene mutation",
           "tolerance": "no lifetime violation",
           "runId": null,
@@ -385,7 +775,7 @@
         {
           "path": "Docs/PhysicalModels/noise/04_noise_integrated-implementation-plan.md",
           "scope": "documentation",
-          "claim": "test IDs와 판정 절차만 제안함",
+          "claim": "protocol §7.2–7.5의 sigma 상대오차<=5%, 평균 오차<=0.05*설정sigma, 각 sigma>0 평가 단위/반복 N>=10,000·최소 3회, 상이한 고정 CPU ExperimentSeed/별도 동일 seed 재생을 연결함. native seed 제어를 가정하지 않으며 좌표/상관·필드/수집/재생 구현·실제 물리 시험/측정은 남아 있음; 2026-10-24 사용자 결정으로 protocol §7.6의 같은 원래 광선/다른 정책 슬롯의 정규화 Distance 잔차 abs(Pearson r)<=0.05를 확정함. 조건/반복별 유효 고유 짝 최소 10,000개, sample 차이 보존, sigma/분산 0·single-return·짝 부족의 별도 판정과 raw pair 기록을 계획함. XYZ/측정축 상관으로 확대하지 않으며 실제 paired 시험/측정은 없음",
           "runId": null,
           "rawPath": null
         }
@@ -398,9 +788,9 @@
           "implemented": false,
           "command": null,
           "environment": "UE5.8 scene and fixed ray pattern",
-          "passCriteria": "각 센서 분포가 N-01 기준 내",
+          "passCriteria": "센서·각도 축별 설정 sigma 대비 관측 표준편차 상대오차<=5%; 평균/geometry·기타 기준은 본 시험 전 고정. Angular-ray는 raytrace 전 오차로 hit 선택 편향을 분리; protocol §7.3: abs(mean_observed-mean_configured)<=0.05*sigma_configured, 가변 sigma는 abs(mean(z))<=0.05; protocol §7.4: sigma>0 평가 단위/반복별 유효 고유 표본>=10,000, 조건당 최소 3회 반복. 동일 키 재생·공유 오차 중복 집계 금지, 부족 시 보류·raw N/키 범위/제외 사유 보존; 각도 A의 RGL Y→X 순서·C 켤레 변환·단축/비영 mean 주입각·pose/센서 원점·길이 보존·zero bypass와 적용 회전각 H/V 독립 수집을 검증; protocol §2.5에 따라 개별/통합 각각 검증하고 I-Z/U-Z 및 같은 CPU 입력·seed·키의 I-C/U-C를 대응시킴. 원점 검증 전 U-native를 동등 기준선으로 사용하지 않음",
           "failCriteria": "표본 통계 편향",
-          "tolerance": "N-01 freeze",
+          "tolerance": "EXPERIMENT_PROTOCOL §7.2 sigma 상대오차<=5%; §7.3 평균 오차<=0.05*설정sigma; §7.4 sigma>0 평가 단위/반복별 N>=10,000. 좌표/상관·sigma=0 절대 허용치는 본 시험 전 고정",
           "runId": null,
           "rawPath": null
         },
@@ -411,9 +801,9 @@
           "implemented": false,
           "command": null,
           "environment": "plane target",
-          "passCriteria": "예상 가능한 표면 이탈, XYZ/distance sync",
+          "passCriteria": "예상 가능한 표면 이탈, XYZ/distance sync; 관련 angular-hitpoint 잔차의 축별 설정 sigma 대비 표준편차 상대오차<=5%; protocol §7.3: abs(mean_observed-mean_configured)<=0.05*sigma_configured, 가변 sigma는 abs(mean(z))<=0.05; protocol §7.4: sigma>0 평가 단위/반복별 유효 고유 표본>=10,000, 조건당 최소 3회 반복. 동일 키 재생·공유 오차 중복 집계 금지, 부족 시 보류·raw N/키 범위/제외 사유 보존; protocol §7.7의 zero-noise/동일 CPU snapshot·seed·키 대응 비교는 같은 frame/m에서 점별 XYZ norm 차이<=0.001 m AND signed 거리 차이<=0.001 m, 원래 센서/ray/sample/정책 슬롯·hit 집합·point count exact. raw offset/World 관리 ID는 원래 귀속으로 복원하고 배열/최근접 XYZ로 짝짓지 않음; 각도 A의 RGL Y→X 순서·C 켤레 변환·단축/비영 mean 주입각·pose/센서 원점·길이 보존·zero bypass와 적용 회전각 H/V 독립 수집을 검증; protocol §2.5에 따라 개별/통합 각각 검증하고 I-Z/U-Z 및 같은 CPU 입력·seed·키의 I-C/U-C를 대응시킴. 원점 검증 전 U-native를 동등 기준선으로 사용하지 않음",
           "failCriteria": "원점/거리 불일치",
-          "tolerance": "N-01 freeze",
+          "tolerance": "EXPERIMENT_PROTOCOL §7.2 sigma 상대오차<=5%; §7.3 평균 오차<=0.05*설정sigma; §7.4 sigma>0 평가 단위/반복별 N>=10,000. 좌표/상관·sigma=0 절대 허용치는 본 시험 전 고정; EXPERIMENT_PROTOCOL 7.7 해당 대응 경로 XYZ/signed distance 각<=0.001 m, metadata/count exact",
           "runId": null,
           "rawPath": null
         },
@@ -424,9 +814,9 @@
           "implemented": false,
           "command": null,
           "environment": "range-stratified target",
-          "passCriteria": "거리별 분산 구간 내",
+          "passCriteria": "거리별 분산 구간 내; sigma>0 유효 입력에서 음수 출력도 포함한 표준화 거리 잔차 상관이 사전 허용치 내 0과 부합. 음수 발생 건수/비율/최솟값과 원시 signed 거리 보존; 가변 sigma는 각 보정 전 거리로 정규화하고 표본 표준편차 0.95–1.05를 만족; protocol §7.3: abs(mean_observed-mean_configured)<=0.05*sigma_configured, 가변 sigma는 abs(mean(z))<=0.05; protocol §7.4: sigma>0 평가 단위/반복별 유효 고유 표본>=10,000, 조건당 최소 3회 반복. 동일 키 재생·공유 오차 중복 집계 금지, 부족 시 보류·raw N/키 범위/제외 사유 보존; protocol §7.6의 해당 Distance return pair에서 abs(Pearson r)<=0.05, 조건/반복별 유효 고유 짝>=10,000. sigma/분산 0·single-return·누락/부족은 별도 판정하고 raw pair/제외 사유 보존; protocol §2.5에 따라 개별/통합 각각 검증하고 I-Z/U-Z 및 같은 CPU 입력·seed·키의 I-C/U-C를 대응시킴. 원점 검증 전 U-native를 동등 기준선으로 사용하지 않음",
           "failCriteria": "거리 의존성 불일치",
-          "tolerance": "N-01 freeze",
+          "tolerance": "EXPERIMENT_PROTOCOL §7.2 정규화 std 0.95–1.05; §7.3 abs(mean(z))<=0.05; §7.4 평가 단위/반복 N>=10,000; §7.6 해당 Distance pair abs(r)<=0.05·유효 고유 짝>=10,000. 좌표/기타 상관·sigma=0 절대 허용치는 별도",
           "runId": null,
           "rawPath": null
         },
@@ -450,9 +840,9 @@
           "implemented": false,
           "command": null,
           "environment": "10 sensor demo",
-          "passCriteria": "센서별 차이가 통계적으로 구별되고 반복 재현",
+          "passCriteria": "센서별 차이가 통계적으로 구별되고 반복 재현; protocol §7.2의 노이즈 잔차 표준편차 상대오차<=5% 및 sigma=0의 mean별 identity/결정론적 편향 처리; protocol §7.3: abs(mean_observed-mean_configured)<=0.05*sigma_configured, 가변 sigma는 abs(mean(z))<=0.05; protocol §7.4: sigma>0 평가 단위/반복별 유효 고유 표본>=10,000, 조건당 최소 3회 반복. 동일 키 재생·공유 오차 중복 집계 금지, 부족 시 보류·raw N/키 범위/제외 사유 보존; protocol §7.5의 서로 다른 사전 고정 CPU seed 반복과 별도 동일 seed 재생을 기록·검사하고 native seed 제어 범위를 명시; protocol §2.5에 따라 개별/통합 각각 검증하고 I-Z/U-Z 및 같은 CPU 입력·seed·키의 I-C/U-C를 대응시킴. 원점 검증 전 U-native를 동등 기준선으로 사용하지 않음",
           "failCriteria": "센서 오귀속/동일 출력/재현 실패",
-          "tolerance": "N-01 freeze",
+          "tolerance": "EXPERIMENT_PROTOCOL §7.2 sigma 상대오차<=5%; §7.3 평균 오차<=0.05*설정sigma; §7.4 sigma>0 평가 단위/반복별 N>=10,000. 좌표/상관·sigma=0 절대 허용치는 본 시험 전 고정",
           "runId": null,
           "rawPath": null
         },
@@ -463,7 +853,7 @@
           "implemented": false,
           "command": null,
           "environment": "unit and integration tests",
-          "passCriteria": "정의한 오류 정책대로 identity/reject",
+          "passCriteria": "non-hit 표시값 0은 IS_HIT/compact로 제외, 잔여 유효 0거리 입력은 exact bypass·사유 기록; NaN/inf 등 invalid는 별도 확정 정책. 정상 입력의 Noise 결과 0/음수는 제거하지 않고 값·XYZ·hit/point count 보존",
           "failCriteria": "유효 hit로 승격 또는 비정상 값 누출",
           "tolerance": "N-01 contract exact",
           "runId": null,
@@ -481,23 +871,32 @@
       ],
       "preconditions": [
         "기능 통과",
-        "main protocol에 I-C/U-C 조합 승인"
+        "main protocol §2.3–2.4·§7.1–7.8의 I-C/U-C·API/CPU·World 조건, 확정 통계/seed/대응 좌표·latency +10%·센서별 추가 busy-drop 없음 적용; 실제 field/실행/초기화 절차 고정"
       ],
       "outputs": [
-        "run별 raw data, 통계와 GPU 완료시간, subscriber evidence"
+        "run별 raw data, 통계와 GPU 완료시간, subscriber evidence",
+        "World 유지 전환/재생성 예열별 전환 직후·초기화/예열·정상 측정 구간 기록과 요청/drop sequence"
       ],
       "allowedPaths": [
         "새 run-ID별 raw directory; 기존 raw 덮어쓰기 금지"
       ],
-      "blocker": "I-C 비교군/조합과 main protocol 판정 기준 미승인",
+      "blocker": "Noise 계산·공통 adapter와 World/전환 측정 경로 미구현; protocol §7.1–7.8의 통계/seed/좌표·동일 구조 API/CPU latency median/p95 +10%와 센서별 busy-drop 증가 없음은 확정. 잔여 모델/수치·구체 실행 순서·장면 복원은 고정/구현 필요",
       "remaining": [
-        "I-C 및 조합 조건 추가, same-GPU serial protocol 확정, A/B 실행"
+        "공통 protocol §2.3–2.4·§7.1–7.8에 따른 비교/World 측정 구현 및 A/B 실행; latency +10%와 센서별 추가 busy-drop 없음 등 확정 기준 적용, 실제 실행/초기화와 잔여 모델/수치 조건 고정",
+        "protocol §2.5의 native 원점 회귀/기준선 정리와 I-C/U-C 개별 검증·경로 간 대응·각 모드 API/CPU A/B 연결; 기존 U-native 진단 raw와 기준선 revision 분리"
       ],
       "evidence": [
         {
           "path": "Docs/PhysicalModels/noise/04_noise_integrated-implementation-plan.md",
           "scope": "documentation",
-          "claim": "측정 계획과 unresolved main handoff를 기록함",
+          "claim": "측정 계획과 unresolved main handoff를 기록함; 2026-10-24 사용자 결정으로 protocol §7.1의 동일 구조 API/CPU capture latency median·p95 signed 변화율 각각 +10% 이하를 연결함. 음수는 개선으로 유지하고 정확도·동일 조건·완료/drop을 전제로 판정하며 현재 실행/측정 근거는 없음; 2026-10-25 사용자 결정으로 protocol §7.8의 같은 구조/요청 조건에서 CPU 센서별 busy-drop 비율<=API 비율을 latency median/p95 변화율 각각<=+10%와 함께 판정하도록 연결함. 유효 요청·수락·완료·실패·drop·미완료와 빈 hit/ROS 수신을 분리하고 요청 구간/drain·실제 요청/완료률·raw count를 계획함. 실제 연결·counts·측정 결과는 없음",
+          "runId": null,
+          "rawPath": null
+        },
+        {
+          "path": "Docs/EXPERIMENT_PROTOCOL.md",
+          "scope": "documentation",
+          "claim": "[계획: 2026-10-25 사용자 결정, 미실행] 기존 U-native는 진단용으로 보존하고 센서 원점·축·거리 의미를 검증·정리한 API 기준선으로 비교한다. protocol §2.5에 I-Z/U-Z, I-N/I-C, 검증된 U-N/U-C, 같은 CPU 입력·ExperimentSeed·키의 I-C/U-C를 필수 비교로 확정했다. Noise 전처리기는 개별·통합 각각의 기능/통계·metadata/출력과 경로 대응을 검증한다. I-N/U-C는 종합 비교다. pure 계산 시험은 기준선 조사와 독립 수행할 수 있으나 동등 기준선 없는 API A/B는 blocked이며 전체 완료로 승격하지 않는다. 기존 1mm·통계·10%/추가drop 없음·두 World 운용 기준을 유지한다. 원점 수정/adapter 구현·실행 결과는 없음",
           "runId": null,
           "rawPath": null
         }
@@ -510,9 +909,9 @@
           "implemented": false,
           "command": "Scripts\\Run-RGLFpsBenchmark.cmd",
           "environment": "UE5.8 Win64; same GPU sequential runs; protocol required",
-          "passCriteria": "A/B cells and protocol threshold met",
+          "passCriteria": "정의된 A/B cells·정확도/재매핑 기준 충족. 동일 구조의 단일 특성 API/CPU 대응 비교에서 capture latency median·p95 signed 변화율 각각 <=+10%, 음수 개선값 보존. 완료/drop·작업 조건 일치 및 다른 구조 비교 분리; Noise 표준편차는 protocol §7.2의 설정값 기준 5%를 별도 확인; protocol §7.3: abs(mean_observed-mean_configured)<=0.05*sigma_configured, 가변 sigma는 abs(mean(z))<=0.05; protocol §7.4: sigma>0 평가 단위/반복별 유효 고유 표본>=10,000, 조건당 최소 3회 반복. 동일 키 재생·공유 오차 중복 집계 금지, 부족 시 보류·raw N/키 범위/제외 사유 보존; protocol §7.5의 서로 다른 사전 고정 CPU seed 반복과 별도 동일 seed 재생을 기록·검사하고 native seed 제어 범위를 명시; 대응 가능한 Distance return paired 조건은 protocol §7.6의 abs(Pearson r)<=0.05와 유효 고유 짝 수·예외 판정을 별도 확인; protocol §7.7의 zero-noise/동일 CPU snapshot·seed·키 대응 비교는 같은 frame/m에서 점별 XYZ norm 차이<=0.001 m AND signed 거리 차이<=0.001 m, 원래 센서/ray/sample/정책 슬롯·hit 집합·point count exact. raw offset/World 관리 ID는 원래 귀속으로 복원하고 배열/최근접 XYZ로 짝짓지 않음; protocol §7.8의 해당 API/CPU 비교에서 센서별 busy-drop/valid-request 비율 CPU<=API를 latency median/p95 +10% 기준과 함께 충족. N_requests=0은 보류, 실패/미완료/요청 감소로 통과시키지 않으며 실제 요청/완료률·raw count 보존; 필수 네 비교와 하위 모델별/두 World 조건의 결과를 분리. 동등한 native 기준선 없으면 해당 API 비교 blocked, 실제 통과 범위만 기록하며 I-N/U-C만으로 완료하지 않음",
           "failCriteria": "condition mismatch, missing cell, or threshold fail",
-          "tolerance": "main must freeze before run",
+          "tolerance": "EXPERIMENT_PROTOCOL §7.1 API/CPU signed Delta_median/p95 각각<=+10%; §7.2 sigma 상대오차<=5%; §7.3 평균 오차<=0.05*설정sigma; §7.4 각 sigma>0 평가 단위/반복 N>=10,000; §7.5 고정 seed 목록/상이한 CPU 반복·별도 재생. 좌표/상관·drop 등 나머지 기준은 본 측정 전 확정; EXPERIMENT_PROTOCOL 7.6 Distance paired abs(r)<=0.05, valid unique pairs>=10,000; EXPERIMENT_PROTOCOL 7.7 해당 대응 경로 XYZ/signed distance 각<=0.001 m, metadata/count exact; EXPERIMENT_PROTOCOL §7.8 해당 API/CPU 비교의 센서별 p_busy_drop_CPU<=p_busy_drop_API (추가 0 percentage points)",
           "runId": null,
           "rawPath": null
         },
@@ -523,11 +922,1323 @@
           "implemented": false,
           "command": "Scripts\\Run-RGLSceneTests.cmd",
           "environment": "RGL.* full suite includes FPS; verify inner command before use",
-          "passCriteria": "warmup/repeats, GPU completion, drops, p95/p99, subscriber frame/topic/count recorded",
+          "passCriteria": "warmup/repeats·GPU 완료·전체 latency·drops·scan 수·p95/p99·subscriber frame/topic/count 기록. 해당 API/CPU 비교에서 §7.1 median·p95 signed 변화율 각각 <=+10%, 음수 보존·drop 증가에 의한 착시 배제; protocol §7.8의 해당 API/CPU 비교에서 센서별 busy-drop/valid-request 비율 CPU<=API를 latency median/p95 +10% 기준과 함께 충족. N_requests=0은 보류, 실패/미완료/요청 감소로 통과시키지 않으며 실제 요청/완료률·raw count 보존; I-N/I-C와 원점 검증된 U-N/U-C에서 각각 비용·완료/실패/drop을 판정. I-C/U-C 통합 효과는 별도로 보고 API/CPU용 10% 기준과 혼동하지 않음",
           "failCriteria": "submit-only timing, raw loss, or incomplete receive evidence",
-          "tolerance": "EXPERIMENT_PROTOCOL/main approval",
+          "tolerance": "성능은 EXPERIMENT_PROTOCOL §7.1의 각 +10% 이하, 나머지 정확도/drop 기준은 실행 전 동결; EXPERIMENT_PROTOCOL §7.8 해당 API/CPU 비교의 센서별 p_busy_drop_CPU<=p_busy_drop_API (추가 0 percentage points)",
           "runId": null,
           "rawPath": null
+        }
+      ]
+    },
+    {
+      "id": "N-AR-02",
+      "title": "운영 Angular-ray adapter·World capture 관리자",
+      "status": "[검증]",
+      "owner": "main sequential runtime integration",
+      "dependsOn": [
+        "N-AR-01"
+      ],
+      "preconditions": [
+        "공통 구현·실험 계약 준수"
+      ],
+      "outputs": [
+        "실제 운영 경로와 실행별 원시 증거"
+      ],
+      "allowedPaths": [
+        "Plugins/RGLUnreal/Source/RGLUnreal",
+        "Config/DefaultRGLUnified.ini",
+        "Scripts",
+        "Docs/PhysicalModels/noise"
+      ],
+      "blocker": null,
+      "remaining": [
+        "Angular-hitpoint/Distance CPU 전체는 미완료",
+        "비영 native Distance 병용 adapter 미지원, 명시적 거부",
+        "유효 U-native 기준선과 성능은 N-AR-03 별도 판정"
+      ],
+      "evidence": [
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-AR-02.md",
+          "scope": "integration",
+          "claim": "actual sensor/subsystem Angular-ray, manager lifecycle/keys/zero/pose/remap/ROS 기능 회귀 통과",
+          "runId": "runtime-accuracy-regression-20261025-10",
+          "rawPath": "Artifacts/NoiseRuntime/runtime-accuracy-regression-20261025-10"
+        }
+      ],
+      "tests": [
+        {
+          "id": "N-AR-02-BUILD",
+          "title": "Editor/Game 빌드",
+          "state": "passed",
+          "implemented": true,
+          "command": "UE Build.bat GPEditor/GP Win64 Development",
+          "environment": "UE5.8 Win64 headless PIE / RGL0.21.0 / Jazzy domain42",
+          "passCriteria": "Editor editor-receipt-worlds.log 및 Game game-final.log Succeeded",
+          "failCriteria": "관련 빌드/기능/물리/수신 실패",
+          "tolerance": "XYZ/distance1mm, std5%, mean.05sigma; 성능 gate 별도",
+          "runId": "build-20261025",
+          "rawPath": "Artifacts/NoiseRuntime/build-20261025"
+        },
+        {
+          "id": "N-AR-02-VERIFY",
+          "title": "실제 경로 전체 기능·물리·외부 수신",
+          "state": "passed",
+          "implemented": true,
+          "command": "Scripts/Run-RGLNoiseRuntime.ps1 -RunId runtime-accuracy-regression-20261025-10 -Mode accuracy -Filter RGL.",
+          "environment": "UE5.8 Win64 headless PIE / RGL0.21.0 / Jazzy domain42",
+          "passCriteria": "전체9passed/경고0,180cells/1982880각,324523hit exact, 외부10topic passed",
+          "failCriteria": "관련 빌드/기능/물리/수신 실패",
+          "tolerance": "XYZ/distance1mm, std5%, mean.05sigma; 성능 gate 별도",
+          "runId": "runtime-accuracy-regression-20261025-10",
+          "rawPath": "Artifacts/NoiseRuntime/runtime-accuracy-regression-20261025-10/analysis.json"
+        }
+      ],
+      "documentation": {
+        "path": "Docs/PhysicalModels/noise/stage-records/N-AR-02.md",
+        "coreConcepts": "Noise01/02, RGL 선택축 Y→X, World별 GUID/sequence",
+        "design": "공통 canonical world-ray builder, GT snapshot, process-global native lock/drain, actual I/C adapters",
+        "troubleshooting": "yield field 누락, async 진단 drain, Editor World 오염, PIE 종료 예약 장벽 수정과 실패 raw 보존",
+        "testResults": "Editor/Game 빌드, 전체 RGL.*9passed,180cells/1982880각, 같은키324523hit XYZ/distance0m, 외부10topic passed",
+        "commitRationale": "운영 Angular-ray 부분만 검증. 전체Noise/유효UN/성능으로 승격하지 않음. 커밋 미실행"
+      }
+    },
+    {
+      "id": "N-AR-03",
+      "title": "StreetCanyon 운영 비교·PDF/PPT 보고",
+      "status": "[측정]",
+      "owner": "main sequential runtime integration",
+      "dependsOn": [
+        "N-AR-02"
+      ],
+      "preconditions": [
+        "공통 구현·실험 계약 준수"
+      ],
+      "outputs": [
+        "두 World 조건 지원 성능6반복·원시/GPU telemetry",
+        "PDF15쪽·PPT16장 및 QA"
+      ],
+      "allowedPaths": [
+        "Plugins/RGLUnreal/Source/RGLUnreal",
+        "Config/DefaultRGLUnified.ini",
+        "Scripts",
+        "Docs/PhysicalModels/noise"
+      ],
+      "blocker": "동등한 U-native 기준선의 센서 원점/축 gate 실패; U-N/U-C 성능 판정 blocked",
+      "remaining": [
+        "유효 U-N 기준선 확보 후 U-N/U-C gate",
+        "비영 native Distance 병용 adapter",
+        "전체 Noise 및 Sim-to-Real 미완료"
+      ],
+      "evidence": [
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-AR-03.md",
+          "scope": "measurement",
+          "claim": "GPU 모니터링 재측정, 두World6반복 I-N/I-C gate passed, native U gate blocked, PDF/PPT QA",
+          "runId": "runtime-perf-keep-20261025-clean-02",
+          "rawPath": "Artifacts/NoiseRuntime/runtime-perf-keep-20261025-clean-02"
+        },
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-AR-03.md",
+          "scope": "measurement",
+          "claim": "GPU 모니터링 재측정, 두World6반복 I-N/I-C gate passed, native U gate blocked, PDF/PPT QA",
+          "runId": "runtime-perf-recreate-20261025-clean-01",
+          "rawPath": "Artifacts/NoiseRuntime/runtime-perf-recreate-20261025-clean-01"
+        }
+      ],
+      "tests": [
+        {
+          "id": "N-AR-03-KEEP",
+          "title": "World 유지 재측정",
+          "state": "passed",
+          "implemented": true,
+          "command": "Run-RGLNoiseRuntime.ps1 -RunId runtime-perf-keep-20261025-clean-02 -Mode keep -MonitorGpu",
+          "environment": "UE5.8 Win64 NullRHI CUDA / RGL0.21 / Jazzy42",
+          "passCriteria": "3반복 API/CPU gate 및 raw/수신/sequence/GPU passed",
+          "failCriteria": "기준 초과/수신/원시/QA 실패",
+          "tolerance": "latency median/p95 signed+10%, 센서별 busy-drop 증가 없음",
+          "runId": "runtime-perf-keep-20261025-clean-02",
+          "rawPath": "Artifacts/NoiseRuntime/runtime-perf-keep-20261025-clean-02/analysis.json"
+        },
+        {
+          "id": "N-AR-03-RECREATE",
+          "title": "World 재생성 재측정",
+          "state": "passed",
+          "implemented": true,
+          "command": "Run-RGLNoiseRuntime.ps1 -RunId runtime-perf-recreate-20261025-clean-01 -Mode recreate -MonitorGpu",
+          "environment": "UE5.8 Win64 NullRHI CUDA / RGL0.21 / Jazzy42",
+          "passCriteria": "12World/3반복 API/CPU gate 및 raw/수신/sequence/GPU passed",
+          "failCriteria": "기준 초과/수신/원시/QA 실패",
+          "tolerance": "latency median/p95 signed+10%, 센서별 busy-drop 증가 없음",
+          "runId": "runtime-perf-recreate-20261025-clean-01",
+          "rawPath": "Artifacts/NoiseRuntime/runtime-perf-recreate-20261025-clean-01/analysis.json"
+        },
+        {
+          "id": "N-AR-03-REPORT",
+          "title": "PDF/PPT QA",
+          "state": "passed",
+          "implemented": true,
+          "command": "build_noise_runtime_report.py; Artifact Session authoring/export; finalize_noise_runtime_slides.mjs",
+          "environment": "UE5.8 Win64 NullRHI CUDA / RGL0.21 / Jazzy42",
+          "passCriteria": "PDF15/PPT16 페이지별 렌더검토, native8tables/3charts/2images 및 구조/폰트/import passed",
+          "failCriteria": "기준 초과/수신/원시/QA 실패",
+          "tolerance": "latency median/p95 signed+10%, 센서별 busy-drop 증가 없음",
+          "runId": "report-noise-runtime-20261025",
+          "rawPath": "Artifacts/Reports/NoiseRuntime-20261025/report-qa.json"
+        },
+        {
+          "id": "N-AR-03-UN",
+          "title": "유효 U-native 기준선",
+          "state": "blocked",
+          "implemented": true,
+          "command": null,
+          "environment": "UE5.8 Win64 NullRHI CUDA / RGL0.21 / Jazzy42",
+          "passCriteria": "원점/축 동등성 선행; 현재 최대2.674m/5.648deg 실패로 blocked",
+          "failCriteria": "기준 초과/수신/원시/QA 실패",
+          "tolerance": "latency median/p95 signed+10%, 센서별 busy-drop 증가 없음",
+          "runId": "runtime-accuracy-regression-20261025-10",
+          "rawPath": "Artifacts/NoiseRuntime/runtime-accuracy-regression-20261025-10/native-origin-diagnostic.json"
+        }
+      ],
+      "documentation": {
+        "path": "Docs/PhysicalModels/noise/stage-records/N-AR-03.md",
+        "coreConcepts": "실험 프로토콜2.5/7.1/7.8 및 Noise01/02. native/CPU·I/U 효과 분리",
+        "design": "World 유지/재생성,10s warmup/30s measure/3repeats,10Hz300요청/센서,1Hz GPU/5s process monitor",
+        "troubleshooting": "PIE 종료 예약 장벽, World 시각 초기화 checker와 actual DDS 회귀, 외부 GPU 부하 제보 뒤 clean run 재측정, PPT native image/font/chart 검증",
+        "testResults": "지원 I-N/I-C6/6 gate passed,72000정상요청 drop/failed/unfinished0, GPU idle0/max2%/1605MHz. PDF15/PPT16 모든페이지 QA 및 native table/chart8/3 통과. U-N/U-C blocked",
+        "commitRationale": "지원 측정·보고 부분만 근거 확보. U-native blocked 및 전체Noise 미완료, 커밋하지 않음"
+      }
+    },
+    {
+      "id": "N-AR-04",
+      "title": "세 케이스 전체주기 latency·FPS·정확도·PPT",
+      "status": "[측정]",
+      "owner": "main sequential experimental instrumentation",
+      "dependsOn": [
+        "N-AR-03"
+      ],
+      "preconditions": [
+        "사용자 확정: 기존 ray 병합 뒤 공통 native Noise API를 케이스2로 유지"
+      ],
+      "outputs": [
+        "실제 rendered headless PIE frame/cycle/raw",
+        "세 케이스 비교 통계와 새 PPT"
+      ],
+      "allowedPaths": [
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLNoise",
+        "Scripts",
+        "Docs/PhysicalModels/noise",
+        "Docs/Reports"
+      ],
+      "blocker": null,
+      "remaining": [
+        "Angular-ray 전용 종합 비교이며 전체 Noise gate 미완료",
+        "case2는 profile/원점 불일치, 유효 U-N/U-C 동등성 gate로 사용 불가",
+        "case3의 추가 busy-drop 관측; 모든 성능 목표 달성으로 해석 불가",
+        "FPS는 고정 offscreen SceneCapture World 업데이트율; 실센서 비교 미실시"
+      ],
+      "documentation": {
+        "path": "Docs/PhysicalModels/noise/stage-records/N-AR-04.md",
+        "coreConcepts": "Noise01/02와 protocol dated 세 케이스 절",
+        "design": "native I/N, postmerge common native U/N, sensorCPU U/C; whole cycle latency plus actual World frame intervals",
+        "troubleshooting": "NullRHI 과거 자료의 FPS 소급 금지, 실제 frame interval 계측, 통합 batch 중복 합산 방지, 누락 주기 별도 계수, PPT 각주 줄바꿈 수정",
+        "testResults": "Editor build/RGL.*9passed; 정확도180cells/1982880각/외부20topic, I-N/U-C60/60, legacy U-N6/60 및 원점/거리 실패 관측. 두World18조건54k정상요청 raw/sequence/수신/GPU passed. PPT16장 native표8/차트4/실제이미지1 전체렌더QA passed",
+        "commitRationale": "측정/수집/보고 범위의 근거만 확정. case2 특성 실패와 case3 drop 증가 보존, 전체Noise gate 유지. 커밋 미실행"
+      },
+      "evidence": [
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-AR-04.md",
+          "scope": "measurement",
+          "claim": "actual async3cases 정확도1982880각; I-N/U-C60/60, legacyU-N6/60와원점555.03mm/거리212.73mm 실패관측; 외부20topic 수집통과",
+          "runId": "three-accuracy-20261025-01",
+          "rawPath": "Artifacts/NoiseRuntime/three-accuracy-20261025-01"
+        },
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-AR-04.md",
+          "scope": "measurement",
+          "claim": "D3D12 headless World유지9조건의 latency/실제FPS/완료/drop,raw/sequence/수신/GPU 통과",
+          "runId": "three-rendered-keep-20261025-01",
+          "rawPath": "Artifacts/NoiseRuntime/three-rendered-keep-20261025-01"
+        },
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-AR-04.md",
+          "scope": "measurement",
+          "claim": "D3D12 headless World재생성9조건의 latency/실제FPS/완료/drop,raw/sequence/수신/GPU 통과",
+          "runId": "three-rendered-recreate-20261025-01",
+          "rawPath": "Artifacts/NoiseRuntime/three-rendered-recreate-20261025-01"
+        }
+      ],
+      "tests": [
+        {
+          "id": "N-AR-04-REG",
+          "title": "Editor 빌드·전체RGL 회귀",
+          "state": "passed",
+          "implemented": true,
+          "command": "UE Editor build; Run-RGLNoiseRuntime.ps1 -RunId three-preflight-regression-20261025-01 -Mode accuracy -Filter RGL.",
+          "environment": "UE5.8 Win64 D3D12 headless PIE; accuracy NullRHI; RGL0.21/Jazzy42/RTX4070Laptop596.36",
+          "passCriteria": "Editor Succeeded, RGL.*9passed,subscriber passed",
+          "failCriteria": "수집/원시/귀속/통계/수신/문서 데이터 불일치; case2 특성 실패와 case3 drop 증가는 공개할 평가 결과",
+          "tolerance": "profile std5%,mean.05sigma,geometry1mm; FPS 임의 합격선 없음; API/CPU 동일구조 gate와 별도",
+          "runId": "three-preflight-regression-20261025-01",
+          "rawPath": "Artifacts/NoiseRuntime/three-preflight-regression-20261025-01/automation/index.json"
+        },
+        {
+          "id": "N-AR-04-ACC",
+          "title": "세 케이스 정확도 수집·판정",
+          "state": "passed",
+          "implemented": true,
+          "command": "Run-RGLNoiseRuntime.ps1 -RunId three-accuracy-20261025-01 -Mode three-accuracy; Analyze-RGLThreeCase.py accuracy",
+          "environment": "UE5.8 Win64 D3D12 headless PIE; accuracy NullRHI; RGL0.21/Jazzy42/RTX4070Laptop596.36",
+          "passCriteria": "180cells/1982880각 raw완전성, I-N/U-C profile/geometry통과, case2실패도결과로공개,20topic",
+          "failCriteria": "수집/원시/귀속/통계/수신/문서 데이터 불일치; case2 특성 실패와 case3 drop 증가는 공개할 평가 결과",
+          "tolerance": "profile std5%,mean.05sigma,geometry1mm; FPS 임의 합격선 없음; API/CPU 동일구조 gate와 별도",
+          "runId": "three-accuracy-20261025-01",
+          "rawPath": "Artifacts/NoiseRuntime/three-accuracy-20261025-01/three-analysis.json"
+        },
+        {
+          "id": "N-AR-04-KEEP",
+          "title": "World유지 성능·FPS",
+          "state": "passed",
+          "implemented": true,
+          "command": "Run-RGLNoiseRuntime.ps1 -RunId three-rendered-keep-20261025-01 -Mode three-keep -MonitorGpu; Analyze-RGLThreeCase.py performance",
+          "environment": "UE5.8 Win64 D3D12 headless PIE; accuracy NullRHI; RGL0.21/Jazzy42/RTX4070Laptop596.36",
+          "passCriteria": "9조건/36000전체27000정상요청,sequence,raw,frame,GPU,20topic 수집통과",
+          "failCriteria": "수집/원시/귀속/통계/수신/문서 데이터 불일치; case2 특성 실패와 case3 drop 증가는 공개할 평가 결과",
+          "tolerance": "profile std5%,mean.05sigma,geometry1mm; FPS 임의 합격선 없음; API/CPU 동일구조 gate와 별도",
+          "runId": "three-rendered-keep-20261025-01",
+          "rawPath": "Artifacts/NoiseRuntime/three-rendered-keep-20261025-01/three-analysis.json"
+        },
+        {
+          "id": "N-AR-04-RECREATE",
+          "title": "World재생성 성능·FPS",
+          "state": "passed",
+          "implemented": true,
+          "command": "Run-RGLNoiseRuntime.ps1 -RunId three-rendered-recreate-20261025-01 -Mode three-recreate -MonitorGpu; Analyze-RGLThreeCase.py performance",
+          "environment": "UE5.8 Win64 D3D12 headless PIE; accuracy NullRHI; RGL0.21/Jazzy42/RTX4070Laptop596.36",
+          "passCriteria": "9World/9조건/36000전체27000정상요청,sequence,raw,frame,GPU,20topic 수집통과",
+          "failCriteria": "수집/원시/귀속/통계/수신/문서 데이터 불일치; case2 특성 실패와 case3 drop 증가는 공개할 평가 결과",
+          "tolerance": "profile std5%,mean.05sigma,geometry1mm; FPS 임의 합격선 없음; API/CPU 동일구조 gate와 별도",
+          "runId": "three-rendered-recreate-20261025-01",
+          "rawPath": "Artifacts/NoiseRuntime/three-rendered-recreate-20261025-01/three-analysis.json"
+        },
+        {
+          "id": "N-AR-04-REPORT",
+          "title": "재집계·PPT QA",
+          "state": "passed",
+          "implemented": true,
+          "command": "Build-RGLThreeCaseSummary.py; Artifact Session; export/finalize_three_case_slides.mjs",
+          "environment": "UE5.8 Win64 D3D12 headless PIE; accuracy NullRHI; RGL0.21/Jazzy42/RTX4070Laptop596.36",
+          "passCriteria": "6반복/18조건/180cell CSV,16장 전체렌더/native8표4차트1이미지/구조/font/import 통과",
+          "failCriteria": "수집/원시/귀속/통계/수신/문서 데이터 불일치; case2 특성 실패와 case3 drop 증가는 공개할 평가 결과",
+          "tolerance": "profile std5%,mean.05sigma,geometry1mm; FPS 임의 합격선 없음; API/CPU 동일구조 gate와 별도",
+          "runId": "three-case-report-20261025",
+          "rawPath": "Artifacts/Reports/ThreeCase-20261025/report-qa.json"
+        }
+      ]
+    },
+    {
+      "id": "N-AR-05",
+      "title": "StreetCanyon 3/3/3/1 그룹 시각화",
+      "status": "[검증]",
+      "owner": "main sequential grouped visualization",
+      "dependsOn": [
+        "N-AR-01"
+      ],
+      "preconditions": [
+        "사용자 지정 A .1/B3/C10 각3센서, 나머지1 Noise disabled"
+      ],
+      "outputs": [
+        "Grouped331 실제4라인·focused1224rays/sensor·headless PIE/ROS",
+        "120cells/2643840각, I-C/U-C660960hit exact, Off54회동일",
+        "GIF7/MP4 7/preview7 및 실제PCD동일축척그림"
+      ],
+      "allowedPaths": [
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLNoise",
+        "Scripts",
+        "Docs/PhysicalModels/noise"
+      ],
+      "blocker": null,
+      "remaining": [
+        "진단용 H/V±.1°이므로 기존360° 성능·노이즈분포 그림과 사양이 다름",
+        "같은 CPU snapshot으로 graph partition을 검증하는 Editor prototype; 운영비동기 성능·전체Noise·실측검증은 별도",
+        "40m group camera는 확대 시야이고 통계·추가PCD도표는 모든 원시표본 사용",
+        "native/CPU의 난수 draw는 달라 통계로 비교"
+      ],
+      "documentation": {
+        "path": "Docs/PhysicalModels/noise/stage-records/N-AR-05.md",
+        "coreConcepts": "Noise01/02 grouped331, Gaussian std 의미 유지",
+        "design": "actual A/B/C/Off sensor lines, fixed focused local pattern and same40m genuine group camera; canonical CPU snapshot; nativeOff node omission/CPUdisabled; raw group X/PCD spatial stats",
+        "troubleshooting": "첫 original-pose run은 후속 사용자 배치변경으로 종료·raw보존. 새 separated-lines run 사용. 같은축척·실제PCD도표로 표시/물리분포 구분, 재생용5fps 명시",
+        "testResults": "최종Editor build/RGL.*9passed, 실제PIE1passed/120cells/2643840각/stdmax1.140183%/mean.0207018sigma, I-C/U-C660960hit XYZ/distance0m, Off54회exact, 외부30streams/12groups, media7GIF7MP4·모든frame·7preview/PCDfigure·map/DLL hash passed",
+        "commitRationale": "프로토타입 실험/가시성 범위만 검증. 새로운 raypattern/pose의 측정조건 기록, 전체Noise gate와 운영기본값 유지. 커밋 미실행"
+      },
+      "evidence": [
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-AR-05.md",
+          "scope": "integration",
+          "claim": "Grouped331 actual separated-lines scene, all120 statistical cells/geometry/Off/external receive/media QA passed",
+          "runId": "streetcanyon-grouped-lines-20261025-01",
+          "rawPath": "Artifacts/NoisePosedVisuals/streetcanyon-grouped-lines-20261025-01"
+        }
+      ],
+      "tests": [
+        {
+          "id": "N-AR-05-BUILD",
+          "title": "최종 Editor 빌드",
+          "state": "passed",
+          "implemented": true,
+          "command": "UE Build.bat GPEditor Win64 Development",
+          "environment": "UE5.8 D3D12 RenderOffscreen/NVIDIA4070Laptop596.36, RGL0.21/Jazzy42; regressionNullRHI",
+          "passCriteria": "Succeeded, Editor-only harness",
+          "failCriteria": "build,raw,stats,origin/range/remap/receive/media inconsistency",
+          "tolerance": "mean.05sigma/std5%/zero1e-4degree/XYZdistance1mm/replayexact; display rate not performance",
+          "runId": "build-20261025-grouped",
+          "rawPath": "Artifacts/NoisePosedVisuals/build-20261025-grouped/editor-lines.log"
+        },
+        {
+          "id": "N-AR-05-REG",
+          "title": "최종 RGL.* 회귀",
+          "state": "passed",
+          "implemented": true,
+          "command": "Run-RGLNoiseRuntime.ps1 -Mode accuracy -Filter RGL.",
+          "environment": "UE5.8 D3D12 RenderOffscreen/NVIDIA4070Laptop596.36, RGL0.21/Jazzy42; regressionNullRHI",
+          "passCriteria": "9passed,0failed,subscriber passed",
+          "failCriteria": "build,raw,stats,origin/range/remap/receive/media inconsistency",
+          "tolerance": "mean.05sigma/std5%/zero1e-4degree/XYZdistance1mm/replayexact; display rate not performance",
+          "runId": "grouped-lines-regression-20261025-01",
+          "rawPath": "Artifacts/NoiseRuntime/grouped-lines-regression-20261025-01/automation/index.json"
+        },
+        {
+          "id": "N-AR-05-RAW",
+          "title": "실제라인·그룹분포·PCD·Off·외부수신",
+          "state": "passed",
+          "implemented": true,
+          "command": "Run-RGLPosedNoiseVisual.ps1 -NoiseProfile grouped331 -SensorLayout separated-lines; Analyze-RGLGroupedNoiseVisual.py",
+          "environment": "UE5.8 D3D12 RenderOffscreen/NVIDIA4070Laptop596.36, RGL0.21/Jazzy42; regressionNullRHI",
+          "passCriteria": "120cells/2643840각, sameCPU660960hit exact, Off54회동일, 30streams/12groups,positive groupXgap",
+          "failCriteria": "build,raw,stats,origin/range/remap/receive/media inconsistency",
+          "tolerance": "mean.05sigma/std5%/zero1e-4degree/XYZdistance1mm/replayexact; display rate not performance",
+          "runId": "streetcanyon-grouped-lines-20261025-01",
+          "rawPath": "Artifacts/NoisePosedVisuals/streetcanyon-grouped-lines-20261025-01/grouped-analysis.json"
+        },
+        {
+          "id": "N-AR-05-MEDIA",
+          "title": "실제 GIF/MP4·원시PCD 그림",
+          "state": "passed",
+          "implemented": true,
+          "command": "Make-RGLGroupedNoiseMedia.py; Plot-RGLGroupedNoisePCD.py",
+          "environment": "UE5.8 D3D12 RenderOffscreen/NVIDIA4070Laptop596.36, RGL0.21/Jazzy42; regressionNullRHI",
+          "passCriteria": "7GIF/7MP4 모든frame decode·7preview+rawPCDfigure 육안검토·zipCRC/map/DLLhash passed",
+          "failCriteria": "build,raw,stats,origin/range/remap/receive/media inconsistency",
+          "tolerance": "mean.05sigma/std5%/zero1e-4degree/XYZdistance1mm/replayexact; display rate not performance",
+          "runId": "streetcanyon-grouped-lines-20261025-01",
+          "rawPath": "Artifacts/NoisePosedVisuals/streetcanyon-grouped-lines-20261025-01/grouped-final-qa.json"
+        }
+      ]
+    },
+    {
+      "id": "N-AR-06",
+      "title": "StreetCanyon 기존 360° 3/3/3/1 전체 배치",
+      "status": "[구현]",
+      "owner": "main sequential visual follow-up",
+      "dependsOn": [
+        "N-AR-05"
+      ],
+      "preconditions": [
+        "사용자 요청: 기존 360° ray/FOV/range 보존, 세 σ 그룹 각3센서와 Off 1센서",
+        "N-AR-05 focused FOV raw와 결과는 유지, 실행ID 분리"
+      ],
+      "outputs": [
+        "360° 72x17 / range .01..100m whole-scene PIE camera",
+        "same-ray zero-baseline PCD displacement analysis",
+        "실제 PIE GIF/MP4; ROS30sensor/12group receive"
+      ],
+      "allowedPaths": [
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLNoise/RGLPosedNoiseVisual.inl",
+        "Scripts/Run-RGLPosedNoiseVisual.ps1",
+        "Scripts/Analyze-RGLGroupedNoiseVisual.py",
+        "Scripts/Analyze-RGL360PCDDistribution.py",
+        "Scripts/Make-RGLGroupedNoise360Media.py",
+        "Scripts/relay_rgl_posed_noise_visual.py",
+        "Docs/EXPERIMENT_PROTOCOL.md",
+        "Docs/PROJECT_STATUS.md",
+        "Docs/PROJECT_ROADMAP.md",
+        "Docs/PhysicalModels/noise/01_noise_research-plan.md",
+        "Docs/PhysicalModels/noise/02_noise_core-concepts.md",
+        "Docs/PhysicalModels/noise/04_noise_integrated-implementation-plan.md",
+        "Docs/PhysicalModels/noise/progress.json",
+        "Docs/PhysicalModels/noise/stage-records/N-AR-06.md"
+      ],
+      "blocker": null,
+      "remaining": [
+        "RViz2 actual-window screenshot/GIF/MP4: window restored and captured during replay, but viewport was blank and unusable for visual comparison",
+        "N-AR-06 remains [구현] until RViz visual capture and complete media QA pass",
+        "Production physical models, async performance, and sim-to-real remain outside this stage"
+      ],
+      "documentation": {
+        "path": "Docs/PhysicalModels/noise/stage-records/N-AR-06.md",
+        "coreConcepts": "Noise 01/02 Angular-ray selected-axis contract; original 360-degree ray pattern and unbounded Gaussian sigma",
+        "design": "real sensor grid A/B/C columns + separate Off, whole-scene camera only, separate zero baseline overlay, no geometry/range changes",
+        "troubleshooting": "relay missing reference/marker topics fixed; RViz window activation recovered, but its replay viewport stayed blank; cause not established and visual output remains blocked",
+        "testResults": "Editor build passed; 9 RGL regressions and subscriber passed; 120cells/2,643,840 angles, same-ray CPU exact, Off identity, PCD displacement and PIE GIF/MP4 passed; RViz screen blocked",
+        "commitRationale": "No commit; stage remains [구현] because actual RViz visual deliverable is missing."
+      },
+      "evidence": [
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-AR-06.md",
+          "scope": "integration",
+          "claim": "Actual StreetCanyon 360-degree grouped profile PIE and ROS source receive passed; RViz UI image is blocked, so stage not complete.",
+          "runId": "streetcanyon-grouped-grid360-20261025-01",
+          "rawPath": "Artifacts/NoisePosedVisuals/streetcanyon-grouped-grid360-20261025-01/grouped-analysis.json"
+        },
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-AR-06.md",
+          "scope": "physical_model",
+          "claim": "120 angle cells and actual same-ray PCD displacement from zero baseline show A/B/C progression; Off remains exact zero.",
+          "runId": "streetcanyon-grouped-grid360-20261025-01",
+          "rawPath": "output/StreetCanyon_Grouped_360_2026-10-25_Final/grid360-pcd-displacement.json"
+        }
+      ],
+      "tests": [
+        {
+          "id": "N-AR-06-BUILD",
+          "title": "Editor build",
+          "state": "passed",
+          "implemented": true,
+          "command": "Build.bat GPEditor Win64 Development",
+          "environment": "UE5.8 Win64; Editor-only harness; RGL0.21",
+          "passCriteria": "Succeeded",
+          "failCriteria": "compile failure",
+          "tolerance": "not applicable",
+          "runId": "grouped-grid360-build-20261025",
+          "rawPath": "Artifacts/NoisePosedVisuals/editor-grouped-grid360-20261025.log"
+        },
+        {
+          "id": "N-AR-06-REG",
+          "title": "전체 RGL.* 회귀·subscriber",
+          "state": "passed",
+          "implemented": true,
+          "command": "Run-RGLNoiseRuntime.ps1 -RunId grouped-grid360-regression-20261025-01 -Mode accuracy -Filter RGL.",
+          "environment": "UE5.8 Win64 NullRHI + CUDA; ROS2 Jazzy domain42",
+          "passCriteria": "9 passed, 0 failed, 10 topics received",
+          "failCriteria": "any failure or missing topic",
+          "tolerance": "test-specific",
+          "runId": "grouped-grid360-regression-20261025-01",
+          "rawPath": "Artifacts/NoiseRuntime/grouped-grid360-regression-20261025-01/automation/index.json"
+        },
+        {
+          "id": "N-AR-06-RAW",
+          "title": "Actual 360-degree scene angles/geometry/ROS",
+          "state": "passed",
+          "implemented": true,
+          "command": "Run-RGLPosedNoiseVisual.ps1; Analyze-RGLGroupedNoiseVisual.py",
+          "environment": "StreetCanyon transient PIE, UE5.8 D3D12 headless, RGL0.21, ROS2 Jazzy42",
+          "passCriteria": "120 cells; 2,643,840 angles; CPU I-C/U-C XYZ/distance exact; Off repeat exact; external streams/groups pass",
+          "failCriteria": "distribution/geometry/identity/remap/ROS failure",
+          "tolerance": "mean .05sigma, std5%, zero1e-4deg, XYZ/distance1mm, replay exact",
+          "runId": "streetcanyon-grouped-grid360-20261025-01",
+          "rawPath": "Artifacts/NoisePosedVisuals/streetcanyon-grouped-grid360-20261025-01/grouped-analysis.json"
+        },
+        {
+          "id": "N-AR-06-PCD",
+          "title": "same-ray PCD displacement from actual zero baseline",
+          "state": "passed",
+          "implemented": true,
+          "command": "Analyze-RGL360PCDDistribution.py",
+          "environment": "54 actual PIE captures, three modes, logical sensor/local-ray mapping",
+          "passCriteria": "grouped distributions separated; Off matched XYZ displacement exactly0",
+          "failCriteria": "missing data or Off displacement >1e-6m",
+          "tolerance": "actual-coordinate comparison, no sigma-to-metre equivalence",
+          "runId": "streetcanyon-grouped-grid360-20261025-01",
+          "rawPath": "output/StreetCanyon_Grouped_360_2026-10-25_Final/grid360-pcd-displacement.json"
+        },
+        {
+          "id": "N-AR-06-PIE-MEDIA",
+          "title": "full-view actual PIE GIF/MP4 decode",
+          "state": "passed",
+          "implemented": true,
+          "command": "Make-RGLGroupedNoise360Media.py",
+          "environment": "54 captured PIE frames per mode; 44 frames encoded at display5fps",
+          "passCriteria": "GIF all-frame exact decode/timing; MP4 all frames decode/distinct",
+          "failCriteria": "frame loss, decode error, or view crop",
+          "tolerance": "5fps is display-only",
+          "runId": "streetcanyon-grouped-grid360-20261025-01",
+          "rawPath": "output/StreetCanyon_Grouped_360_2026-10-25_Final/grouped-360-media-qa.json"
+        },
+        {
+          "id": "N-AR-06-RVIZ-SCREEN",
+          "title": "실제 RViz2 전체-layout UI frame capture",
+          "state": "blocked",
+          "implemented": true,
+          "command": "Capture-RGLPosedNoiseRViz.mjs + desktop window capture API",
+          "environment": "three task-owned RViz2 windows launched from project ROS2 wrapper",
+          "passCriteria": "20 actual RViz frames/mode with full-layout pointcloud and markers",
+          "failCriteria": "activation failure or missing display",
+          "tolerance": "not applicable",
+          "runId": "streetcanyon-grouped-grid360-20261025-01",
+          "rawPath": "Artifacts/NoisePosedVisuals/streetcanyon-grouped-grid360-20261025-01/capture-complete.txt"
+        }
+      ]
+    },
+    {
+      "id": "N-HPD-PROTOTYPE",
+      "title": "Hitpoint Angular·Distance 순수 계산 및 offscreen PIE/ROS 프로토타입",
+      "status": "[구현]",
+      "owner": "Noise prototype on main",
+      "dependsOn": [
+        "N-01"
+      ],
+      "preconditions": [
+        "Noise core contract: angular-hitpoint after hit compact; Distance after hitpoint; local XYZ cm, distance m; signed output retained"
+      ],
+      "outputs": [
+        "FRGLNoisePreprocessor hitpoint/distance CPU reference functions",
+        "two contract automation tests",
+        "transient PIE real-RGL plane fixture and four PointCloud2 topics",
+        "ROS2 CSV/field/ray correspondence receipt"
+      ],
+      "allowedPaths": [
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLNoisePreprocessor.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLNoisePreprocessor.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLNoise/RGLHitpointDistanceNoiseTests.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLNoise/RGLHitpointDistanceNoisePIETests.cpp",
+        "Scripts/Run-RGLHitpointDistanceVisual.ps1",
+        "Scripts/Run-RGLHitpointDistanceVisual-Inner.cmd",
+        "Scripts/Check-RGLHitpointDistanceLive.py",
+        "Scripts/Capture-RGLHitpointDistanceRViz.mjs",
+        "Docs/PROJECT_STATUS.md",
+        "Docs/PhysicalModels/noise/02_noise_core-concepts.md",
+        "Docs/PhysicalModels/noise/04_noise_integrated-implementation-plan.md",
+        "Docs/PhysicalModels/noise/progress.json",
+        "Docs/PhysicalModels/noise/stage-records/N-HPD-PROTOTYPE.md",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLNoise/RGLHitpointDistanceThreeCaseVisual.inl",
+        "Scripts/Check-RGLHitpointDistanceThreeCaseLive.py",
+        "Scripts/Run-RGLHitpointDistanceThreeCaseVisual.ps1",
+        "Scripts/Run-RGLHitpointDistanceThreeCaseVisual-Inner.cmd",
+        "Scripts/Make-RGLHitpointDistanceThreeCaseMedia.py"
+      ],
+      "blocker": "Exportable screenshot of actual RViz2 viewports and per-frame media QA were not produced. Three live RViz2 windows were visually inspected via CUA; the saved GIF is explicitly PIE offscreen, not an RViz capture.",
+      "remaining": [
+        "Full N-02/operational/native statistics gate; scoped pure 3-seed/minimum-sample calculation evidence is separately passed in N-HPD-CALC",
+        "10-sensor fixture and production adapter",
+        "native/CPU and independent/integrated A/B, performance",
+        "No Sim-to-Real claim",
+        "Exportable actual RViz viewport screenshots/GIF and frame-by-frame media QA",
+        "Angular-hitpoint native API exists in pinned header and DLL exports; implement its native comparison harness. Earlier unavailable metadata was incorrect; no runtime/performance verdict from static availability."
+      ],
+      "documentation": {
+        "path": "Docs/PhysicalModels/noise/stage-records/N-HPD-PROTOTYPE.md",
+        "coreConcepts": "Noise 02 §4.2-4.3: hitpoint rotation then signed range noise; return-specific deterministic key",
+        "design": "pure FRGLPhysicalHit snapshots; SensorLocal cm <-> internal m; Angular-hitpoint rotates P-O and syncs direction/range; Distance follows the post-hitpoint radial direction and updates XYZ + signed distance",
+        "troubleshooting": "Unreal command automation run after sandbox-limited attempt produced no report; external ROS checker held PIE until capture-complete marker; RViz UI screenshot unavailable after interrupted computer-use turn; three-case runner first used invalid hyphenated ROS topic segments, then short-lived per-frame publishers which disappeared before DDS discovery; corrected to underscore topic IDs and persistent publisher graphs. Approved run passed live receipts, but screenshot export remained unavailable.",
+        "testResults": "Editor build passed; 2 unit contract tests passed; transient offscreen PIE passed 1/1 with 363 real RGL hits; ROS2 Jazzy checker passed 4 topics x 5 messages, fields/frame/ray-index/XYZ/distance match; RViz startup/OpenGL4.6 logged but viewport capture blocked; Distance-only three-case PIE/RGL test passed 1/1, 4 sensors x 561 rays, 363 hits/sensor; ROS2 checker passed 12/12 direct topics x 5 messages with map frame, finite fields and unique local ray IDs. Three RViz2 windows were launched and visually inspected via CUA. Saved triptych/GIF uses PIE render-targets, not RViz viewport captures; screenshot export/media QA remain incomplete.",
+        "commitRationale": "No commit: this is a partial prototype and full N-02/statistical/integration gates remain; extensive pre-existing worktree changes are preserved."
+      },
+      "evidence": [
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-HPD-PROTOTYPE.md",
+          "scope": "integration",
+          "claim": "actual transient PIE RGL hits were CPU-postprocessed and published on four ROS2 topics; subscriber field and point correspondence passed",
+          "runId": "manual-run",
+          "rawPath": "Artifacts/NoiseVisuals/manual-run"
+        },
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-HPD-PROTOTYPE.md",
+          "scope": "distance_three_case_live_visual",
+          "claim": "three Distance execution topologies; automation 1/1; 12 direct ROS2 topics x 5 messages, 363 points/topic, map frame and finite XYZ/distance/local-ray validation; live RViz windows inspected via CUA; exported RViz screenshot absent; no statistics/performance verdict",
+          "runId": "hpd-threecase-20261030-04",
+          "rawPath": "Artifacts/NoiseVisuals/hpd-threecase-20261030-04"
+        },
+        {
+          "path": "Plugins/RGLUnreal/Source/ThirdParty/RGL/include/rgl/api/core.h",
+          "scope": "static_api_availability_correction",
+          "claim": "rgl_node_gaussian_noise_angular_hitpoint declared at line 1140 and present in bundled DLL PE exports; API absence claim corrected, comparison harness remains unimplemented",
+          "runId": null,
+          "rawPath": null
+        }
+      ],
+      "tests": [
+        {
+          "id": "N-HPD-BUILD",
+          "title": "GPEditor build",
+          "state": "passed",
+          "implemented": true,
+          "command": "Build.bat GPEditor Win64 Development -Project=GP.uproject -NoHotReloadFromIDE -NoUBA",
+          "environment": "UE5.8 Win64, D3D12, RGL0.21",
+          "passCriteria": "build succeeded",
+          "failCriteria": "compile failure",
+          "tolerance": "not applicable",
+          "runId": "manual-run",
+          "rawPath": "Artifacts/NoiseVisuals/manual-run/build.log"
+        },
+        {
+          "id": "N-HPD-UT",
+          "title": "Hitpoint/Distance calculation contracts",
+          "state": "passed",
+          "implemented": true,
+          "command": "UnrealEditor-Cmd.exe GP.uproject -NullRHI -ExecCmds=\"Automation RunTests RGL.Noise.HitpointDistance\"",
+          "environment": "UE5.8 Win64 editor automation",
+          "passCriteria": "2 tests passed, 0 failed",
+          "failCriteria": "any contract test fails",
+          "tolerance": "identity exact; geometry assertions test-local",
+          "runId": "manual-run",
+          "rawPath": "Artifacts/NoiseVisuals/manual-run/unit-automation/index.json"
+        },
+        {
+          "id": "N-HPD-PIE",
+          "title": "Actual RGL plane and CPU visualization fixture",
+          "state": "passed",
+          "implemented": true,
+          "command": "UnrealEditor-Cmd.exe GP.uproject -RenderOffscreen -d3d12 -ExecCmds=\"Automation RunTests RGL.Noise.HitpointDistance.VisualPIE\"",
+          "environment": "UE5.8 D3D12 RTX 4070 Laptop, RGL0.21/CUDA12.8",
+          "passCriteria": "transient PIE acquires hit and saves four modes/render targets",
+          "failCriteria": "RGL fixture, capture or save failure",
+          "tolerance": "application only; no distribution/perf verdict",
+          "runId": "manual-run",
+          "rawPath": "Artifacts/NoiseVisuals/manual-run/automation/index.json"
+        },
+        {
+          "id": "N-HPD-ROS",
+          "title": "ROS2 PointCloud2 live correspondence",
+          "state": "passed",
+          "implemented": true,
+          "command": "Check-RGLHitpointDistanceLive.py --raw Artifacts/NoiseVisuals/manual-run",
+          "environment": "ROS2 Jazzy, rmw_fastrtps_cpp, domain42",
+          "passCriteria": "four topics >=5 each; frame/fields/count/rays/XYZ/distance correspond",
+          "failCriteria": "missing topic, mapping or point mismatch",
+          "tolerance": "2e-5m point/distance; exact ray-index set",
+          "runId": "manual-run",
+          "rawPath": "Artifacts/NoiseVisuals/manual-run/live-pcd-check.json"
+        },
+        {
+          "id": "N-HPD-RVIZ",
+          "title": "RViz viewport visual confirmation",
+          "state": "blocked",
+          "implemented": true,
+          "command": "launch RViz2 with four mode-specific configurations",
+          "environment": "ROS2 Jazzy / OpenGL 4.6 startup logged",
+          "passCriteria": "capture the four actual RViz viewports with visible cloud",
+          "failCriteria": "no screenshot or unusable display",
+          "tolerance": "not applicable",
+          "runId": "manual-run",
+          "rawPath": "Artifacts/NoiseVisuals/manual-run/*-rviz-manual.stderr.log"
+        },
+        {
+          "id": "N-HPD-DISTANCE-3CASE",
+          "title": "Distance individual API / unified common API / unified CPU preprocessing live visual topology",
+          "state": "passed",
+          "implemented": true,
+          "command": "Scripts/Run-RGLHitpointDistanceThreeCaseVisual.ps1 -RunId hpd-threecase-20261030-04; CUA inspect 3 actual RViz2 windows",
+          "environment": "UE5.8 D3D12 offscreen PIE, RGL0.21.0, ROS2 Jazzy rmw_fastrtps_cpp domain42",
+          "passCriteria": "automation 1/1; 4 sensors x 561 rays; 363 hits/sensor; checker 12/12 direct topics x >=5 messages with map frame, required fields, finite XYZ/distance, unique local ray IDs; three RViz2 windows show enabled sensor displays",
+          "failCriteria": "automation failure, missing/malformed topic receipt, invalid field values or no RViz windows",
+          "tolerance": "receipt exact ray uniqueness and count; finite numeric fields; visual only",
+          "runId": "hpd-threecase-20261030-04",
+          "rawPath": "Artifacts/NoiseVisuals/hpd-threecase-20261030-04"
+        },
+        {
+          "id": "N-HPD-RVIZ-EXPORT",
+          "title": "Exportable RViz viewport media and frame QA",
+          "state": "blocked",
+          "implemented": true,
+          "command": "Capture-RGLHitpointDistanceRViz.mjs via initialized CUA screen-capture provider",
+          "environment": "ROS2 Jazzy direct live PIE topics",
+          "passCriteria": "save actual viewport screenshots and verify live point-cloud visibility/frame refresh; connect files to run manifest",
+          "failCriteria": "missing screenshot file, stale frame or empty viewport",
+          "tolerance": "not applicable",
+          "runId": "hpd-threecase-20261030-04",
+          "rawPath": "Artifacts/NoiseVisuals/hpd-threecase-20261030-04/rviz-capture.json"
+        }
+      ]
+    },
+    {
+      "id": "N-HPD-CALC",
+      "title": "Hitpoint/Distance 순수 계산 계약·분포 검증",
+      "status": "[검증]",
+      "owner": "main / Noise sequential calculation work",
+      "dependsOn": [
+        "N-HPD-PROTOTYPE"
+      ],
+      "preconditions": [
+        "Previously fixed pure hitpoint/distance contract; full N-01 not approved by this scoped stage"
+      ],
+      "outputs": [
+        "zero-range exact bypass fix",
+        "key/axis/worker/invalid contract tests",
+        "96 distribution cells with raw audit"
+      ],
+      "allowedPaths": [
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLNoisePreprocessor.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLNoise/RGLHitNoiseCalculationTests.cpp",
+        "Docs/PhysicalModels/noise",
+        "Docs/PROJECT_STATUS.md",
+        "Docs/PROJECT_ROADMAP.md"
+      ],
+      "blocker": null,
+      "remaining": [
+        "Full N-01/N-02 runtime contract and GUID lifecycle checks",
+        "Production adapter and actual compact/return remapping",
+        "10-sensor actual scene, native A/B and performance",
+        "RViz screenshot export/media QA remains blocked in N-HPD-PROTOTYPE"
+      ],
+      "documentation": {
+        "path": "Docs/PhysicalModels/noise/stage-records/N-HPD-CALC.md",
+        "coreConcepts": "01/02 pure angular-hitpoint then signed distance; protocol 7.2-7.6",
+        "design": "LE v1 full key, zero-input bypass, independent component rotation and signed geometry audit",
+        "troubleshooting": "Sandbox returned exit 0 without reports; approved Unreal run produced real reports. Prior quoting/CIM failures retained.",
+        "testResults": "Editor/Game builds passed; new 2/2, existing 4/4, final contract 1/1; raw audit passed 96 cells, 240000 angular pairs and 480000 distance outputs",
+        "commitRationale": "No commit: broader pending stages and pre-existing changes remain; scoped evidence preserved"
+      },
+      "evidence": [
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-HPD-CALC.md",
+          "scope": "pure_calculation",
+          "claim": "zero-range bypass fixed; frozen full-width hit keys, worker replay, single-axis/mean-only rotation, 96 distribution cells and signed output geometry passed; no native/production/visual verdict",
+          "runId": "hpd-calculation-20261030-01",
+          "rawPath": "Artifacts/NoisePrototype/hpd-calculation-20261030-01"
+        }
+      ],
+      "tests": [
+        {
+          "id": "N-HPD-CALC-BUILD",
+          "title": "Editor/Game builds",
+          "state": "passed",
+          "implemented": true,
+          "command": "See Docs/PhysicalModels/noise/stage-records/N-HPD-CALC.md",
+          "environment": "UE5.8.3 Win64; pure snapshots / NullRHI; no timing verdict",
+          "passCriteria": "All scoped checks passed",
+          "failCriteria": "Any scoped check fails",
+          "tolerance": "mean <=.05 sigma; std relative error <=5%; abs(r)<=.05; geometry <1e-5m; identity exact",
+          "runId": "hpd-calculation-20261030-01",
+          "rawPath": "Artifacts/NoisePrototype/hpd-calculation-20261030-01/editor-contract-build.log"
+        },
+        {
+          "id": "N-HPD-CALC-CONTRACT",
+          "title": "Frozen keys, zero/axis/mean-only/worker boundaries",
+          "state": "passed",
+          "implemented": true,
+          "command": "See Docs/PhysicalModels/noise/stage-records/N-HPD-CALC.md",
+          "environment": "UE5.8.3 Win64; pure snapshots / NullRHI; no timing verdict",
+          "passCriteria": "All scoped checks passed",
+          "failCriteria": "Any scoped check fails",
+          "tolerance": "mean <=.05 sigma; std relative error <=5%; abs(r)<=.05; geometry <1e-5m; identity exact",
+          "runId": "hpd-calculation-20261030-01",
+          "rawPath": "Artifacts/NoisePrototype/hpd-calculation-20261030-01/final-contract/automation/index.json"
+        },
+        {
+          "id": "N-HPD-CALC-DISTRIBUTION",
+          "title": "96 distribution cells",
+          "state": "passed",
+          "implemented": true,
+          "command": "See Docs/PhysicalModels/noise/stage-records/N-HPD-CALC.md",
+          "environment": "UE5.8.3 Win64; pure snapshots / NullRHI; no timing verdict",
+          "passCriteria": "All scoped checks passed",
+          "failCriteria": "Any scoped check fails",
+          "tolerance": "mean <=.05 sigma; std relative error <=5%; abs(r)<=.05; geometry <1e-5m; identity exact",
+          "runId": "hpd-calculation-20261030-01",
+          "rawPath": "Artifacts/NoisePrototype/hpd-calculation-20261030-01/automation/index.json"
+        },
+        {
+          "id": "N-HPD-CALC-REGRESSION",
+          "title": "Existing four calculation regressions",
+          "state": "passed",
+          "implemented": true,
+          "command": "See Docs/PhysicalModels/noise/stage-records/N-HPD-CALC.md",
+          "environment": "UE5.8.3 Win64; pure snapshots / NullRHI; no timing verdict",
+          "passCriteria": "All scoped checks passed",
+          "failCriteria": "Any scoped check fails",
+          "tolerance": "mean <=.05 sigma; std relative error <=5%; abs(r)<=.05; geometry <1e-5m; identity exact",
+          "runId": "hpd-calculation-20261030-01",
+          "rawPath": "Artifacts/NoisePrototype/hpd-calculation-20261030-01/regression/automation/index.json"
+        },
+        {
+          "id": "N-HPD-CALC-RAW",
+          "title": "Independent raw recomputation",
+          "state": "passed",
+          "implemented": true,
+          "command": "See Docs/PhysicalModels/noise/stage-records/N-HPD-CALC.md",
+          "environment": "UE5.8.3 Win64; pure snapshots / NullRHI; no timing verdict",
+          "passCriteria": "All scoped checks passed",
+          "failCriteria": "Any scoped check fails",
+          "tolerance": "mean <=.05 sigma; std relative error <=5%; abs(r)<=.05; geometry <1e-5m; identity exact",
+          "runId": "hpd-calculation-20261030-01",
+          "rawPath": "Artifacts/NoisePrototype/hpd-calculation-20261030-01/independent-analysis.json"
+        }
+      ]
+    },
+    {
+      "id": "N-HPD-RUNTIME",
+      "title": "통합 비동기 Hitpoint/Distance 연결 및 4조건 증분 측정",
+      "status": "[측정]",
+      "owner": "main / common adapter and Noise sequential work",
+      "dependsOn": [
+        "N-HPD-CALC"
+      ],
+      "preconditions": [
+        "Pure helper contract evidence exists; full N-01/N-03 cross-path/return contracts not closed by this scoped stage"
+      ],
+      "outputs": [
+        "Production unified worker post-hit CPU routes, default disabled",
+        "4/10 actual async functional and direct ROS validation",
+        "24 phase keep/recreate ablation raw data",
+        "Actual RViz16 PNG and 4/10 comparison PNG/GIF/MP4 QA"
+      ],
+      "allowedPaths": [
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLCaptureRuntime.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLCaptureRuntime.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLSensorManagerSubsystem.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLSensorManagerSubsystem.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLidarSensorComponent.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLidarSensorComponent.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLUnifiedLidarSubsystem.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLUnifiedLidarSubsystem.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLUnifiedLidarSettings.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLPhysicalFeatureTypes.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLNoisePreprocessor.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLNoisePreprocessor.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLNoise/RGLRuntimeNoiseTests.inl",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLNoise/RGLHitpointRuntime.inl",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLNoise/RGLAngularRayNoisePIETests.cpp",
+        "Config/DefaultRGLUnified.ini",
+        "Scripts/Run-RGLHitpointRuntime.ps1",
+        "Scripts/Check-RGLHitpointRuntime.py",
+        "Scripts/Analyze-RGLHitpointRuntime.py",
+        "Scripts/Run-RGLHitpointRuntimeLive.ps1",
+        "Scripts/Monitor-RGLGpu.py",
+        "Docs/PhysicalModels/noise",
+        "Docs/SENSOR_MODEL_IMPLEMENTATION_PLAN.md",
+        "Docs/EXPERIMENT_PROTOCOL.md",
+        "Docs/PROJECT_STATUS.md",
+        "Docs/PROJECT_ROADMAP.md"
+      ],
+      "blocker": null,
+      "remaining": [
+        "Independent CPU post-hit adapter and full I-C/U-C comparison",
+        "Actual return slot/sample mapping for non-FIRST policies",
+        "Native Angular-hitpoint/Distance origin equivalence and API A/B",
+        "Original three-path visual gates, ray density/sensor-count sweep, full Noise/Sim-to-Real"
+      ],
+      "documentation": {
+        "path": "Docs/PhysicalModels/noise/stage-records/N-HPD-RUNTIME.md",
+        "coreConcepts": "01/02: compact then hitpoint rotation then signed Distance; immutable per-sensor key and local cm/internal m",
+        "design": "GT snapshots and RAY_IDX owner sidecar; worker CPU outside native mutex; capture time restored before publish; FIRST only; suppress native Distance effect on CPU output",
+        "troubleshooting": "Restore SceneTime after unlocked CPU window; visual -01 missed late captures, repeated -02 with automated screenshot loop; existing ffmpeg used after imageio missing",
+        "testResults": "Editor/Game passed; functional1/1 and regression6/6; performance12+12 phases passed with direct receipts; normal72000 completed/0fail/0drop, warmup40drop retained; actual RViz16PNG and media QA passed",
+        "commitRationale": "Requested unified FIRST ablation scope completed and measured; no commit because broader pre-existing worktree and module gates remain"
+      },
+      "evidence": [
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-HPD-RUNTIME.md",
+          "scope": "build",
+          "claim": "Final Editor/Game build passed in the scoped unified FIRST workload",
+          "runId": "hpd-runtime-20261030-01",
+          "rawPath": "Artifacts/NoiseRuntime/hpd-runtime-20261030-01/editor-final-build.log"
+        },
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-HPD-RUNTIME.md",
+          "scope": "functional",
+          "claim": "4/10 async geometry and direct receipt passed in the scoped unified FIRST workload",
+          "runId": "hpd-runtime-functional-20261030-02",
+          "rawPath": "Artifacts/NoiseRuntime/hpd-runtime-functional-20261030-02/automation/index.json"
+        },
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-HPD-RUNTIME.md",
+          "scope": "regression",
+          "claim": "Existing execution/Noise six regressions passed in the scoped unified FIRST workload",
+          "runId": "hpd-runtime-regression-20261030-02",
+          "rawPath": "Artifacts/NoiseRuntime/hpd-runtime-regression-20261030-02/automation/index.json"
+        },
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-HPD-RUNTIME.md",
+          "scope": "keep",
+          "claim": "4 cases x 3 repeats same World passed in the scoped unified FIRST workload",
+          "runId": "hpd-runtime-keep-20261030-01",
+          "rawPath": "Artifacts/NoiseRuntime/hpd-runtime-keep-20261030-01/capture-metrics.csv"
+        },
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-HPD-RUNTIME.md",
+          "scope": "recreate",
+          "claim": "4 cases x 3 repeats recreated Worlds passed in the scoped unified FIRST workload",
+          "runId": "hpd-runtime-recreate-20261030-01",
+          "rawPath": "Artifacts/NoiseRuntime/hpd-runtime-recreate-20261030-01/capture-metrics.csv"
+        },
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-HPD-RUNTIME.md",
+          "scope": "analysis",
+          "claim": "Independent metric/source/sequence audit passed in the scoped unified FIRST workload",
+          "runId": "hpd-runtime-20261030-01",
+          "rawPath": "Artifacts/NoiseRuntime/hpd-runtime-20261030-01/final-audit.json"
+        },
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-HPD-RUNTIME.md",
+          "scope": "visual",
+          "claim": "Actual RViz4/10 four-case screen/media QA passed in the scoped unified FIRST workload",
+          "runId": "hpd-runtime-live-20261030-02",
+          "rawPath": "Artifacts/NoiseRuntime/hpd-runtime-live-20261030-02/media-qa.json"
+        }
+      ],
+      "tests": [
+        {
+          "id": "N-HPD-RT-BUILD",
+          "title": "Final Editor/Game build",
+          "state": "passed",
+          "implemented": true,
+          "command": "See Docs/PhysicalModels/noise/stage-records/N-HPD-RUNTIME.md",
+          "environment": "UE5.8.3 Win64 / NullRHI PIE; RTX4070 / ROS2 Jazzy; visual separate from performance",
+          "passCriteria": "Scoped run and linked receipt/audit/QA passed",
+          "failCriteria": "Any scoped check fails",
+          "tolerance": "geometry <=1mm, Off exact; 10s warmup/30s x3; OFF ablation has no native-equivalence performance verdict",
+          "runId": "hpd-runtime-20261030-01",
+          "rawPath": "Artifacts/NoiseRuntime/hpd-runtime-20261030-01/editor-final-build.log"
+        },
+        {
+          "id": "N-HPD-RT-FUNCTIONAL",
+          "title": "4/10 async geometry and direct receipt",
+          "state": "passed",
+          "implemented": true,
+          "command": "See Docs/PhysicalModels/noise/stage-records/N-HPD-RUNTIME.md",
+          "environment": "UE5.8.3 Win64 / NullRHI PIE; RTX4070 / ROS2 Jazzy; visual separate from performance",
+          "passCriteria": "Scoped run and linked receipt/audit/QA passed",
+          "failCriteria": "Any scoped check fails",
+          "tolerance": "geometry <=1mm, Off exact; 10s warmup/30s x3; OFF ablation has no native-equivalence performance verdict",
+          "runId": "hpd-runtime-functional-20261030-02",
+          "rawPath": "Artifacts/NoiseRuntime/hpd-runtime-functional-20261030-02/automation/index.json"
+        },
+        {
+          "id": "N-HPD-RT-REGRESSION",
+          "title": "Existing execution/Noise six regressions",
+          "state": "passed",
+          "implemented": true,
+          "command": "See Docs/PhysicalModels/noise/stage-records/N-HPD-RUNTIME.md",
+          "environment": "UE5.8.3 Win64 / NullRHI PIE; RTX4070 / ROS2 Jazzy; visual separate from performance",
+          "passCriteria": "Scoped run and linked receipt/audit/QA passed",
+          "failCriteria": "Any scoped check fails",
+          "tolerance": "geometry <=1mm, Off exact; 10s warmup/30s x3; OFF ablation has no native-equivalence performance verdict",
+          "runId": "hpd-runtime-regression-20261030-02",
+          "rawPath": "Artifacts/NoiseRuntime/hpd-runtime-regression-20261030-02/automation/index.json"
+        },
+        {
+          "id": "N-HPD-RT-KEEP",
+          "title": "4 cases x 3 repeats same World",
+          "state": "passed",
+          "implemented": true,
+          "command": "See Docs/PhysicalModels/noise/stage-records/N-HPD-RUNTIME.md",
+          "environment": "UE5.8.3 Win64 / NullRHI PIE; RTX4070 / ROS2 Jazzy; visual separate from performance",
+          "passCriteria": "Scoped run and linked receipt/audit/QA passed",
+          "failCriteria": "Any scoped check fails",
+          "tolerance": "geometry <=1mm, Off exact; 10s warmup/30s x3; OFF ablation has no native-equivalence performance verdict",
+          "runId": "hpd-runtime-keep-20261030-01",
+          "rawPath": "Artifacts/NoiseRuntime/hpd-runtime-keep-20261030-01/capture-metrics.csv"
+        },
+        {
+          "id": "N-HPD-RT-RECREATE",
+          "title": "4 cases x 3 repeats recreated Worlds",
+          "state": "passed",
+          "implemented": true,
+          "command": "See Docs/PhysicalModels/noise/stage-records/N-HPD-RUNTIME.md",
+          "environment": "UE5.8.3 Win64 / NullRHI PIE; RTX4070 / ROS2 Jazzy; visual separate from performance",
+          "passCriteria": "Scoped run and linked receipt/audit/QA passed",
+          "failCriteria": "Any scoped check fails",
+          "tolerance": "geometry <=1mm, Off exact; 10s warmup/30s x3; OFF ablation has no native-equivalence performance verdict",
+          "runId": "hpd-runtime-recreate-20261030-01",
+          "rawPath": "Artifacts/NoiseRuntime/hpd-runtime-recreate-20261030-01/capture-metrics.csv"
+        },
+        {
+          "id": "N-HPD-RT-ANALYSIS",
+          "title": "Independent metric/source/sequence audit",
+          "state": "passed",
+          "implemented": true,
+          "command": "See Docs/PhysicalModels/noise/stage-records/N-HPD-RUNTIME.md",
+          "environment": "UE5.8.3 Win64 / NullRHI PIE; RTX4070 / ROS2 Jazzy; visual separate from performance",
+          "passCriteria": "Scoped run and linked receipt/audit/QA passed",
+          "failCriteria": "Any scoped check fails",
+          "tolerance": "geometry <=1mm, Off exact; 10s warmup/30s x3; OFF ablation has no native-equivalence performance verdict",
+          "runId": "hpd-runtime-20261030-01",
+          "rawPath": "Artifacts/NoiseRuntime/hpd-runtime-20261030-01/final-audit.json"
+        },
+        {
+          "id": "N-HPD-RT-VISUAL",
+          "title": "Actual RViz4/10 four-case screen/media QA",
+          "state": "passed",
+          "implemented": true,
+          "command": "See Docs/PhysicalModels/noise/stage-records/N-HPD-RUNTIME.md",
+          "environment": "UE5.8.3 Win64 / NullRHI PIE; RTX4070 / ROS2 Jazzy; visual separate from performance",
+          "passCriteria": "Scoped run and linked receipt/audit/QA passed",
+          "failCriteria": "Any scoped check fails",
+          "tolerance": "geometry <=1mm, Off exact; 10s warmup/30s x3; OFF ablation has no native-equivalence performance verdict",
+          "runId": "hpd-runtime-live-20261030-02",
+          "rawPath": "Artifacts/NoiseRuntime/hpd-runtime-live-20261030-02/media-qa.json"
+        }
+      ]
+    },
+    {
+      "id": "N-API-RAY-ACCURACY",
+      "title": "Pinned API 재현성 및 Angular-ray 결합 정확도",
+      "status": "[검증]",
+      "owner": "main / Noise analysis and test harness",
+      "dependsOn": [
+        "N-HPD-RUNTIME"
+      ],
+      "preconditions": [
+        "Normal positive synchronized hit domain and existing1mm/5%/N10000/repeat3 contracts"
+      ],
+      "outputs": [
+        "native DLL direct geometry/distribution/policy comparisons",
+        "actual native proper graph vs unified CPU, legacy graph diagnostic",
+        "actual4/10 combined8-condition independent trace reference and original ray raw"
+      ],
+      "allowedPaths": [
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLNoise",
+        "Scripts/Run-RGLHitpointRuntime.ps1",
+        "Scripts/Analyze-RGLNativeNoiseParity.py",
+        "Scripts/Analyze-RGLRayCombinedAccuracy.py",
+        "Docs/PhysicalModels/noise",
+        "Docs/PROJECT_STATUS.md",
+        "Docs/PROJECT_ROADMAP.md",
+        "Docs/EXPERIMENT_PROTOCOL.md"
+      ],
+      "blocker": null,
+      "remaining": [
+        "Native/CPU bitwise RNG equivalence not promised",
+        "Combined8-condition performance awaits GPU idle",
+        "Actual independent production CPU post-hit adapter and non-FIRST return metadata",
+        "Custom nonzero emitted ray origin and full3-path media/module gates",
+        "No real-sensor Sim-to-Real verdict"
+      ],
+      "documentation": {
+        "path": "Docs/PhysicalModels/noise/stage-records/N-API-RAY-ACCURACY.md",
+        "coreConcepts": "API model/field parity vs distribution vs zero/invalid policy; separate intended ray-noise displacement from reproduction error",
+        "design": "Direct pinned DLL API calls; transform-preserving sensor reference; actual unified vs independently traced identical canonical rays plus shared CPU reference",
+        "troubleshooting": "MSVC Sigma shadow fixed; missing upstream ENTITY yield field fixed; initial native geometry failure preserved; GPU performance idle gate failed and user will notify after finishing GPU work",
+        "testResults": "Editor/Game builds passed; NativeParity3/3, SceneNativeGeometry1/1, CombinedAccuracy1/1 and direct ROS32 phases, regression6/6; API/combined independent raw analysis passed",
+        "commitRationale": "Accuracy scope achieved with source snapshots and linked raw; no commit because larger pending work and performance remain"
+      },
+      "tests": [
+        {
+          "id": "N-API-RAY-API",
+          "title": "Direct native API geometry/distribution/policies",
+          "state": "passed",
+          "implemented": true,
+          "command": "See Docs/PhysicalModels/noise/stage-records/N-API-RAY-ACCURACY.md",
+          "environment": "UE5.8.3 Win64, pinned RGL0.21.0, CUDA12.8, FIRST, no timing verdict",
+          "passCriteria": "Scoped geometry/distribution/key/receipt checks passed",
+          "failCriteria": "Any scoped check fails",
+          "tolerance": "normal geometry1mm; distribution mean.05sigma/std5%, N10000 x3; exact CPU reference/ray pose; policy diagnostics excluded from normal parity",
+          "runId": "noise-native-parity-20261030-02",
+          "rawPath": "Artifacts/NoiseRuntime/noise-native-parity-20261030-02/automation/index.json"
+        },
+        {
+          "id": "N-API-RAY-SCENE",
+          "title": "Correct-transform native graph and legacy diagnostic",
+          "state": "passed",
+          "implemented": true,
+          "command": "See Docs/PhysicalModels/noise/stage-records/N-API-RAY-ACCURACY.md",
+          "environment": "UE5.8.3 Win64, pinned RGL0.21.0, CUDA12.8, FIRST, no timing verdict",
+          "passCriteria": "Scoped geometry/distribution/key/receipt checks passed",
+          "failCriteria": "Any scoped check fails",
+          "tolerance": "normal geometry1mm; distribution mean.05sigma/std5%, N10000 x3; exact CPU reference/ray pose; policy diagnostics excluded from normal parity",
+          "runId": "noise-combined-native-geometry-20261030-02",
+          "rawPath": "Artifacts/NoiseRuntime/noise-combined-native-geometry-20261030-02/automation/index.json"
+        },
+        {
+          "id": "N-API-RAY-COMBINED",
+          "title": "Actual4/10 combined8-condition accuracy",
+          "state": "passed",
+          "implemented": true,
+          "command": "See Docs/PhysicalModels/noise/stage-records/N-API-RAY-ACCURACY.md",
+          "environment": "UE5.8.3 Win64, pinned RGL0.21.0, CUDA12.8, FIRST, no timing verdict",
+          "passCriteria": "Scoped geometry/distribution/key/receipt checks passed",
+          "failCriteria": "Any scoped check fails",
+          "tolerance": "normal geometry1mm; distribution mean.05sigma/std5%, N10000 x3; exact CPU reference/ray pose; policy diagnostics excluded from normal parity",
+          "runId": "noise-combined-accuracy-20261030-01",
+          "rawPath": "Artifacts/NoiseRuntime/noise-combined-accuracy-20261030-01/automation/index.json"
+        },
+        {
+          "id": "N-API-RAY-REG",
+          "title": "Existing six regressions",
+          "state": "passed",
+          "implemented": true,
+          "command": "See Docs/PhysicalModels/noise/stage-records/N-API-RAY-ACCURACY.md",
+          "environment": "UE5.8.3 Win64, pinned RGL0.21.0, CUDA12.8, FIRST, no timing verdict",
+          "passCriteria": "Scoped geometry/distribution/key/receipt checks passed",
+          "failCriteria": "Any scoped check fails",
+          "tolerance": "normal geometry1mm; distribution mean.05sigma/std5%, N10000 x3; exact CPU reference/ray pose; policy diagnostics excluded from normal parity",
+          "runId": "noise-ray-matrix-regression-20261030-01",
+          "rawPath": "Artifacts/NoiseRuntime/noise-ray-matrix-regression-20261030-01/automation/index.json"
+        },
+        {
+          "id": "N-API-RAY-BUILD",
+          "title": "Editor/Game build",
+          "state": "passed",
+          "implemented": true,
+          "command": "See Docs/PhysicalModels/noise/stage-records/N-API-RAY-ACCURACY.md",
+          "environment": "UE5.8.3 Win64, pinned RGL0.21.0, CUDA12.8, FIRST, no timing verdict",
+          "passCriteria": "Scoped geometry/distribution/key/receipt checks passed",
+          "failCriteria": "Any scoped check fails",
+          "tolerance": "normal geometry1mm; distribution mean.05sigma/std5%, N10000 x3; exact CPU reference/ray pose; policy diagnostics excluded from normal parity",
+          "runId": "noise-api-ray-20261030-01",
+          "rawPath": "Artifacts/NoiseRuntime/noise-api-ray-20261030-01/editor-accuracy-build.log"
+        },
+        {
+          "id": "N-API-RAY-ANALYSIS",
+          "title": "Native and combined independent raw audit",
+          "state": "passed",
+          "implemented": true,
+          "command": "See Docs/PhysicalModels/noise/stage-records/N-API-RAY-ACCURACY.md",
+          "environment": "UE5.8.3 Win64, pinned RGL0.21.0, CUDA12.8, FIRST, no timing verdict",
+          "passCriteria": "Scoped geometry/distribution/key/receipt checks passed",
+          "failCriteria": "Any scoped check fails",
+          "tolerance": "normal geometry1mm; distribution mean.05sigma/std5%, N10000 x3; exact CPU reference/ray pose; policy diagnostics excluded from normal parity",
+          "runId": "noise-api-ray-20261030-01",
+          "rawPath": "Artifacts/NoiseRuntime/noise-api-ray-20261030-01/combined-analysis-v2/analysis.json"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-API-RAY-ACCURACY.md",
+          "scope": "api",
+          "claim": "Direct native API geometry/distribution/policies passed within documented scope",
+          "runId": "noise-native-parity-20261030-02",
+          "rawPath": "Artifacts/NoiseRuntime/noise-native-parity-20261030-02/automation/index.json"
+        },
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-API-RAY-ACCURACY.md",
+          "scope": "scene",
+          "claim": "Correct-transform native graph and legacy diagnostic passed within documented scope",
+          "runId": "noise-combined-native-geometry-20261030-02",
+          "rawPath": "Artifacts/NoiseRuntime/noise-combined-native-geometry-20261030-02/automation/index.json"
+        },
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-API-RAY-ACCURACY.md",
+          "scope": "combined",
+          "claim": "Actual4/10 combined8-condition accuracy passed within documented scope",
+          "runId": "noise-combined-accuracy-20261030-01",
+          "rawPath": "Artifacts/NoiseRuntime/noise-combined-accuracy-20261030-01/automation/index.json"
+        },
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-API-RAY-ACCURACY.md",
+          "scope": "reg",
+          "claim": "Existing six regressions passed within documented scope",
+          "runId": "noise-ray-matrix-regression-20261030-01",
+          "rawPath": "Artifacts/NoiseRuntime/noise-ray-matrix-regression-20261030-01/automation/index.json"
+        },
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-API-RAY-ACCURACY.md",
+          "scope": "build",
+          "claim": "Editor/Game build passed within documented scope",
+          "runId": "noise-api-ray-20261030-01",
+          "rawPath": "Artifacts/NoiseRuntime/noise-api-ray-20261030-01/editor-accuracy-build.log"
+        },
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-API-RAY-ACCURACY.md",
+          "scope": "analysis",
+          "claim": "Native and combined independent raw audit passed within documented scope",
+          "runId": "noise-api-ray-20261030-01",
+          "rawPath": "Artifacts/NoiseRuntime/noise-api-ray-20261030-01/combined-analysis-v2/analysis.json"
+        }
+      ]
+    },
+    {
+      "id": "N-AR-HPD-MATRIX",
+      "title": "Angular-ray OFF/ON × post4조건 성능",
+      "status": "[측정]",
+      "owner": "main / shared benchmark",
+      "dependsOn": [
+        "N-API-RAY-ACCURACY"
+      ],
+      "preconditions": [
+        "GPU idle max5% over10 samples",
+        "Actual8-case accuracy validated"
+      ],
+      "outputs": [
+        "Opt-in8-case keep/recreate benchmark and analysis harness"
+      ],
+      "allowedPaths": [
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLNoise/RGLHitpointRuntime.inl",
+        "Scripts/Run-RGLHitpointRuntime.ps1",
+        "Scripts/Analyze-RGLNoiseRayMatrix.py",
+        "Docs/PhysicalModels/noise",
+        "Docs/EXPERIMENT_PROTOCOL.md"
+      ],
+      "remaining": [
+        "native API 동등 입력 성능 및 운영 independent CPU adapter는 별도 단계",
+        "non-FIRST/high-density/Sim-to-Real 미검증"
+      ],
+      "documentation": {
+        "path": "Docs/PhysicalModels/noise/stage-records/N-AR-HPD-MATRIX.md",
+        "coreConcepts": "Separate AR GT preparation overhead, worker post cost, and end-to-end latency",
+        "design": "New8-case controls under same static Scene; normal10s+30s x3 in two World modes; no past-run baseline substitution",
+        "troubleshooting": "Branch/stash interruption, staged artifact Git CPU saturation and Chrome GPU contamination retained; fresh complete runs after readiness",
+        "testResults": "48 phases; automation and direct ROS receipt passed; source/World/key integrity passed; all CPU condition measured x3 per World",
+        "commitRationale": "This matrix stage is measured; unrelated pending stages remain unchanged and are not overridden"
+      },
+      "tests": [
+        {
+          "id": "N-MATRIX-GPU-IDLE",
+          "title": "10s GPU idle prerequisite",
+          "state": "passed",
+          "implemented": true,
+          "command": "Run-RGLHitpointRuntime.ps1 -RayMatrix",
+          "environment": "RTX4070 Laptop; UE5.8.3 NullRHI/CUDA12.8/RGL0.21/Jazzy/domain42; manifest/telemetry recorded",
+          "passCriteria": "10 samples maximum utilization<=5%",
+          "failCriteria": "Any prerequisite maximum above5%; failed earlier trials retained separately",
+          "tolerance": "max5%",
+          "runId": "noise-ray-matrix-keep-20261030-09, noise-ray-matrix-recreate-20261030-02",
+          "rawPath": "Artifacts/NoiseRuntime/noise-ray-matrix-20261030-final/final-audit.json"
+        },
+        {
+          "id": "N-MATRIX-KEEP",
+          "title": "8 cases x3 same World",
+          "state": "passed",
+          "implemented": true,
+          "command": "Run-RGLHitpointRuntime.ps1 -Mode keep -RayMatrix",
+          "environment": "RTX4070 Laptop; UE5.8.3 NullRHI/CUDA12.8/RGL0.21/Jazzy/domain42; manifest/telemetry recorded",
+          "passCriteria": "24 completed measured phases with raw/receipt/audit",
+          "failCriteria": "No valid measured data",
+          "tolerance": "10s warmup+30s x3",
+          "runId": "noise-ray-matrix-keep-20261030-09",
+          "rawPath": "Artifacts/NoiseRuntime/noise-ray-matrix-keep-20261030-09"
+        },
+        {
+          "id": "N-MATRIX-RECREATE",
+          "title": "8 cases x3 recreated World",
+          "state": "passed",
+          "implemented": true,
+          "command": "Run-RGLHitpointRuntime.ps1 -Mode recreate -RayMatrix",
+          "environment": "RTX4070 Laptop; UE5.8.3 NullRHI/CUDA12.8/RGL0.21/Jazzy/domain42; manifest/telemetry recorded",
+          "passCriteria": "24 completed measured phases with raw/receipt/audit",
+          "failCriteria": "No valid measured data",
+          "tolerance": "10s warmup+30s x3",
+          "runId": "noise-ray-matrix-recreate-20261030-02",
+          "rawPath": "Artifacts/NoiseRuntime/noise-ray-matrix-recreate-20261030-02"
+        },
+        {
+          "id": "N-MATRIX-ALL-CPU",
+          "title": "Angular-ray + Angular-hitpoint + Distance CPU 모두 활성 최종 성능",
+          "state": "passed",
+          "implemented": true,
+          "command": "Run-RGLHitpointRuntime.ps1 -RayMatrix: ray1_both",
+          "environment": "same fixed10 sensors/1224rays/10Hz; A/B/C/Off3/3/3/1; two World modes",
+          "passCriteria": "3 complete measured repeats per World with direct original topics and raw prepare/postprocess/latency/drop statistics",
+          "failCriteria": "missing repeat, invalid receipt or source drift",
+          "tolerance": "10s warmup+30s measured x3; CPU ablation, not API +10% gate",
+          "runId": "noise-ray-matrix-keep-20261030-09, noise-ray-matrix-recreate-20261030-02",
+          "rawPath": "Artifacts/NoiseRuntime/noise-ray-matrix-20261030-final/final-audit.json"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-AR-HPD-MATRIX.md",
+          "scope": "environmental_blocker",
+          "claim": "No performance launched: GPU95-98%; user will notify after finishing GPU work",
+          "runId": "noise-ray-matrix-keep-20261030-01",
+          "rawPath": "Artifacts/NoiseRuntime/noise-ray-matrix-keep-20261030-01"
+        },
+        {
+          "path": "Docs/PhysicalModels/noise/stage-records/N-AR-HPD-MATRIX.md",
+          "scope": "measured_cpu_matrix",
+          "claim": "48 full phases with direct original topic receipt; all-three CPU condition and paired effects measured",
+          "runId": "noise-ray-matrix-keep-20261030-09, noise-ray-matrix-recreate-20261030-02",
+          "rawPath": "Artifacts/NoiseRuntime/noise-ray-matrix-20261030-final/analysis"
         }
       ]
     }
