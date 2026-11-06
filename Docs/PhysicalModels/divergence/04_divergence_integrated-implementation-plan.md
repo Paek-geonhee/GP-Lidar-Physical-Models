@@ -1,5 +1,47 @@
 # Divergence 통합 구현 계획
 
+## DVG-MESH-CONE-01 — 타원 빔 교차와 조준점 선택 [계획]
+
+목표는 센서별 빔 영역을 삼각형 메쉬와 직접 대조하고, 소수의 조준점으로도 리턴 정책에 필요한 표면을 얼마나 잘 발견하는지 확인하는 것이다. 기존 2번의 캐시된 mesh-local BVH, capture snapshot, RGL 보조 광선 배치, 리턴 선택과 원 ray 추적 경계를 활용한다. [현재 2번 구현과 문헌 비교](03_divergence_literature-summary.md), [기존 병목과 검증 기록](../../Reports/DIVERGENCE_RETEST_12_2026-11-01.md).
+
+| 채택 범위 | 논문에서 가져올 부분 | GP에서 구현할 단위 |
+| --- | --- | --- |
+| **A. 검색 비용 분리** | Assarsson·Möller (2000) §3.4의 AABB–평면 검사와 부모→자식 평면 마스크. [원문](https://www.cse.chalmers.se/~uffe/vfc_bbox.pdf) | 현재 16각형 빔의 평면을 원 ray마다 한 번 구성한다. 각 노드에서 AABB가 평면의 바깥이면 기각하고, 완전히 안쪽이면 자식 마스크에서 그 평면을 지운다. 잎의 삼각형 인덱스 정렬, 기존 clipping 및 정점 평균을 유지해 조준점과 제출 순서를 비교한다. |
+| **B. 교차와 조준점의 핵심 알고리즘** | Emre·Kanak·Steinberg (2025) §3.1.1–3.1.4의 원뿔–평면·모서리·삼각형 교차. [원문](https://onlinelibrary.wiley.com/doi/full/10.1111/cgf.70230) | 삼각형의 정점, 모서리와 빔 경계의 교차, 삼각형 안에 들어오는 원뿔–평면 교차의 축 깊이 극점을 사용해 조준 후보를 만든다. 순수 CPU 계산을 기존 `FRGLMeshGuided::Propose`의 표적 생성 경계에 비교용으로 연결한다. 타원 경계의 점을 보존하도록 B의 조기 기각은 타원을 모두 포함하는 **외접** 평면을 쓴다. |
+| **C. 부분 가림 연구** | Heckbert·Hanrahan (1984) §2의 투영 다각형 가시 영역 계산. [원문](https://my.eng.utah.edu/~cs6965/papers/p119-heckbert.pdf) | B의 LAST가 부분 가림 fixture에서 후면을 놓치면 조사한다. 앞·뒷판의 겹치는 방향과 해당 방향의 거리 순서를 계산해, 뒤쪽 표면 중 드러난 부분에서 목표점을 고른다. 먼저 정답이 알려진 두 표면에서 효과와 비용을 분리한다. |
+
+**구현 경계.** A는 기존과 같은 내접 16각형을 쓰는 성능 비교다. 기존 BVH의 mesh-local AABB와 비교할 수 있도록 빔 평면을 entity마다 한 번 mesh-local로 변환한다. 월드 좌표가 `p_world=M·p_local+t`이면 월드 평면 `n·p_world+d≥0`은 local에서 `Mᵀn·p_local+(n·t+d)≥0`이다. 경계에 걸친 상자는 하위 검사로 넘긴다. B는 빔 형상과 조준 규칙을 바꾸는 품질 비교다. A의 순수 효과는 기존 방식과 같은 한도로 재고, B의 조준점 효과는 기존·신규 모두 동일 한도로 비교한 뒤 보조 광선 최대 1개 조건을 별도로 검사한다. 첫 통합 대상은 현재 중심 hit의 entity다. 이후 중심 miss 및 다른 entity가 원인인 누락은 같은 Scene snapshot에서 entity bounds 검색을 확대하는 별도 실험으로 다룬다.
+
+**B의 좌표와 순위.** H/V는 전각이며 `a=tan(H/2)`, `b=tan(V/2)`를 사용한다. 빔 좌표 `(x,y,z)`에서 `z>0`이고 `(x/a)²+(y/b)²≤z²`인 표면점이 조준 후보가 된다. 두 전각이 0이면 기존 중심 경로를 사용한다. 논문의 축 깊이 `z`는 후보 계산에 쓰고, 조준점의 센서 원점 기준 거리 `r=|P−O|`로 범위와 FIRST/LAST 우선순위를 판정한다. 축 깊이로 거리를 예비 제한할 때 타원 전체를 포함하는 `r_min/sqrt(1+max(a²,b²)) ≤ z ≤ r_max`를 사용할 수 있다. 극점 하나가 거리 범위를 벗어나면 같은 삼각형 내 거리 경계 교차나 다른 유효점을 별도로 확인한다. 모드별 조준 순위와 동률 규칙은 시험 전에 고정한다.
+
+선택한 세계 좌표 조준점(cm)과 mesh 세대·원 삼각형 인덱스를 보조 sample sidecar에 기록한다. 기존 RGL 배치에 조준 방향을 제출하고 실제 hit의 entity·거리(m)·좌표를 회수한다. 리턴 선택은 실제 중심/보조 hit를 사용한다. 가려진 표면을 겨냥했다면 실제로 앞에서 맞은 hit가 기록된다. Strongest와 dual은 후보별 신호·출력 계약과 별도 검증을 따른다. [데이터 및 Scene 계약](../../SENSOR_MODEL_IMPLEMENTATION_PLAN.md).
+
+| 순서 | 통과 근거 |
+| --- | --- |
+| 1. A의 출력 보존 | 같은 입력·예산에서 조준한 삼각형, 순서, 방향 및 실제 hit 일치를 확인한다. 얇은 경계와 비균일 scale을 포함해 유효 후보가 기각되지 않는지 검사한다. node/leaf 방문, clipping 진입, 후보 생성 시간은 따로 기록한다. |
+| 2. B의 순수 교차 | 빔 안 정점, 모서리 교차, 모든 정점이 빔 밖인 큰 면, 접선, 공유 모서리, `H≠V`, near/far 경계와 zero를 검사한다. 해석 답이 있는 fixture에서 교차 존재·점의 표면 귀속·방향과 거리 조건을 확인한다. |
+| 3. RGL 교차와 후보 예산 | 중심 hit, 중심 miss, 다른 entity, 삼각분할 변경 및 완전·부분 가림을 구분한다. 기존 2번과 B의 의도 표면 적중률, FIRST/LAST의 표면·거리 차이, 조준 실패 사유를 기록한다. Native는 호환성 비교로 쓰고, 단순 fixture의 해석 답과 오프라인 고밀도 ray는 별도 품질 참조로 쓴다. |
+| 4. 통합 비용 | 관련 Editor/Game 빌드와 기능 회귀를 마치고 4센서 기능·원본 수신을 확인한다. 유효한 후보만 10센서 동일 조건에 확대한다. 후보 수, 실제 보조 ray 수, query 요청~회수, 전체 지연·처리량·drop을 기존 2번·zero·직접 Native와 비교한다. [실험 프로토콜](../../EXPERIMENT_PROTOCOL.md) |
+
+후속 결정은 A에서 보존성과 비용을, B에서 동일 보조 광선 예산의 표면 선택 품질과 전체 비용을 각각 확인한 뒤 내린다. C는 B에서 부분 가림이 주요 실패 원인으로 남는 경우에만 비용을 잰다. 개선 판정·수치 허용오차·실행 예산은 측정 전에 고정한다. [단계 상태](progress.json).
+
+## DVG-NATIVE-OPT-01 — 고정 링 CPU 최적화
+
+[측정·한정 검증] [단계 기록](stage-records/DVG-NATIVE-OPT-01.md)과 progress로 capture-local 각도 pattern 재사용·고정 링의 adaptive 인덱스 생략을 추적한다. Native bit/기하 계약·빌드/회귀 후 동일 조건 단일 반복을 수행하고 원래 성능·coverage gate를 유지한다.
+
+
+기능14/14·4센서 readiness 후 두 World의 유효1회를 측정했다. [전후 수치·검증·남은 한계](../../Reports/DIVERGENCE_NATIVE_OPT_2026-11-01.md).
+
+## DVG-SERVICE-TIMING — 사용자 정의 GPU 서비스 계측
+
+[측정·한정 검증] 기존 알고리즘을 유지하고 main 공통 계측·CSV·분할 회계 검증을 확장한다. [단계 기록](stage-records/DVG-SERVICE-TIMING.md)과 progress의 같은 ID로 Editor/Game, 회귀, 1→2 직렬·두 World 각1회 상세 측정과 원본 ROS를 추적한다. 정식3반복 gate·전체 모듈 완료와 구분한다.
+
+[새 단일 반복 결과·계측 경계·원시 자료](../../Reports/DIVERGENCE_SERVICE_TIMING_2026-11-01.md). 이전 성능·coverage 미달 및 전체 모듈 미완료는 유지한다.
+
+## DVG-COLOCATED-04의 한정 범위 — 2026-11-01
+
+[단계 기록](stage-records/DVG-COLOCATED-04.md)과 progress의 같은 ID로 동일 pose·ray·Noise OFF,4센서의0.05/0.15/0.5°/Off 및 FIRST/LAST 기능·원본 ROS·반복 재현성을 추적한다. 기존 모델을 변경하지 않는 제어 fixture이며 사용자 요청에 따라4센서에 한정한다. 다음 완료 조건은 전체 live/그룹별 산출물 게이트 복구와 메쉬 후보 coverage의 보강·대응 검증이다. 이번 결과로 기존 S1–S6 또는 전체 모듈을 완료 처리하지 않는다.
+
 **[공통 시각화 규약 — 2026-10-27, 신규 실행별 적용]** 무렌더링 실제 PIE에서 개별 RGL·통합 RGL·통합 전처리 3케이스×4센서의 유효성을 먼저 확인하고, 같은 profile을 10센서 실제 씬으로 확대해 시각 자료를 확보한다. live ROS 2 수신 확인 후 RViz2를 직접 구독하며 replay하지 않는다. [공통 규약 §10](../../PARALLEL_DEVELOPMENT_CONVENTION.md#10-물리-특성-시각화-검증-규약)과 [실험 프로토콜 §3.5](../../EXPERIMENT_PROTOCOL.md#35-공통-시각화-검증-4센서에서-10센서로-확대-계획-규약-확정-실행별-검증-필요)의 실행/산출물·게이트를 따르며 기존 stage/test 상태는 이 문서 추가로 변경하지 않는다.
 
 - 상태: [계획]
@@ -193,3 +235,8 @@ PROJECT_STATUS는 Divergence 보조 ray/candidate/remap을 미검증으로 기�
 각 논문 카드에는 원문 위치(확보본의 PDF 쪽·절·식), 기존 `01/02`의 반영 절, 설계 해석, 직접 가져오지 않은 알고리즘·수치, 남은 공백을 기록했다. 시험 ID는 `progress.json`에 이미 있는 식별자를 사용하며 실제 Automation 등록·실행 여부와 구분한다. 논문이 해당 시험을 정의하거나 통과를 보장한다는 의미가 아니다.
 
 **근거 경계:** Morozov·Hofton은 현재 주제 동기 수준의 인용이며 정량 알고리즘 채택은 [보류]다. 타원 반축 식·center index 0·sidecar·RGL return enum·tie-break는 프로젝트 또는 RGL 계약이다. stratified sampling의 일반 원리는 논문이 아닌 PBRT 기술서에서 참조했다. LESS의 Gaussian 에너지 가중치·scattering·waveform 구현이나 성능 수치는 채택하지 않았다.
+# main 소유 통합 작업 추가 — 2026-11-01
+
+`DVG-MAIN-01` [구현]: 세 variant를 main 공통 snapshot/실제 query/sidecar/선택/publish 경로에 연결하고 단계별 검증한다. [구현 기록](stage-records/DVG-MAIN-01.md)의 제한과 실행 결과를 기준으로 삼는다. 기존 S1–S6 완료를 대체하지 않으며 테스트 순서는 1→2→3이다.
+
+`DVG-RETEST-12` [측정·부분 검증]: 방안1·2의 Noise OFF 전체 성능과 direct Native RGL 발산을 비교했다. 두 World×3반복의 기록·수신은 통과했고 성능/coverage 목표는 미달했다. [조건·수치·한계](../../Reports/DIVERGENCE_RETEST_12_2026-11-01.md)를 따른다. Noise 결합은 사용자 요청으로 생략했으며 전체 모듈 완료는 아니다. [새 비교 경로·담당 지시](stage-records/DVG-RETEST-12.md)를 따르며, 이 재시험은 1→2 직렬이고 3번은 제외한다. 이전1→2→3은 완료된 기능 세션 이력으로 보존한다.
