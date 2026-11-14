@@ -1,0 +1,434 @@
+{
+  "runId": "dvg-cone-prerequisite-cross-20261114-01-contract-0-try2",
+  "commonMask": 0,
+  "coneMask": 0,
+  "selectedReturnsVsNative": {
+    "legacy": [
+      {
+        "fixture": "plane_2tri",
+        "policy": "FIRST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190001,
+        "cpuRangeM": 10.0,
+        "nativeRangeM": 10.0
+      },
+      {
+        "fixture": "plane_2tri",
+        "policy": "LAST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190001,
+        "cpuRangeM": 10.0000019,
+        "nativeRangeM": 10.0000086
+      },
+      {
+        "fixture": "center_miss",
+        "policy": "FIRST",
+        "cpuHit": false,
+        "nativeHit": true,
+        "cpuEntity": null,
+        "nativeEntity": 190001,
+        "cpuRangeM": null,
+        "nativeRangeM": 10.0000038
+      },
+      {
+        "fixture": "center_miss",
+        "policy": "LAST",
+        "cpuHit": false,
+        "nativeHit": true,
+        "cpuEntity": null,
+        "nativeEntity": 190001,
+        "cpuRangeM": null,
+        "nativeRangeM": 10.0000038
+      },
+      {
+        "fixture": "plane_128tri",
+        "policy": "FIRST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190001,
+        "cpuRangeM": 10.0,
+        "nativeRangeM": 10.0
+      },
+      {
+        "fixture": "plane_128tri",
+        "policy": "LAST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190001,
+        "cpuRangeM": 10.0000048,
+        "nativeRangeM": 10.0000086
+      },
+      {
+        "fixture": "reverse_scaled_rotated",
+        "policy": "FIRST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190001,
+        "cpuRangeM": 9.99653149,
+        "nativeRangeM": 9.99531174
+      },
+      {
+        "fixture": "reverse_scaled_rotated",
+        "policy": "LAST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190001,
+        "cpuRangeM": 10.0034819,
+        "nativeRangeM": 10.004775
+      },
+      {
+        "fixture": "two_entities",
+        "policy": "FIRST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190001,
+        "cpuRangeM": 10.0,
+        "nativeRangeM": 10.0
+      },
+      {
+        "fixture": "two_entities",
+        "policy": "LAST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190002,
+        "cpuRangeM": 10.0000019,
+        "nativeRangeM": 12.0000105
+      },
+      {
+        "fixture": "empty_scene",
+        "policy": "FIRST",
+        "cpuHit": false,
+        "nativeHit": false,
+        "cpuEntity": null,
+        "nativeEntity": null,
+        "cpuRangeM": null,
+        "nativeRangeM": null
+      },
+      {
+        "fixture": "empty_scene",
+        "policy": "LAST",
+        "cpuHit": false,
+        "nativeHit": false,
+        "cpuEntity": null,
+        "nativeEntity": null,
+        "cpuRangeM": null,
+        "nativeRangeM": null
+      },
+      {
+        "fixture": "grazing",
+        "policy": "FIRST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190001,
+        "cpuRangeM": 9.95071125,
+        "nativeRangeM": 9.91213322
+      },
+      {
+        "fixture": "grazing",
+        "policy": "LAST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190001,
+        "cpuRangeM": 10.0495958,
+        "nativeRangeM": 10.0880394
+      }
+    ],
+    "frustum": [
+      {
+        "fixture": "plane_2tri",
+        "policy": "FIRST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190001,
+        "cpuRangeM": 10.0,
+        "nativeRangeM": 10.0
+      },
+      {
+        "fixture": "plane_2tri",
+        "policy": "LAST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190001,
+        "cpuRangeM": 10.0000019,
+        "nativeRangeM": 10.0000086
+      },
+      {
+        "fixture": "center_miss",
+        "policy": "FIRST",
+        "cpuHit": false,
+        "nativeHit": true,
+        "cpuEntity": null,
+        "nativeEntity": 190001,
+        "cpuRangeM": null,
+        "nativeRangeM": 10.0000038
+      },
+      {
+        "fixture": "center_miss",
+        "policy": "LAST",
+        "cpuHit": false,
+        "nativeHit": true,
+        "cpuEntity": null,
+        "nativeEntity": 190001,
+        "cpuRangeM": null,
+        "nativeRangeM": 10.0000038
+      },
+      {
+        "fixture": "plane_128tri",
+        "policy": "FIRST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190001,
+        "cpuRangeM": 10.0,
+        "nativeRangeM": 10.0
+      },
+      {
+        "fixture": "plane_128tri",
+        "policy": "LAST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190001,
+        "cpuRangeM": 10.0000048,
+        "nativeRangeM": 10.0000086
+      },
+      {
+        "fixture": "reverse_scaled_rotated",
+        "policy": "FIRST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190001,
+        "cpuRangeM": 9.99653149,
+        "nativeRangeM": 9.99531174
+      },
+      {
+        "fixture": "reverse_scaled_rotated",
+        "policy": "LAST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190001,
+        "cpuRangeM": 10.0034819,
+        "nativeRangeM": 10.004775
+      },
+      {
+        "fixture": "two_entities",
+        "policy": "FIRST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190001,
+        "cpuRangeM": 10.0,
+        "nativeRangeM": 10.0
+      },
+      {
+        "fixture": "two_entities",
+        "policy": "LAST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190002,
+        "cpuRangeM": 10.0000019,
+        "nativeRangeM": 12.0000105
+      },
+      {
+        "fixture": "empty_scene",
+        "policy": "FIRST",
+        "cpuHit": false,
+        "nativeHit": false,
+        "cpuEntity": null,
+        "nativeEntity": null,
+        "cpuRangeM": null,
+        "nativeRangeM": null
+      },
+      {
+        "fixture": "empty_scene",
+        "policy": "LAST",
+        "cpuHit": false,
+        "nativeHit": false,
+        "cpuEntity": null,
+        "nativeEntity": null,
+        "cpuRangeM": null,
+        "nativeRangeM": null
+      },
+      {
+        "fixture": "grazing",
+        "policy": "FIRST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190001,
+        "cpuRangeM": 9.95071125,
+        "nativeRangeM": 9.91213322
+      },
+      {
+        "fixture": "grazing",
+        "policy": "LAST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190001,
+        "cpuRangeM": 10.0495958,
+        "nativeRangeM": 10.0880394
+      }
+    ],
+    "cone": [
+      {
+        "fixture": "plane_2tri",
+        "policy": "FIRST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190001,
+        "cpuRangeM": 10.0,
+        "nativeRangeM": 10.0
+      },
+      {
+        "fixture": "plane_2tri",
+        "policy": "LAST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190001,
+        "cpuRangeM": 10.0000086,
+        "nativeRangeM": 10.0000086
+      },
+      {
+        "fixture": "center_miss",
+        "policy": "FIRST",
+        "cpuHit": false,
+        "nativeHit": true,
+        "cpuEntity": null,
+        "nativeEntity": 190001,
+        "cpuRangeM": null,
+        "nativeRangeM": 10.0000038
+      },
+      {
+        "fixture": "center_miss",
+        "policy": "LAST",
+        "cpuHit": false,
+        "nativeHit": true,
+        "cpuEntity": null,
+        "nativeEntity": 190001,
+        "cpuRangeM": null,
+        "nativeRangeM": 10.0000038
+      },
+      {
+        "fixture": "plane_128tri",
+        "policy": "FIRST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190001,
+        "cpuRangeM": 10.0,
+        "nativeRangeM": 10.0
+      },
+      {
+        "fixture": "plane_128tri",
+        "policy": "LAST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190001,
+        "cpuRangeM": 10.0000086,
+        "nativeRangeM": 10.0000086
+      },
+      {
+        "fixture": "reverse_scaled_rotated",
+        "policy": "FIRST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190001,
+        "cpuRangeM": 9.99524689,
+        "nativeRangeM": 9.99531174
+      },
+      {
+        "fixture": "reverse_scaled_rotated",
+        "policy": "LAST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190001,
+        "cpuRangeM": 10.004775,
+        "nativeRangeM": 10.004775
+      },
+      {
+        "fixture": "two_entities",
+        "policy": "FIRST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190001,
+        "cpuRangeM": 10.0,
+        "nativeRangeM": 10.0
+      },
+      {
+        "fixture": "two_entities",
+        "policy": "LAST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190002,
+        "cpuRangeM": 10.0000086,
+        "nativeRangeM": 12.0000105
+      },
+      {
+        "fixture": "empty_scene",
+        "policy": "FIRST",
+        "cpuHit": false,
+        "nativeHit": false,
+        "cpuEntity": null,
+        "nativeEntity": null,
+        "cpuRangeM": null,
+        "nativeRangeM": null
+      },
+      {
+        "fixture": "empty_scene",
+        "policy": "LAST",
+        "cpuHit": false,
+        "nativeHit": false,
+        "cpuEntity": null,
+        "nativeEntity": null,
+        "cpuRangeM": null,
+        "nativeRangeM": null
+      },
+      {
+        "fixture": "grazing",
+        "policy": "FIRST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190001,
+        "cpuRangeM": 9.98706436,
+        "nativeRangeM": 9.91213322
+      },
+      {
+        "fixture": "grazing",
+        "policy": "LAST",
+        "cpuHit": true,
+        "nativeHit": true,
+        "cpuEntity": 190001,
+        "nativeEntity": 190001,
+        "cpuRangeM": 10.0995111,
+        "nativeRangeM": 10.0880394
+      }
+    ]
+  },
+  "legacyFrustumSampleCsvExact": true
+}
