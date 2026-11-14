@@ -1,0 +1,1779 @@
+{
+  "cases": [
+    {
+      "fixture": "asymmetric_slanted",
+      "h": 0.6,
+      "v": 0.2,
+      "budget": 1,
+      "returnMode": "FIRST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 9.92577744,
+        "range": 9.92591381,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 9.92691326,
+        "range": 9.92691326,
+        "surface": true,
+        "errorMm": 0.9994499999983475,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 9.99999905,
+        "range": 9.99999905,
+        "surface": true,
+        "errorMm": 74.08523999999872,
+        "submitted": 2,
+        "hitSamples": 2
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 9.92577744,
+        "range": 9.92591381,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 2,
+        "hitSamples": 2
+      }
+    },
+    {
+      "fixture": "asymmetric_slanted",
+      "h": 0.6,
+      "v": 0.2,
+      "budget": 8,
+      "returnMode": "FIRST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 9.92577744,
+        "range": 9.92591381,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 9.92691326,
+        "range": 9.92691326,
+        "surface": true,
+        "errorMm": 0.9994499999983475,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 9.96037865,
+        "range": 9.96042061,
+        "surface": true,
+        "errorMm": 34.50679999999906,
+        "submitted": 7,
+        "hitSamples": 7
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 9.92577744,
+        "range": 9.92591381,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 7,
+        "hitSamples": 7
+      }
+    },
+    {
+      "fixture": "asymmetric_slanted",
+      "h": 0.6,
+      "v": 0.2,
+      "budget": 57,
+      "returnMode": "FIRST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 9.92577744,
+        "range": 9.92591381,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 9.92691326,
+        "range": 9.92691326,
+        "surface": true,
+        "errorMm": 0.9994499999983475,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 9.96037865,
+        "range": 9.96042061,
+        "surface": true,
+        "errorMm": 34.50679999999906,
+        "submitted": 7,
+        "hitSamples": 7
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 9.92577744,
+        "range": 9.92591381,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 7,
+        "hitSamples": 7
+      }
+    },
+    {
+      "fixture": "asymmetric_slanted",
+      "h": 0.6,
+      "v": 0.2,
+      "budget": 1,
+      "returnMode": "LAST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0753412,
+        "range": 10.0754795,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0754795,
+        "range": 10.0754795,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0046797,
+        "range": 10.0046873,
+        "surface": true,
+        "errorMm": -70.79219999999964,
+        "submitted": 2,
+        "hitSamples": 2
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0753412,
+        "range": 10.0754795,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 2,
+        "hitSamples": 2
+      }
+    },
+    {
+      "fixture": "asymmetric_slanted",
+      "h": 0.6,
+      "v": 0.2,
+      "budget": 8,
+      "returnMode": "LAST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0753412,
+        "range": 10.0754795,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0754795,
+        "range": 10.0754795,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0400991,
+        "range": 10.0401421,
+        "surface": true,
+        "errorMm": -35.33739999999952,
+        "submitted": 7,
+        "hitSamples": 7
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0753412,
+        "range": 10.0754795,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 7,
+        "hitSamples": 7
+      }
+    },
+    {
+      "fixture": "asymmetric_slanted",
+      "h": 0.6,
+      "v": 0.2,
+      "budget": 57,
+      "returnMode": "LAST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0753412,
+        "range": 10.0754795,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0754795,
+        "range": 10.0754795,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0400991,
+        "range": 10.0401421,
+        "surface": true,
+        "errorMm": -35.33739999999952,
+        "submitted": 7,
+        "hitSamples": 7
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0753412,
+        "range": 10.0754795,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 7,
+        "hitSamples": 7
+      }
+    },
+    {
+      "fixture": "asymmetric_slanted",
+      "h": 0.2,
+      "v": 0.6,
+      "budget": 1,
+      "returnMode": "FIRST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 9.9751358,
+        "range": 9.97515106,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 9.97549248,
+        "range": 9.97549248,
+        "surface": true,
+        "errorMm": 0.34141999999981465,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 9.99999905,
+        "range": 9.99999905,
+        "surface": true,
+        "errorMm": 24.847989999999598,
+        "submitted": 2,
+        "hitSamples": 2
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 9.9751358,
+        "range": 9.97515106,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 2,
+        "hitSamples": 2
+      }
+    },
+    {
+      "fixture": "asymmetric_slanted",
+      "h": 0.2,
+      "v": 0.6,
+      "budget": 8,
+      "returnMode": "FIRST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 9.9751358,
+        "range": 9.97515106,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 9.97549248,
+        "range": 9.97549248,
+        "surface": true,
+        "errorMm": 0.34141999999981465,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 9.98248482,
+        "range": 9.98249626,
+        "surface": true,
+        "errorMm": 7.345199999999608,
+        "submitted": 7,
+        "hitSamples": 7
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 9.9751358,
+        "range": 9.97515106,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 7,
+        "hitSamples": 7
+      }
+    },
+    {
+      "fixture": "asymmetric_slanted",
+      "h": 0.2,
+      "v": 0.6,
+      "budget": 57,
+      "returnMode": "FIRST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 9.9751358,
+        "range": 9.97515106,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 9.97549248,
+        "range": 9.97549248,
+        "surface": true,
+        "errorMm": 0.34141999999981465,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 9.98248482,
+        "range": 9.98249626,
+        "surface": true,
+        "errorMm": 7.345199999999608,
+        "submitted": 7,
+        "hitSamples": 7
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 9.9751358,
+        "range": 9.97515106,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 7,
+        "hitSamples": 7
+      }
+    },
+    {
+      "fixture": "asymmetric_slanted",
+      "h": 0.2,
+      "v": 0.6,
+      "budget": 1,
+      "returnMode": "LAST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0249872,
+        "range": 10.0250025,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0250025,
+        "range": 10.0250025,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0101461,
+        "range": 10.0102043,
+        "surface": true,
+        "errorMm": -14.79819999999954,
+        "submitted": 2,
+        "hitSamples": 2
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0249872,
+        "range": 10.0250025,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 2,
+        "hitSamples": 2
+      }
+    },
+    {
+      "fixture": "asymmetric_slanted",
+      "h": 0.2,
+      "v": 0.6,
+      "budget": 8,
+      "returnMode": "LAST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0249872,
+        "range": 10.0250025,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0250025,
+        "range": 10.0250025,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0175962,
+        "range": 10.0176077,
+        "surface": true,
+        "errorMm": -7.394800000000146,
+        "submitted": 7,
+        "hitSamples": 7
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0249872,
+        "range": 10.0250025,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 7,
+        "hitSamples": 7
+      }
+    },
+    {
+      "fixture": "asymmetric_slanted",
+      "h": 0.2,
+      "v": 0.6,
+      "budget": 57,
+      "returnMode": "LAST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0249872,
+        "range": 10.0250025,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0250025,
+        "range": 10.0250025,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0175962,
+        "range": 10.0176077,
+        "surface": true,
+        "errorMm": -7.394800000000146,
+        "submitted": 7,
+        "hitSamples": 7
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0249872,
+        "range": 10.0250025,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 7,
+        "hitSamples": 7
+      }
+    },
+    {
+      "fixture": "partial_same_entity",
+      "h": 0.6,
+      "v": 0.2,
+      "budget": 1,
+      "returnMode": "FIRST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 2,
+        "hitSamples": 2
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 2,
+        "hitSamples": 2
+      }
+    },
+    {
+      "fixture": "partial_same_entity",
+      "h": 0.6,
+      "v": 0.2,
+      "budget": 8,
+      "returnMode": "FIRST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 5,
+        "hitSamples": 5
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 5,
+        "hitSamples": 5
+      }
+    },
+    {
+      "fixture": "partial_same_entity",
+      "h": 0.6,
+      "v": 0.2,
+      "budget": 57,
+      "returnMode": "FIRST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 5,
+        "hitSamples": 5
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 5,
+        "hitSamples": 5
+      }
+    },
+    {
+      "fixture": "partial_same_entity",
+      "h": 0.6,
+      "v": 0.2,
+      "budget": 1,
+      "returnMode": "LAST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 11.999999,
+        "range": 12.000164,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 12.000164,
+        "range": 12.000164,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.000001,
+        "surface": false,
+        "errorMm": -2000.1630000000005,
+        "submitted": 2,
+        "hitSamples": 2
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 11.999999,
+        "range": 12.000164,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 2,
+        "hitSamples": 2
+      }
+    },
+    {
+      "fixture": "partial_same_entity",
+      "h": 0.6,
+      "v": 0.2,
+      "budget": 8,
+      "returnMode": "LAST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 11.999999,
+        "range": 12.000164,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 12.000164,
+        "range": 12.000164,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 12.0,
+        "range": 12.0000372,
+        "surface": true,
+        "errorMm": -0.12680000000031555,
+        "submitted": 5,
+        "hitSamples": 5
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 11.999999,
+        "range": 12.000164,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 5,
+        "hitSamples": 5
+      }
+    },
+    {
+      "fixture": "partial_same_entity",
+      "h": 0.6,
+      "v": 0.2,
+      "budget": 57,
+      "returnMode": "LAST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 11.999999,
+        "range": 12.000164,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 12.000164,
+        "range": 12.000164,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 12.0,
+        "range": 12.0000372,
+        "surface": true,
+        "errorMm": -0.12680000000031555,
+        "submitted": 5,
+        "hitSamples": 5
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 11.999999,
+        "range": 12.000164,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 5,
+        "hitSamples": 5
+      }
+    },
+    {
+      "fixture": "partial_same_entity",
+      "h": 0.2,
+      "v": 0.6,
+      "budget": 1,
+      "returnMode": "FIRST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 2,
+        "hitSamples": 2
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 2,
+        "hitSamples": 2
+      }
+    },
+    {
+      "fixture": "partial_same_entity",
+      "h": 0.2,
+      "v": 0.6,
+      "budget": 8,
+      "returnMode": "FIRST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 5,
+        "hitSamples": 5
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 5,
+        "hitSamples": 5
+      }
+    },
+    {
+      "fixture": "partial_same_entity",
+      "h": 0.2,
+      "v": 0.6,
+      "budget": 57,
+      "returnMode": "FIRST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 5,
+        "hitSamples": 5
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 5,
+        "hitSamples": 5
+      }
+    },
+    {
+      "fixture": "partial_same_entity",
+      "h": 0.2,
+      "v": 0.6,
+      "budget": 1,
+      "returnMode": "LAST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 12.000001,
+        "range": 12.0001316,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 12.0001211,
+        "range": 12.0001211,
+        "surface": true,
+        "errorMm": -0.010500000000135401,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.000001,
+        "surface": false,
+        "errorMm": -2000.1306000000004,
+        "submitted": 2,
+        "hitSamples": 2
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0001373,
+        "surface": false,
+        "errorMm": -1999.9942999999992,
+        "submitted": 2,
+        "hitSamples": 2
+      }
+    },
+    {
+      "fixture": "partial_same_entity",
+      "h": 0.2,
+      "v": 0.6,
+      "budget": 8,
+      "returnMode": "LAST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 12.000001,
+        "range": 12.0001316,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 12.0001211,
+        "range": 12.0001211,
+        "surface": true,
+        "errorMm": -0.010500000000135401,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0000315,
+        "surface": false,
+        "errorMm": -2000.1000999999992,
+        "submitted": 5,
+        "hitSamples": 5
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0001373,
+        "surface": false,
+        "errorMm": -1999.9942999999992,
+        "submitted": 5,
+        "hitSamples": 5
+      }
+    },
+    {
+      "fixture": "partial_same_entity",
+      "h": 0.2,
+      "v": 0.6,
+      "budget": 57,
+      "returnMode": "LAST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 12.000001,
+        "range": 12.0001316,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 12.0001211,
+        "range": 12.0001211,
+        "surface": true,
+        "errorMm": -0.010500000000135401,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0000315,
+        "surface": false,
+        "errorMm": -2000.1000999999992,
+        "submitted": 5,
+        "hitSamples": 5
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0001373,
+        "surface": false,
+        "errorMm": -1999.9942999999992,
+        "submitted": 5,
+        "hitSamples": 5
+      }
+    },
+    {
+      "fixture": "partial_separate_entities",
+      "h": 0.6,
+      "v": 0.2,
+      "budget": 1,
+      "returnMode": "FIRST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 2,
+        "hitSamples": 2
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 2,
+        "hitSamples": 2
+      }
+    },
+    {
+      "fixture": "partial_separate_entities",
+      "h": 0.6,
+      "v": 0.2,
+      "budget": 8,
+      "returnMode": "FIRST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 3,
+        "hitSamples": 3
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 3,
+        "hitSamples": 3
+      }
+    },
+    {
+      "fixture": "partial_separate_entities",
+      "h": 0.6,
+      "v": 0.2,
+      "budget": 57,
+      "returnMode": "FIRST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 3,
+        "hitSamples": 3
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 3,
+        "hitSamples": 3
+      }
+    },
+    {
+      "fixture": "partial_separate_entities",
+      "h": 0.6,
+      "v": 0.2,
+      "budget": 1,
+      "returnMode": "LAST",
+      "dense": {
+        "hit": true,
+        "entity": 190052,
+        "x": 11.999999,
+        "range": 12.000164,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190052,
+        "x": 12.000164,
+        "range": 12.000164,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.000001,
+        "surface": false,
+        "errorMm": -2000.1630000000005,
+        "submitted": 2,
+        "hitSamples": 2
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0000181,
+        "surface": false,
+        "errorMm": -2000.1458999999998,
+        "submitted": 2,
+        "hitSamples": 2
+      }
+    },
+    {
+      "fixture": "partial_separate_entities",
+      "h": 0.6,
+      "v": 0.2,
+      "budget": 8,
+      "returnMode": "LAST",
+      "dense": {
+        "hit": true,
+        "entity": 190052,
+        "x": 11.999999,
+        "range": 12.000164,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190052,
+        "x": 12.000164,
+        "range": 12.000164,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.000001,
+        "surface": false,
+        "errorMm": -2000.1630000000005,
+        "submitted": 3,
+        "hitSamples": 3
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190052,
+        "x": 12.0,
+        "range": 12.0000219,
+        "surface": true,
+        "errorMm": -0.1420999999997008,
+        "submitted": 3,
+        "hitSamples": 3
+      }
+    },
+    {
+      "fixture": "partial_separate_entities",
+      "h": 0.6,
+      "v": 0.2,
+      "budget": 57,
+      "returnMode": "LAST",
+      "dense": {
+        "hit": true,
+        "entity": 190052,
+        "x": 11.999999,
+        "range": 12.000164,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190052,
+        "x": 12.000164,
+        "range": 12.000164,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.000001,
+        "surface": false,
+        "errorMm": -2000.1630000000005,
+        "submitted": 3,
+        "hitSamples": 3
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190052,
+        "x": 12.0,
+        "range": 12.0000219,
+        "surface": true,
+        "errorMm": -0.1420999999997008,
+        "submitted": 3,
+        "hitSamples": 3
+      }
+    },
+    {
+      "fixture": "partial_separate_entities",
+      "h": 0.2,
+      "v": 0.6,
+      "budget": 1,
+      "returnMode": "FIRST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 2,
+        "hitSamples": 2
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 2,
+        "hitSamples": 2
+      }
+    },
+    {
+      "fixture": "partial_separate_entities",
+      "h": 0.2,
+      "v": 0.6,
+      "budget": 8,
+      "returnMode": "FIRST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 3,
+        "hitSamples": 3
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 3,
+        "hitSamples": 3
+      }
+    },
+    {
+      "fixture": "partial_separate_entities",
+      "h": 0.2,
+      "v": 0.6,
+      "budget": 57,
+      "returnMode": "FIRST",
+      "dense": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 3,
+        "hitSamples": 3
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 3,
+        "hitSamples": 3
+      }
+    },
+    {
+      "fixture": "partial_separate_entities",
+      "h": 0.2,
+      "v": 0.6,
+      "budget": 1,
+      "returnMode": "LAST",
+      "dense": {
+        "hit": true,
+        "entity": 190052,
+        "x": 12.000001,
+        "range": 12.0001316,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190052,
+        "x": 12.0001211,
+        "range": 12.0001211,
+        "surface": true,
+        "errorMm": -0.010500000000135401,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.000001,
+        "surface": false,
+        "errorMm": -2000.1306000000004,
+        "submitted": 2,
+        "hitSamples": 2
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0001373,
+        "surface": false,
+        "errorMm": -1999.9942999999992,
+        "submitted": 2,
+        "hitSamples": 2
+      }
+    },
+    {
+      "fixture": "partial_separate_entities",
+      "h": 0.2,
+      "v": 0.6,
+      "budget": 8,
+      "returnMode": "LAST",
+      "dense": {
+        "hit": true,
+        "entity": 190052,
+        "x": 12.000001,
+        "range": 12.0001316,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190052,
+        "x": 12.0001211,
+        "range": 12.0001211,
+        "surface": true,
+        "errorMm": -0.010500000000135401,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.000001,
+        "surface": false,
+        "errorMm": -2000.1306000000004,
+        "submitted": 3,
+        "hitSamples": 3
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0001373,
+        "surface": false,
+        "errorMm": -1999.9942999999992,
+        "submitted": 3,
+        "hitSamples": 3
+      }
+    },
+    {
+      "fixture": "partial_separate_entities",
+      "h": 0.2,
+      "v": 0.6,
+      "budget": 57,
+      "returnMode": "LAST",
+      "dense": {
+        "hit": true,
+        "entity": 190052,
+        "x": 12.000001,
+        "range": 12.0001316,
+        "surface": true,
+        "errorMm": 0.0,
+        "submitted": 31417,
+        "hitSamples": -1
+      },
+      "native": {
+        "hit": true,
+        "entity": 190052,
+        "x": 12.0001211,
+        "range": 12.0001211,
+        "surface": true,
+        "errorMm": -0.010500000000135401,
+        "submitted": -1,
+        "hitSamples": -1
+      },
+      "frustum": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.000001,
+        "surface": false,
+        "errorMm": -2000.1306000000004,
+        "submitted": 3,
+        "hitSamples": 3
+      },
+      "cone": {
+        "hit": true,
+        "entity": 190051,
+        "x": 10.0,
+        "range": 10.0001373,
+        "surface": false,
+        "errorMm": -1999.9942999999992,
+        "submitted": 3,
+        "hitSamples": 3
+      }
+    }
+  ],
+  "summary": [
+    {
+      "budget": 1,
+      "route": "frustum",
+      "cases": 12,
+      "hits": 12,
+      "surfaceMatches": 8,
+      "meanAbsMmOnCorrectSurface": 23.065453749999687,
+      "maxAbsMmOnCorrectSurface": 74.08523999999872
+    },
+    {
+      "budget": 1,
+      "route": "cone",
+      "cases": 12,
+      "hits": 12,
+      "surfaceMatches": 9,
+      "meanAbsMmOnCorrectSurface": 0.0,
+      "maxAbsMmOnCorrectSurface": 0.0
+    },
+    {
+      "budget": 1,
+      "route": "native",
+      "cases": 12,
+      "hits": 12,
+      "surfaceMatches": 12,
+      "meanAbsMmOnCorrectSurface": 0.11348916666653608,
+      "maxAbsMmOnCorrectSurface": 0.9994499999983475
+    },
+    {
+      "budget": 8,
+      "route": "frustum",
+      "cases": 12,
+      "hits": 12,
+      "surfaceMatches": 9,
+      "meanAbsMmOnCorrectSurface": 9.412333333333184,
+      "maxAbsMmOnCorrectSurface": 35.33739999999952
+    },
+    {
+      "budget": 8,
+      "route": "cone",
+      "cases": 12,
+      "hits": 12,
+      "surfaceMatches": 10,
+      "meanAbsMmOnCorrectSurface": 0.01420999999997008,
+      "maxAbsMmOnCorrectSurface": 0.1420999999997008
+    },
+    {
+      "budget": 8,
+      "route": "native",
+      "cases": 12,
+      "hits": 12,
+      "surfaceMatches": 12,
+      "meanAbsMmOnCorrectSurface": 0.11348916666653608,
+      "maxAbsMmOnCorrectSurface": 0.9994499999983475
+    },
+    {
+      "budget": 57,
+      "route": "frustum",
+      "cases": 12,
+      "hits": 12,
+      "surfaceMatches": 9,
+      "meanAbsMmOnCorrectSurface": 9.412333333333184,
+      "maxAbsMmOnCorrectSurface": 35.33739999999952
+    },
+    {
+      "budget": 57,
+      "route": "cone",
+      "cases": 12,
+      "hits": 12,
+      "surfaceMatches": 10,
+      "meanAbsMmOnCorrectSurface": 0.01420999999997008,
+      "maxAbsMmOnCorrectSurface": 0.1420999999997008
+    },
+    {
+      "budget": 57,
+      "route": "native",
+      "cases": 12,
+      "hits": 12,
+      "surfaceMatches": 12,
+      "meanAbsMmOnCorrectSurface": 0.11348916666653608,
+      "maxAbsMmOnCorrectSurface": 0.9994499999983475
+    }
+  ]
+}

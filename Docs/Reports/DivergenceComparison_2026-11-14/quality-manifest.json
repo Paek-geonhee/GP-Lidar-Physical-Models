@@ -1,0 +1,25 @@
+{
+  "editorModuleSha256": "019F01FD5A39AB57441DFA3E39A31C7037FFF42D5E3C7FC30FE284687C47F38C",
+  "nativeDllSha256": "2C2FB41E68381740747B5BB6AA37F6A8575998D881941CC0551C1679A9F69312",
+  "source": "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/MeshGuided/RGLMeshGuidedActualQueryTests.cpp",
+  "sourceSha256": "889CB33699615E915FAA0322C1BD64101E888778A4C073BB8892DB30F53EA84D",
+  "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 596.36",
+  "meshOptimization": 110,
+  "coneOptimization": 7,
+  "beamFullAnglesDegrees": [
+    {
+      "v": 0.2,
+      "h": 0.6
+    },
+    {
+      "v": 0.6,
+      "h": 0.2
+    }
+  ],
+  "supplementalLimits": [
+    1,
+    8,
+    57
+  ],
+  "startedAt": "2026-11-14T12:53:48.7562941+09:00"
+}
