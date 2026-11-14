@@ -313,17 +313,22 @@ def _path_matches_allowed(path: str, allowed: str) -> bool:
     return value == pattern or value.startswith(pattern + "/") or fnmatch.fnmatch(value, pattern)
 
 
-def _index_progress_reader(root: Path):
+def _index_progress_reader(root: Path, staged_paths: list[str]):
+    index_paths = {normalized_path(path): path for path in staged_paths}
+
     def read_index(path: str) -> str | None:
+        index_path = index_paths.get(normalized_path(path))
+        if index_path is None:
+            return None
         try:
             result = subprocess.run(
-                ["git", "-C", str(root), "show", f":{path}"],
+                ["git", "-C", str(root), "show", f":{index_path}"],
                 check=False,
                 capture_output=True,
-                text=True,
+                encoding="utf-8-sig",
                 timeout=3,
             )
-        except (OSError, subprocess.SubprocessError):
+        except (OSError, subprocess.SubprocessError, UnicodeError):
             return None
         return result.stdout if result.returncode == 0 else None
 
@@ -420,18 +425,18 @@ def commit_gate_violation(root: Path, command: str) -> str | None:
 def staged_commit_gate_violation(root: Path) -> str | None:
     try:
         result = subprocess.run(
-            ["git", "-C", str(root), "diff", "--cached", "--name-only", "--diff-filter=ACMRT"],
+            ["git", "-C", str(root), "diff", "--cached", "--name-only", "-z", "--diff-filter=ACMRT"],
             check=False,
             capture_output=True,
-            text=True,
+            encoding="utf-8",
             timeout=3,
         )
-    except (OSError, subprocess.SubprocessError):
+    except (OSError, subprocess.SubprocessError, UnicodeError):
         return "staged 파일 목록을 확인할 수 없어 단계 커밋 게이트를 통과할 수 없습니다."
     if result.returncode != 0:
         return "staged 파일 목록을 확인할 수 없어 단계 커밋 게이트를 통과할 수 없습니다."
-    staged_paths = [line.strip().replace("\\", "/") for line in result.stdout.splitlines() if line.strip()]
-    return stage_commit_violation(root, staged_paths, _index_progress_reader(root))
+    staged_paths = [path for path in result.stdout.split("\0") if path]
+    return stage_commit_violation(root, staged_paths, _index_progress_reader(root, staged_paths))
 
 
 def find_project_root(cwd: str | None) -> Path | None:

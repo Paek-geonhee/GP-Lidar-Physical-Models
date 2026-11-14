@@ -1,6 +1,7 @@
 import importlib.util
 import io
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -158,6 +159,48 @@ stage 구현과 검증 결과가 일치한다.
         source = "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLIntensityPreprocessor.cpp"
         violation = hook.stage_commit_violation(self.root, [source], lambda _path: None)
         self.assertIn("progress.json 갱신", violation)
+
+    def test_staged_commit_gate_reads_mixed_case_utf8_git_paths(self):
+        relative = {
+            "Plugins/RGLUnreal/Private/RGLDivergenceFixture.cpp": "// fixture",
+            "Docs/PhysicalModels/divergence/progress.json": json.dumps({
+                "stages": [{
+                    "id": "DVG-TEST",
+                    "status": "[검증]",
+                    "allowedPaths": ["Plugins/RGLUnreal/Private/RGLDivergenceFixture.cpp"],
+                    "tests": [{"id": "Fixture", "status": "passed"}],
+                    "documentation": {
+                        "path": "Docs/PhysicalModels/divergence/stage-records/DVG-TEST.md",
+                        "coreConcepts": "핵심 개념",
+                        "design": "설계",
+                        "troubleshooting": "트러블슈팅",
+                        "testResults": "자동화 테스트 결과",
+                        "commitRationale": "커밋 확정 근거",
+                    },
+                }],
+            }, ensure_ascii=False),
+            "Docs/PhysicalModels/divergence/stage-records/DVG-TEST.md": (
+                "## 핵심 개념과 설계\n입력과 출력을 보존하는 설계를 확인했다.\n\n"
+                "## 트러블슈팅\n같은 데이터를 사용해 재실행 조건을 확인했다.\n\n"
+                "## 자동화 테스트 결과\n모든 기능 회귀가 통과했다.\n\n"
+                "## 커밋 확정 근거\n검증 결과를 단계 기록에 연결했다.\n"
+            ),
+        }
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+        for path, content in relative.items():
+            target = self.root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(content, encoding="utf-8")
+        subprocess.run(["git", "add", "--", *relative], cwd=self.root, check=True)
+
+        self.assertIsNone(hook.staged_commit_gate_violation(self.root))
+
+        progress = "Docs/PhysicalModels/divergence/progress.json"
+        change = relative[progress].replace('"passed"', '"blocked"')
+        (self.root / progress).write_text(change, encoding="utf-8")
+        self.assertIsNone(hook.staged_commit_gate_violation(self.root))
+        subprocess.run(["git", "add", "--", progress], cwd=self.root, check=True)
+        self.assertIn("blocked", hook.staged_commit_gate_violation(self.root))
 
     def test_commit_command_detection_handles_worktree_selector(self):
         self.assertTrue(hook.is_git_commit_command("git commit -m implementation"))
