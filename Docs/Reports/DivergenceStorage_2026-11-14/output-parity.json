@@ -1,0 +1,75 @@
+{
+  "contracts": [
+    {
+      "passed": true,
+      "succeeded": 27,
+      "warnings": 0,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "passed": true,
+      "succeeded": 27,
+      "warnings": 0,
+      "failed": 0,
+      "exitCode": 0
+    }
+  ],
+  "fixtureSha256": {
+    "mesh-frustum-query.csv": "b8de36d03f6889a795a7fec77b4ae4710154d56989c98dd97fbb2cbd68eea517",
+    "mesh-frustum-samples.csv": "4532fdc7e89fa7d412a1dcf138b6f76ae495ae52752e1db8694804ea6dd478a7",
+    "mesh-cone-query.csv": "30b9fe1e7f343c60a3bff9a04e038d5cb173b64318bff87f39fc2dc587b11d9a",
+    "mesh-cone-samples.csv": "82aaecec665a9732d4ea5cd85a493ee26515b953e43f174f653048bf24b34068",
+    "quality.csv": "109b6cff7b5c39ba32278d653ee9a276f6b621963e6d2e06cfd9f90fb85cae5d"
+  },
+  "fixedGates": {
+    "cone": [
+      {
+        "runId": "dvg-storage-cross-20261114-01-cone-110-gate",
+        "rows": 4637,
+        "returns": "38f0faf1bc744de9a5c7ad6c2ff2bb6dd9f0022db3c04bac0b385998f98af2ab",
+        "ros": {
+          "/rgl/divergence/retest/v2/recreate_r0_route2/sensor_00/points": "77edc32322336d8f277c90ac2f9e974fc2084ed27602759567d90f39d619fd19",
+          "/rgl/divergence/retest/v2/recreate_r0_route2/sensor_01/points": "046c8f491b6d9f3602d256c6b46344dd65e7cd2d810a6b4485ed4e675a9fb83c",
+          "/rgl/divergence/retest/v2/recreate_r0_route2/sensor_02/points": "a27a19efc5e0a9064ad441b3d784ac7e4ff9ab23db26d8f678db4262bd89c1c0",
+          "/rgl/divergence/retest/v2/recreate_r0_route2/sensor_03/points": "29ef10fb2b729a14d6ac8410ff869f8e174ac03ce01896f0979e7a625ed7ea85"
+        }
+      },
+      {
+        "runId": "dvg-storage-cross-20261114-01-cone-238-gate",
+        "rows": 4637,
+        "returns": "38f0faf1bc744de9a5c7ad6c2ff2bb6dd9f0022db3c04bac0b385998f98af2ab",
+        "ros": {
+          "/rgl/divergence/retest/v2/recreate_r0_route2/sensor_00/points": "77edc32322336d8f277c90ac2f9e974fc2084ed27602759567d90f39d619fd19",
+          "/rgl/divergence/retest/v2/recreate_r0_route2/sensor_01/points": "046c8f491b6d9f3602d256c6b46344dd65e7cd2d810a6b4485ed4e675a9fb83c",
+          "/rgl/divergence/retest/v2/recreate_r0_route2/sensor_02/points": "a27a19efc5e0a9064ad441b3d784ac7e4ff9ab23db26d8f678db4262bd89c1c0",
+          "/rgl/divergence/retest/v2/recreate_r0_route2/sensor_03/points": "29ef10fb2b729a14d6ac8410ff869f8e174ac03ce01896f0979e7a625ed7ea85"
+        }
+      }
+    ],
+    "frustum": [
+      {
+        "runId": "dvg-storage-cross-20261114-01-frustum-110-gate",
+        "rows": 4637,
+        "returns": "65710f69593646a105722e6b7daf0c1b3420593f91a2805b86799d5980328e5e",
+        "ros": {
+          "/rgl/divergence/retest/v2/recreate_r0_route2/sensor_00/points": "706b5f8dad75a6b3fba49793d1cd0c8dced1c47fe00ace37dce9da8d26a8c0af",
+          "/rgl/divergence/retest/v2/recreate_r0_route2/sensor_01/points": "96e888c46ced1ad858c18197f126f627acf6661da1b901ed33cf8a05614d91d1",
+          "/rgl/divergence/retest/v2/recreate_r0_route2/sensor_02/points": "7fdef9c21e968f88426a9d813add13223925fae70d224239f6eef89295dfb43e",
+          "/rgl/divergence/retest/v2/recreate_r0_route2/sensor_03/points": "50b35db01bc77e85c7712c9015b992e23411bbfaea2668c7ecd88d85af72b866"
+        }
+      },
+      {
+        "runId": "dvg-storage-cross-20261114-01-frustum-238-gate",
+        "rows": 4637,
+        "returns": "65710f69593646a105722e6b7daf0c1b3420593f91a2805b86799d5980328e5e",
+        "ros": {
+          "/rgl/divergence/retest/v2/recreate_r0_route2/sensor_00/points": "706b5f8dad75a6b3fba49793d1cd0c8dced1c47fe00ace37dce9da8d26a8c0af",
+          "/rgl/divergence/retest/v2/recreate_r0_route2/sensor_01/points": "96e888c46ced1ad858c18197f126f627acf6661da1b901ed33cf8a05614d91d1",
+          "/rgl/divergence/retest/v2/recreate_r0_route2/sensor_02/points": "7fdef9c21e968f88426a9d813add13223925fae70d224239f6eef89295dfb43e",
+          "/rgl/divergence/retest/v2/recreate_r0_route2/sensor_03/points": "50b35db01bc77e85c7712c9015b992e23411bbfaea2668c7ecd88d85af72b866"
+        }
+      }
+    ]
+  }
+}
