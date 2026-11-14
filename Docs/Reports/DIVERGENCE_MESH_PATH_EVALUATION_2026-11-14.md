@@ -2,6 +2,8 @@
 
 기준 2026-11-14, main, 공통 최적화 마스크 110. 비교 대상은 EllipticalCone에 자체 최적화 세 가지를 켠 `all`과 FrustumMask `110`이다.
 
+측정 바이너리는 당시 main 작업 트리로 빌드했다. 문서와 측정 근거를 저장소에 보존했으며, 구현 소스 커밋은 동일 경로에 연결된 `DVG-MESH-STORAGE-01`, `DVG-MESH-OPT-01`, `DVG-MESH-CONE-01`의 미완료 검증과 선행 공통 코드의 커밋 범위를 해소한 뒤 진행한다. [단계 상태](../PhysicalModels/divergence/progress.json), [측정 바이너리 정보](DivergenceComparison_2026-11-14/performance-provenance.json)
+
 **EllipticalCone은 FIRST/LAST 전용 후보로 우선 검토할 근거가 있다.** 교차 3쌍에서 CPU 후보 구성은 매번 3.31–3.56 ms, 전체 평균은 0.75–2.33 ms 낮았다. 비대칭 경사면의 거리 오차도 더 작았다. 두 경로에 남은 가장 큰 품질 문제는 좁은 수평 빔에서의 후면 LAST 누락이다. 단일 씬의 FIRST 성능과 제한된 품질 fixture를 근거로 기본 경로를 전환하는 판단은 보류한다. [교차 측정과 품질 실행 기록](../PhysicalModels/divergence/stage-records/DVG-MESH-CROSS-01.md), [저장소에 보존한 근거](DivergenceComparison_2026-11-14/README.md)
 
 ## 기능과 실제 동작
@@ -57,4 +59,4 @@ StreetCanyon 이동 10센서×1,224 원 광선, Noise OFF, FIRST, H/V 전각 0.1
 | 품질 기준 | 고밀도 참조는 실제 가시 표면을 찾는 이산 샘플 근사다. 0.00 mm는 기록 정밀도에서의 결과다. 세 고정 장면을 예산별로 반복했으며, 각 예산의 12조건은 같은 형상을 재사용한다. 실센서 파형·반사 강도·측정 잡음까지 확인하려면 별도 자료가 필요하다. |
 | 병목 해석 | 두 경로의 RGL 요청~회수 시간은 거의 같았고, 가장 일관되게 줄어든 구간은 CPU 후보 구성이다. 타원 전용 최적화 실험에서는 외접 평면 기각을 켜면 `FindTarget` 진입이 약 18.1만에서 7.7만으로 줄었고, 깊이 분류를 더한 `leaf-depth`와 `all`의 후보 구성은 모두 약 8.80 ms였다. 이 계측은 이번 경로 비교와 별도로 해석한다. [모드별 최적화 기록](../PhysicalModels/divergence/stage-records/DVG-MESH-CONE-MODES-01.md) |
 
-FIRST/LAST가 목표인 실험에서는 EllipticalCone을 우선 비교 후보로 두고 FrustumMask를 대조 경로로 유지한다. 실제 채택 판단에는 좁은 수평각에서 후면 조준 후보를 확보하는지, 중심 miss 및 중심 hit 밖의 entity까지 탐색할 때 커버리지와 전체 p95가 어떻게 달라지는지 확인이 필요하다. Noise ON과 LAST의 성능 계측 및 실센서 비교는 후속 검증 범위다.
+FIRST/LAST가 목표인 실험에서는 EllipticalCone을 우선 비교 후보로 두고 FrustumMask를 대조 경로로 유지한다. 실제 채택 판단에는 좁은 수평각에서 후면 조준 후보를 확보하는지, 중심 miss 및 중심 hit 밖의 entity까지 탐색할 때 커버리지와 전체 p95가 어떻게 달라지는지 확인이 필요하다. Noise ON과 LAST의 성능 계측 및 실센서 비교는 후속 검증 범위다. [후속 자료 조사와 우선순위별 설계](DIVERGENCE_MESH_NEXT_OPTIMIZATION_2026-11-14.md)
