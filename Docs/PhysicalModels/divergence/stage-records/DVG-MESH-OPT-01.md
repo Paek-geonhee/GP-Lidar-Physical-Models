@@ -144,3 +144,5 @@ World 재생성 최적화군의 완료 배치 874개 중 100개가 100 ms 이상
 ## 커밋 확정 근거
 
 기본 마스크는 `0`이다. `-RGLDvgOptimization=14`로 조합을 선택할 수 있고, runner는 `-MeshOptimization 14`를 사용한다. World 유지·재생성의 FrustumMask 내부 최적화 A/B를 측정했다. 타원 원뿔의 재생성 교차 A/B는 2026-11-14에 완료했다. 전체 물리·시각 검증과 Native 대비 합격 판정은 별도로 유지한다.
+
+메쉬 기하 분류와 공통 최적화 비트는 메쉬 계산 소스에 포함한다. 원 광선 묶음 병렬 처리와 발행 완료 회수는 공통 운영 런타임에 연결된다. [공통 소스 빌드·회귀](../../../Reports/DivergenceConePrerequisite_2026-11-14/geometry-verification.json)

@@ -1,0 +1,162 @@
+{
+  "targets": [
+    "GPEditor",
+    "GP"
+  ],
+  "automation": [
+    {
+      "mode": "baseline",
+      "meshOptimization": 0,
+      "coneOptimization": 0,
+      "passed": true,
+      "meshTests": 5,
+      "succeeded": 8,
+      "warnings": 0,
+      "failed": 0,
+      "exitCode": 0,
+      "tests": [
+        {
+          "fullTestPath": "RGL.Divergence.MeshGuided.Papers.ConeGeometry",
+          "state": "Success"
+        },
+        {
+          "fullTestPath": "RGL.Divergence.MeshGuided.Papers.FrustumParity",
+          "state": "Success"
+        },
+        {
+          "fullTestPath": "RGL.Divergence.MeshGuided.ProfileIdentity",
+          "state": "Success"
+        },
+        {
+          "fullTestPath": "RGL.Divergence.MeshGuided.Proposals",
+          "state": "Success"
+        },
+        {
+          "fullTestPath": "RGL.Divergence.MeshGuided.RangeRoundoff",
+          "state": "Success"
+        },
+        {
+          "fullTestPath": "RGL.Scene.StaticMeshRegistration",
+          "state": "Success"
+        },
+        {
+          "fullTestPath": "RGL.Sensor.FiveSensorExecutionModes",
+          "state": "Success"
+        },
+        {
+          "fullTestPath": "RGL.Sensor.ReturnModeCandidateSelection",
+          "state": "Success"
+        }
+      ]
+    },
+    {
+      "mode": "shared",
+      "meshOptimization": 14,
+      "coneOptimization": 0,
+      "passed": true,
+      "meshTests": 5,
+      "succeeded": 8,
+      "warnings": 0,
+      "failed": 0,
+      "exitCode": 0,
+      "tests": [
+        {
+          "fullTestPath": "RGL.Divergence.MeshGuided.Papers.ConeGeometry",
+          "state": "Success"
+        },
+        {
+          "fullTestPath": "RGL.Divergence.MeshGuided.Papers.FrustumParity",
+          "state": "Success"
+        },
+        {
+          "fullTestPath": "RGL.Divergence.MeshGuided.ProfileIdentity",
+          "state": "Success"
+        },
+        {
+          "fullTestPath": "RGL.Divergence.MeshGuided.Proposals",
+          "state": "Success"
+        },
+        {
+          "fullTestPath": "RGL.Divergence.MeshGuided.RangeRoundoff",
+          "state": "Success"
+        },
+        {
+          "fullTestPath": "RGL.Scene.StaticMeshRegistration",
+          "state": "Success"
+        },
+        {
+          "fullTestPath": "RGL.Sensor.FiveSensorExecutionModes",
+          "state": "Success"
+        },
+        {
+          "fullTestPath": "RGL.Sensor.ReturnModeCandidateSelection",
+          "state": "Success"
+        }
+      ]
+    },
+    {
+      "mode": "all",
+      "meshOptimization": 110,
+      "coneOptimization": 7,
+      "passed": true,
+      "meshTests": 5,
+      "succeeded": 8,
+      "warnings": 0,
+      "failed": 0,
+      "exitCode": 0,
+      "tests": [
+        {
+          "fullTestPath": "RGL.Divergence.MeshGuided.Papers.ConeGeometry",
+          "state": "Success"
+        },
+        {
+          "fullTestPath": "RGL.Divergence.MeshGuided.Papers.FrustumParity",
+          "state": "Success"
+        },
+        {
+          "fullTestPath": "RGL.Divergence.MeshGuided.ProfileIdentity",
+          "state": "Success"
+        },
+        {
+          "fullTestPath": "RGL.Divergence.MeshGuided.Proposals",
+          "state": "Success"
+        },
+        {
+          "fullTestPath": "RGL.Divergence.MeshGuided.RangeRoundoff",
+          "state": "Success"
+        },
+        {
+          "fullTestPath": "RGL.Scene.StaticMeshRegistration",
+          "state": "Success"
+        },
+        {
+          "fullTestPath": "RGL.Sensor.FiveSensorExecutionModes",
+          "state": "Success"
+        },
+        {
+          "fullTestPath": "RGL.Sensor.ReturnModeCandidateSelection",
+          "state": "Success"
+        }
+      ]
+    }
+  ],
+  "snapshot": {
+    "headBaseline": "f3e5d5db7812925b9d5b2ca6d09533a2d7e9af8b",
+    "baselineFilesChecked": 73,
+    "sourceSha256": {
+      "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/MeshGuided/RGLEllipticalConeIntersection.cpp": "e7a68bebf2b1448f4d02f1401d6abf5958ef7edb016ba616a7a7df4a5d049fc3",
+      "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/MeshGuided/RGLEllipticalConeIntersection.h": "52c2345a6c273540a2a7f997c882817645a3f6f51543536a4d2f68d5e032db4e",
+      "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/MeshGuided/RGLMeshFrustumMask.cpp": "317511052ddd719d315571d8b74a87ee7b873067dabf3e434ef96dee89c971e0",
+      "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/MeshGuided/RGLMeshFrustumMask.h": "b32fef090aaaf362ce80d65601b6978bd5dcb459d5751c9eba772ad45d5206e1",
+      "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/MeshGuided/RGLMeshGuided.cpp": "c5c0e04fcdd3812038f1b022a24d367767007ee79143f21848f431d234c447aa",
+      "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/RGLDivergenceOptimization.h": "63203f9f7554a6f1d4265b7498a1241b05cc98593cd3596152993758d1d147e0",
+      "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLDivergence/MeshGuided/RGLMeshGuided.h": "c035438d07b73a67db673a8e485662a25a69a2fc38cc06edbc021eab39cf15bf",
+      "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/MeshGuided/RGLMeshGuidedTests.cpp": "a0556c4039e1ffc0767b769ee3ce91fdaf1bc3e7bc5f1e9a395357d1348869ee",
+      "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/MeshGuided/RGLMeshPaperTests.cpp": "4985778e96ae51cccde87197e8303176356d0162d2041825afc97ac935a0ea36"
+    }
+  },
+  "startedAt": "2026-11-14T19:00:23.3390792+09:00",
+  "finishedAt": "2026-11-14T19:05:08.8490006+09:00",
+  "editorDllSha256": "517C50693F57EE12E4CA2FBCACE0EF5ECE8C2547AF548DD6A1F776DD6FC5544C",
+  "gameExeSha256": "C797D1F4A22B3CCADF1333632F6A1C723486262C46434B71025A840CF33A2ADE"
+}

@@ -1,6 +1,8 @@
 # Divergence 통합 구현 계획
 
-## DVG-MESH-CONE-01 — 타원 빔 교차와 조준점 선택 [계획]
+## DVG-MESH-CONE-01 — 타원 빔 교차와 조준점 선택 [측정]
+
+World 유지·재생성의 Legacy/FrustumMask/EllipticalCone 각 3회와 RGL 고정 표적을 검증했다. 메쉬 계산과 기하 회귀의 독립 소스 반영 상태, Native 대비 목표 미달 및 실제 가림의 한계는 [단계 기록](stage-records/DVG-MESH-CONE-01.md)을 따른다.
 
 목표는 센서별 빔 영역을 삼각형 메쉬와 직접 대조하고, 소수의 조준점으로도 리턴 정책에 필요한 표면을 얼마나 잘 발견하는지 확인하는 것이다. 기존 2번의 캐시된 mesh-local BVH, capture snapshot, RGL 보조 광선 배치, 리턴 선택과 원 ray 추적 경계를 활용한다. [현재 2번 구현과 문헌 비교](03_divergence_literature-summary.md), [기존 병목과 검증 기록](../../Reports/DIVERGENCE_RETEST_12_2026-11-01.md).
 
@@ -159,12 +161,14 @@ flowchart TD
 | 단계 / owner | 선행조건·입력 | 처리와 출력 산출물 | 허용 경로 |
 |---|---|---|---|
 | S0 계약 handoff / main | GP-PARALLEL-1, key·FeaturePath·unit 계약 | [DVG-S0 계약 v1](DVG-S0-interface-v1.md)에 input/output provenance, sidecar 수명, 오류 의미, publisher 범위와 Strongest handoff 경계를 확정. 결과: 버전 계약 문서와 review test ID | main: 공통 문서·adapter·shared fields/tests; 이 문서 작업은 Divergence 문서 범위에서 계약을 기록 |
-| S1 reference samples / Divergence | S0 key/unit 확정; `FRGLPhysicalRay`/settings; 전각 설정 확정 | 중심 + supplemental 결정 생성, zero identity, deterministic mapping; S0에서 N의 의미·키만 고정. 배치 알고리즘·경계 포함·기본 N은 S1 test fixture 전에 결정 | Divergence public header, Private/RGLDivergencePreprocessor.cpp, Private/Tests/RGLDivergence/** |
+| S1 reference samples / Divergence | S0 key/unit 확정; `FRGLPhysicalRay`/settings; 전각 설정 확정 | 중심 + supplemental 결정 생성, zero identity, deterministic mapping; S0에서 N의 의미·키만 고정. 배치 알고리즘·경계 포함·기본 N은 S1 test fixture 전에 결정 | Divergence public header, Private/RGLDivergencePreprocessor.cpp, Private/Tests/RGLDivergence/Reference/** |
 | S2 emitted rays + sidecar / Divergence | S1 sample ID 확정, main이 sidecar consumer 계약 제공 | emitted index→RayKey immutable map; unique sample key; 결과: mapping test와 metadata fixture | 위 Divergence 코드/전용 tests |
 | S3 Scene candidate lifecycle / Divergence와 main Scene owner | S2 remap, Scene serialization/lifetime 순서 확정 | 실제 query hit/miss, raw fields/Scene entity provenance, pending work drain; 결과: scene fixture와 candidate records | Divergence 전용 코드/tests; shared Scene 변경은 main handoff |
 | S4 grouping + return / Divergence, Strongest는 Intensity owner와 main 협의 | S3 실제 후보, ReturnKey occurrence 계약 | RayKey별 실제 후보 grouping; First/Last/Second/dual은 후보 존재 수만큼만 반환. duplicate/tie deterministic rule 확정 | Divergence 전용 code/tests; shared ReturnMode enum는 main owner |
 | S5 unified adapter/publisher / main | S0-S4 handoff 승인, Noise/Intensity interface와 ordering 고정 | 특성별 FeaturePath 단일값과 선택 플래그, PointCloud raw fields와 ROS2 fields, sensor/topic/frame 분리; 결과: 통합 adapter와 cross-module tests | main 통합 source/config/tests만 |
 | S6 정확도·성능 / main + module owners | S5 기능 회귀 통과, scene/conditions/tolerance frozen | I-N/native, I-C, U-Z, U-C와 조합 시험; sequential GPU complete/readback/CPU times; 결과: 새 run ID별 raw + manifest + 판정 | Docs/Reports run-ID 경로와 실험 raw output만, 덮어쓰기 금지 |
+
+S1의 순수 참조 샘플 시험은 Private/Tests/RGLDivergence/Reference/에 둔다. MeshGuided/의 기하·조준과 통합 시험은 해당 메쉬 단계의 검증 범위다.
 
 DVG-S0 계약은 사용자 결정에 따라 [구현] 상태의 문서 산출물로 기록한다. 이는 C++/adapter 구현이나 기능 검증 완료를 뜻하지 않는다. DVG-S0 review test는 자동화되지 않았으며 `not_run`이다. S1의 참조 타입/설정 선언은 확인되지만 대응 private `.cpp`와 전용 자동화 test는 확인되지 않았다. S1 순수 계산 완료를 주장하지 않으며 S2-S6는 [계획]/[보류]다. 단계와 test 상태는 서로 독립적으로 progress 자료에 기록한다.
 

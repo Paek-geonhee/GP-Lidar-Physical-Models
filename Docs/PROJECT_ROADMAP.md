@@ -1,5 +1,7 @@
 # RGL 다중 LiDAR 연구 프로젝트 로드맵
 
+메쉬 조준점의 다음 판정은 현재 측정된 Native 성능 격차와 중심 miss·부분 가림의 coverage를 줄이고, 공통 capture·Scene의 소스 통합 범위를 검증하는 것이다. [현재 근거](Reports/DivergenceConePrerequisite_2026-11-14/UNIFIED_AB.md)
+
 ## 1. 최종 목표
 
 다중 가상 LiDAR의 Ray를 통합 연산하면서 센서별 Noise와 Beam Divergence를 유지할 수 있는지 검증하고, 통합 가능 범위와 성능 최적화 효과를 정량적인 최종 보고서로 제시한다.

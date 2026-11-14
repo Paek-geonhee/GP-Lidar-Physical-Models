@@ -1,5 +1,7 @@
 # 프로젝트 현황
 
+2026-11-14 [측정] StreetCanyon 10센서의 Legacy·FrustumMask·EllipticalCone을 World 유지·재생성에서 각 3회 비교했다. 원본 ROS 2 수신·capture 회계·World 식별과 기하 fixture를 확인했다. Legacy 대비 검사 삼각형과 전체 평균이 줄었고, Native 대비 성능과 중심 miss의 coverage 목표는 남았다. [측정·판정](Reports/DivergenceConePrerequisite_2026-11-14/UNIFIED_AB.md)
+
 - 문서 상태: 현재 소스와 기존 검증 기록을 대조한 현황 문서
 - 기준일: 2026-10-30 (Distance 3경로 live PIE/ROS 2/RViz2 확인 추가; 나머지는 항목별 기록일 유지)
 - 판정 원칙: 구현과 검증을 구분하며, 기존 초안의 계획·미측정 수치를 검증 결과로 승격하지 않는다.

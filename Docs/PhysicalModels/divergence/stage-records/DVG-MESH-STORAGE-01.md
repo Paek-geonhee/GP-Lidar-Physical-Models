@@ -47,3 +47,5 @@ EllipticalCone의 최초 세 번째 쌍에서 시스템 CPU 평균은 110의 19.
 ## 커밋 확정 근거
 
 이 단계의 출력 보존 및 교차 재검증을 [측정]으로 기록했다. 공통 238은 시험한 FIRST·Noise OFF·StreetCanyon 조건에서 양쪽의 우선 실험 설정으로 사용할 근거가 있다. 같은 런타임 경로에 연결된 선행 단계의 전체 검증 및 선행 공통 코드의 커밋 경계가 해소되어야 구현 소스를 커밋할 수 있다. 원시 입력과 비교 근거를 로컬 및 저장소 요약에 보존했다.
+
+공통 마스크 열거의 QueryStorage 비트가 독립 메쉬 커밋에 포함된다. 배열 예약과 결과 이동은 운영 query 런타임의 별도 반영 범위다. [공통 소스 빌드·회귀](../../../Reports/DivergenceConePrerequisite_2026-11-14/geometry-verification.json)

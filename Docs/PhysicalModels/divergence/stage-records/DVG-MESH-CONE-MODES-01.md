@@ -79,3 +79,5 @@ Ryzen 7 8845HS, RTX 4070 Laptop GPU, UE 5.8 Win64 Development, RGL 0.21.0, ROS 2
 ## 커밋 확정 근거
 
 모드별 빌드, 출력 검증과 성능 측정을 `progress.json`에 기록했다. 순차 비교에서 후보 구성 개선을 확인했으며, 경로 채택은 별도의 조준·리턴 품질 검증과 교차 비교에 따른다.
+
+독립 반영 범위는 타원 원뿔의 세 기하 최적화와 모드 비트 해석을 포함한다. 기준 모드와 all 모드에서 메쉬 기하 회귀를 수행했다. [공통 소스 빌드·회귀](../../../Reports/DivergenceConePrerequisite_2026-11-14/geometry-verification.json)

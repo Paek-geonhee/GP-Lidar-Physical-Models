@@ -1,5 +1,5 @@
 {
-  "branch": "feature/divergence-preprocessing",
+  "branch": "main",
   "featurePath": [
     "zero",
     "common-native",
@@ -12,6 +12,1130 @@
   "runId": null,
   "schemaVersion": 1,
   "stages": [
+    {
+      "id": "DVG-MESH-CROSS-01",
+      "title": "EllipticalCone와 FrustumMask 순서 교차 및 FIRST/LAST 품질",
+      "owner": "main",
+      "status": "[측정]",
+      "dependsOn": [
+        "DVG-MESH-CONE-MODES-01"
+      ],
+      "preconditions": [
+        "동일 바이너리·마스크 110·새 World·쌍별 동일 seed",
+        "고정 4센서 원본 수신 게이트"
+      ],
+      "inputs": [
+        "StreetCanyon 이동 10센서 조건",
+        "비대칭 경사면·두 부분 가림 fixture"
+      ],
+      "outputs": [
+        "완료 배치 지연과 시스템 부하",
+        "실제 FIRST/LAST 리턴의 표면과 거리"
+      ],
+      "allowedPaths": [
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/MeshGuided/RGLMeshGuidedActualQueryTests.cpp",
+        "Scripts/Run-RGLDivergenceRetest.ps1"
+      ],
+      "acceptance": [
+        "실제 리턴의 표면 일치와 거리 오차를 동일 예산에서 각각 보고",
+        "교차 3쌍의 조건·원본 수신·계측 확인"
+      ],
+      "toleranceGate": "표면 깊이 분류 1 mm, 거리 오차는 실측값으로 기록",
+      "documentation": {
+        "path": "Docs/PhysicalModels/divergence/stage-records/DVG-MESH-CROSS-01.md",
+        "coreConcepts": "핵심 개념과 설계",
+        "design": "핵심 개념과 설계",
+        "troubleshooting": "트러블슈팅",
+        "testResults": "자동화 테스트 결과",
+        "commitRationale": "커밋 확정 근거"
+      },
+      "evidence": [
+        "Artifacts/DivergenceRuntime/cone-cross-20261114-01/editor.log",
+        "Artifacts/DivergenceRuntime/dvg-cone-cross-20261114-01-quality/runner-result.json",
+        "Artifacts/DivergenceRuntime/cone-cross-20261114-01/quality-summary.json",
+        "Artifacts/DivergenceRuntime/cone-cross-20261114-01/performance-summary.json"
+      ],
+      "tests": [
+        {
+          "id": "DVG-MESH-CROSS-01.Quality",
+          "status": "passed",
+          "content": "Editor 빌드·실제 RGL 기능 회귀와 36조건 양 경로 품질 비교",
+          "runCommand": "Artifacts/DivergenceRuntime/cone-cross-20261114-01/run.ps1 -Phase quality",
+          "environment": "UE 5.8 Editor Win64 Development, RGL 0.21.0, NullRHI",
+          "passCriteria": "기능 자동화 성공, 광선 한도 준수, 실제 RGL 리턴 및 고밀도 기준 기록",
+          "failCriteria": "실행 실패, 예상 fixture 오구성, budget 또는 실제 sample 선택 계약 위반",
+          "toleranceDecision": "품질 차이는 표면·거리 오차로 기록"
+        },
+        {
+          "id": "DVG-MESH-CROSS-01.Recreate",
+          "status": "passed",
+          "content": "교차 6실행을 같은 바이너리에서 순차 측정",
+          "runCommand": "Artifacts/DivergenceRuntime/cone-cross-20261114-01/run.ps1 -Phase performance",
+          "environment": "StreetCanyon, 10센서, FIRST, Noise OFF, 공통 마스크 110",
+          "passCriteria": "시작 유휴, 원본 수신, 배치 회계, 매회 새 World·쌍별 같은 seed 조건 충족",
+          "failCriteria": "순서·조건·수신·회계 불일치 또는 유효 측정 누락",
+          "toleranceDecision": "평균·p95·최대와 자원 부하에 따른 실행간 분산을 함께 기록"
+        }
+      ]
+    },
+    {
+      "id": "DVG-MESH-CONE-MODES-01",
+      "title": "EllipticalCone 최적화 모드와 비교 실행기",
+      "owner": "main",
+      "status": "[측정]",
+      "dependsOn": [
+        "DVG-MESH-CONE-01",
+        "DVG-MESH-FIRST-01"
+      ],
+      "preconditions": [
+        "동일 바이너리와 공통 마스크에서 원뿔 모드만 변경"
+      ],
+      "inputs": [
+        "빔 좌표 cm의 삼각형, 전각 H/V, 기존 거리 범위와 원뿔 모드"
+      ],
+      "outputs": [
+        "조준점과 실제 RGL 리턴, 모드 manifest와 기존 배치 계측"
+      ],
+      "allowedPaths": [
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/RGLDivergenceRetestPerformance.cpp",
+        "Scripts/Run-RGLDivergenceRetest.ps1"
+      ],
+      "acceptance": [
+        "원뿔 기준 대비 고정 조준점·리턴·ROS 원본 보존",
+        "모드별 동일 조건 반복 성능 기록"
+      ],
+      "toleranceGate": "부동소수점 경계, 접선, 비대칭 빔, near/far, FIRST/LAST 포함",
+      "documentation": {
+        "path": "Docs/PhysicalModels/divergence/stage-records/DVG-MESH-CONE-MODES-01.md",
+        "coreConcepts": "핵심 개념과 설계",
+        "design": "핵심 개념과 설계",
+        "troubleshooting": "트러블슈팅",
+        "testResults": "자동화 테스트 결과",
+        "commitRationale": "커밋 확정 근거"
+      },
+      "evidence": [
+        "Docs/PhysicalModels/divergence/stage-records/DVG-MESH-CONE-MODES-01.md",
+        "Artifacts/DivergenceRuntime/cone-modes-20261114-01/editor-host.log",
+        "Artifacts/DivergenceRuntime/cone-modes-20261114-01/game-host.log",
+        "Artifacts/DivergenceRuntime/cone-modes-20261114-01/functional-summary.json",
+        "Artifacts/DivergenceRuntime/cone-modes-20261114-01/performance-summary.json",
+        "Artifacts/DivergenceRuntime/cone-modes-20261114-01/controls-summary.json"
+      ],
+      "tests": [
+        {
+          "id": "DVG-MESH-CONE-MODES-01.Build",
+          "status": "passed",
+          "content": "Editor/Game Development 빌드",
+          "runCommand": "UE 5.8 Build.bat GPEditor Win64 Development 및 GP Win64 Development",
+          "environment": "UE 5.8 Win64",
+          "passCriteria": "두 타깃 빌드 성공",
+          "failCriteria": "빌드 실패",
+          "toleranceDecision": "빌드 성공은 출력 및 성능 검증과 분리"
+        },
+        {
+          "id": "DVG-MESH-CONE-MODES-01.Contract",
+          "status": "passed",
+          "content": "원뿔 기하·실제 RGL 회귀와 모드별 4센서 정적 게이트 비교",
+          "runCommand": "RGL.Divergence.MeshGuided.* 및 단계 기록의 -Gate -StaticGate",
+          "environment": "UE 5.8 Win64, 고정 RGL, ROS 2 Jazzy, NullRHI",
+          "passCriteria": "모드 기록 일치, 원본 수신 및 출력 비교 통과",
+          "failCriteria": "모드 불일치, 기능 회귀, 경계 조준·실제 리턴 회귀 또는 원본 수신 실패",
+          "toleranceDecision": "고정 리턴 및 ROS payload exact, 수치 경계는 기하 fixture로 검사"
+        },
+        {
+          "id": "DVG-MESH-CONE-MODES-01.Recreate",
+          "status": "passed",
+          "content": "이동 10센서 World 재생성 조건별 3회 순차 비교",
+          "runCommand": "단계 기록의 -WorldMode recreate -MeshCpuProfile 예시",
+          "environment": "StreetCanyon, FIRST, Noise OFF, 공통 마스크 110",
+          "passCriteria": "원시 자료·원본 수신·계측 회계 및 조건별 유효 3회 확보",
+          "failCriteria": "대조 조건 불일치, 수신·회계 실패, 교란이 기록된 반복을 통제된 비교에 포함",
+          "toleranceDecision": "전체 및 후보 구성 경과 시간, p95·최대·누락과 함께 판정"
+        }
+      ]
+    },
+    {
+      "id": "DVG-MESH-STORAGE-01",
+      "title": "query 배열 예약과 결과 이동",
+      "owner": "main",
+      "status": "[측정]",
+      "dependsOn": [
+        "DVG-MESH-FIRST-01"
+      ],
+      "preconditions": [
+        "같은 바이너리의 직전 채택 조합과 단일 비트 A/B"
+      ],
+      "inputs": [
+        "capture 불변 원 광선·메쉬·sample sidecar"
+      ],
+      "outputs": [
+        "동일한 실제 교차·리턴·ROS 원본",
+        "World 재생성 반복 지연·누락"
+      ],
+      "allowedPaths": [
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergenceRuntime.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence",
+        "Scripts/Run-RGLDivergenceRetest.ps1",
+        "Scripts/Check-RGLDivergenceRetest.py"
+      ],
+      "acceptance": [
+        "원본 출력 보존",
+        "반복 측정·회계·수신 검증"
+      ],
+      "toleranceGate": "고정 출력 exact; 모든 반복과 원시 데이터 보존",
+      "documentation": {
+        "path": "Docs/PhysicalModels/divergence/stage-records/DVG-MESH-STORAGE-01.md",
+        "coreConcepts": "핵심 개념과 설계",
+        "design": "핵심 개념과 설계",
+        "troubleshooting": "트러블슈팅",
+        "testResults": "자동화 테스트 결과",
+        "commitRationale": "커밋 확정 근거"
+      },
+      "evidence": [
+        "Artifacts/DivergenceRuntime/frustum-followup-20261108-01/storage-ab.json",
+        "Artifacts/DivergenceRuntime/frustum-followup-20261108-01/storage-parity.json",
+        "Artifacts/DivergenceRuntime/frustum-followup-20261108-01/storage-contract-parity.json",
+        "Artifacts/DivergenceRuntime/dvg-follow-storage-l110-recreate-20261108-01-try1/manifest.json",
+        "Artifacts/DivergenceRuntime/dvg-follow-storage-l110-recreate-20261108-01-try1/runner-result.json",
+        "Artifacts/DivergenceRuntime/dvg-follow-storage-l110-contract-20261108-01/runner-result.json",
+        "Artifacts/DivergenceRuntime/dvg-follow-storage-l238-recreate-20261108-01-try1/manifest.json",
+        "Artifacts/DivergenceRuntime/dvg-follow-storage-l238-recreate-20261108-01-try1/runner-result.json",
+        "Artifacts/DivergenceRuntime/dvg-follow-storage-l238-contract-20261108-01/runner-result.json",
+        "Artifacts/DivergenceRuntime/frustum-followup-20261108-01/final-game.log",
+        "Docs/Reports/DivergenceStorage_2026-11-14/output-parity.json",
+        "Docs/Reports/DivergenceStorage_2026-11-14/performance-original.json",
+        "Docs/Reports/DivergenceStorage_2026-11-14/performance-rechecked.json"
+      ],
+      "tests": [
+        {
+          "id": "DVG-MESH-STORAGE-01.Build",
+          "status": "passed",
+          "content": "Editor/Game Development 빌드 통과",
+          "runCommand": "Artifacts/DivergenceRuntime/frustum-followup-20261108-01/build.ps1 -Name storage-editor; build.ps1 -Name final-game -Target GP",
+          "environment": "UE 5.8 Win64, RGL 0.21.0, ROS 2 Jazzy, NullRHI, relaxed-v2",
+          "passCriteria": "Editor/Game Development 빌드 통과",
+          "failCriteria": "빌드·기능·출력·수신·반복·회계 조건 위반",
+          "toleranceDecision": "출력 exact, 반올림은 probe 검증만 제한 허용; 성능 수치와 전체 모듈 합격 구분"
+        },
+        {
+          "id": "DVG-MESH-STORAGE-01.Contract",
+          "status": "passed",
+          "content": "기능 26/26 및 실제 교차 CSV 9개 exact",
+          "runCommand": "Artifacts/DivergenceRuntime/frustum-followup-20261108-01/run.ps1 -Step storage -Baseline 110 -Candidate 238",
+          "environment": "UE 5.8 Win64, RGL 0.21.0, ROS 2 Jazzy, NullRHI, relaxed-v2",
+          "passCriteria": "기능 26/26 및 실제 교차 CSV 9개 exact",
+          "failCriteria": "빌드·기능·출력·수신·반복·회계 조건 위반",
+          "toleranceDecision": "출력 exact, 반올림은 probe 검증만 제한 허용; 성능 수치와 전체 모듈 합격 구분"
+        },
+        {
+          "id": "DVG-MESH-STORAGE-01.Static",
+          "status": "passed",
+          "content": "4센서 리턴 4637행·원본 ROS payload exact",
+          "runCommand": "Artifacts/DivergenceRuntime/frustum-followup-20261108-01/run.ps1 -Step storage -Baseline 110 -Candidate 238",
+          "environment": "UE 5.8 Win64, RGL 0.21.0, ROS 2 Jazzy, NullRHI, relaxed-v2",
+          "passCriteria": "4센서 리턴 4637행·원본 ROS payload exact",
+          "failCriteria": "빌드·기능·출력·수신·반복·회계 조건 위반",
+          "toleranceDecision": "출력 exact, 반올림은 probe 검증만 제한 허용; 성능 수치와 전체 모듈 합격 구분"
+        },
+        {
+          "id": "DVG-MESH-STORAGE-01.Recreate",
+          "status": "passed",
+          "content": "두 경로에서 110/238 각 3쌍 순서 교차 및 원본 수신·회계 통과. 타원 CPU 교란 쌍은 보존 후 동일 순서로 재측정",
+          "runCommand": "Artifacts/DivergenceRuntime/storage-cross-20261114-01/run.ps1 -Phase performance 및 -Phase repeat-cone-pair3",
+          "environment": "UE 5.8 Win64, RGL 0.21.0, ROS 2 Jazzy, NullRHI, relaxed-v2",
+          "passCriteria": "이동 10센서 World 재생성 각 3회·원본 수신·회계 통과",
+          "failCriteria": "빌드·기능·출력·수신·반복·회계 조건 위반",
+          "toleranceDecision": "원래와 재측정 집계를 함께 보존하고 전체 모듈 합격과 분리"
+        }
+      ]
+    },
+    {
+      "id": "DVG-MESH-FIRST-01",
+      "title": "FIRST 선택 간소화",
+      "owner": "main",
+      "status": "[측정]",
+      "dependsOn": [
+        "DVG-MESH-KEY-01"
+      ],
+      "preconditions": [
+        "같은 바이너리의 직전 채택 조합과 단일 비트 A/B"
+      ],
+      "inputs": [
+        "capture 불변 원 광선·메쉬·sample sidecar"
+      ],
+      "outputs": [
+        "동일한 실제 교차·리턴·ROS 원본",
+        "World 재생성 반복 지연·누락"
+      ],
+      "allowedPaths": [
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergenceRuntime.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence",
+        "Scripts/Run-RGLDivergenceRetest.ps1",
+        "Scripts/Check-RGLDivergenceRetest.py"
+      ],
+      "acceptance": [
+        "원본 출력 보존",
+        "반복 측정·회계·수신 검증"
+      ],
+      "toleranceGate": "고정 출력 exact; 모든 반복과 원시 데이터 보존",
+      "documentation": {
+        "path": "Docs/PhysicalModels/divergence/stage-records/DVG-MESH-FIRST-01.md",
+        "coreConcepts": "핵심 개념과 설계",
+        "design": "핵심 개념과 설계",
+        "troubleshooting": "트러블슈팅",
+        "testResults": "자동화 테스트 결과",
+        "commitRationale": "커밋 확정 근거"
+      },
+      "evidence": [
+        "Artifacts/DivergenceRuntime/frustum-followup-20261108-01/firstipc-ab.json",
+        "Artifacts/DivergenceRuntime/frustum-followup-20261108-01/firstipc-parity.json",
+        "Artifacts/DivergenceRuntime/frustum-followup-20261108-01/first-contract-parity.json",
+        "Artifacts/DivergenceRuntime/dvg-follow-firstipc-l46-recreate-20261108-01-try1/manifest.json",
+        "Artifacts/DivergenceRuntime/dvg-follow-firstipc-l46-recreate-20261108-01-try1/runner-result.json",
+        "Artifacts/DivergenceRuntime/dvg-follow-first-l46-contract-20261108-01/runner-result.json",
+        "Artifacts/DivergenceRuntime/dvg-follow-firstipc-l110-recreate-20261108-01-try1/manifest.json",
+        "Artifacts/DivergenceRuntime/dvg-follow-firstipc-l110-recreate-20261108-01-try1/runner-result.json",
+        "Artifacts/DivergenceRuntime/dvg-follow-first-l110-contract-20261108-01/runner-result.json",
+        "Artifacts/DivergenceRuntime/frustum-followup-20261108-01/final-game.log"
+      ],
+      "tests": [
+        {
+          "id": "DVG-MESH-FIRST-01.Build",
+          "status": "passed",
+          "content": "Editor/Game Development 빌드 통과",
+          "runCommand": "Artifacts/DivergenceRuntime/frustum-followup-20261108-01/build.ps1 -Name first-editor; build.ps1 -Name final-game -Target GP",
+          "environment": "UE 5.8 Win64, RGL 0.21.0, ROS 2 Jazzy, NullRHI, relaxed-v2",
+          "passCriteria": "Editor/Game Development 빌드 통과",
+          "failCriteria": "빌드·기능·출력·수신·반복·회계 조건 위반",
+          "toleranceDecision": "출력 exact, 반올림은 probe 검증만 제한 허용; 성능 수치와 전체 모듈 합격 구분"
+        },
+        {
+          "id": "DVG-MESH-FIRST-01.Contract",
+          "status": "passed",
+          "content": "기능 26/26 및 실제 교차 CSV 9개 exact",
+          "runCommand": "Artifacts/DivergenceRuntime/frustum-followup-20261108-01/run.ps1 -Step firstipc -Baseline 46 -Candidate 110",
+          "environment": "UE 5.8 Win64, RGL 0.21.0, ROS 2 Jazzy, NullRHI, relaxed-v2",
+          "passCriteria": "기능 26/26 및 실제 교차 CSV 9개 exact",
+          "failCriteria": "빌드·기능·출력·수신·반복·회계 조건 위반",
+          "toleranceDecision": "출력 exact, 반올림은 probe 검증만 제한 허용; 성능 수치와 전체 모듈 합격 구분"
+        },
+        {
+          "id": "DVG-MESH-FIRST-01.Static",
+          "status": "passed",
+          "content": "4센서 리턴 4637행·원본 ROS payload exact",
+          "runCommand": "Artifacts/DivergenceRuntime/frustum-followup-20261108-01/run.ps1 -Step firstipc -Baseline 46 -Candidate 110",
+          "environment": "UE 5.8 Win64, RGL 0.21.0, ROS 2 Jazzy, NullRHI, relaxed-v2",
+          "passCriteria": "4센서 리턴 4637행·원본 ROS payload exact",
+          "failCriteria": "빌드·기능·출력·수신·반복·회계 조건 위반",
+          "toleranceDecision": "출력 exact, 반올림은 probe 검증만 제한 허용; 성능 수치와 전체 모듈 합격 구분"
+        },
+        {
+          "id": "DVG-MESH-FIRST-01.Recreate",
+          "status": "passed",
+          "content": "이동 10센서 World 재생성 각 3회·원본 수신·회계 통과",
+          "runCommand": "Artifacts/DivergenceRuntime/frustum-followup-20261108-01/run.ps1 -Step firstipc -Baseline 46 -Candidate 110",
+          "environment": "UE 5.8 Win64, RGL 0.21.0, ROS 2 Jazzy, NullRHI, relaxed-v2",
+          "passCriteria": "이동 10센서 World 재생성 각 3회·원본 수신·회계 통과",
+          "failCriteria": "빌드·기능·출력·수신·반복·회계 조건 위반",
+          "toleranceDecision": "출력 exact, 반올림은 probe 검증만 제한 허용; 성능 수치와 전체 모듈 합격 구분"
+        }
+      ]
+    },
+    {
+      "id": "DVG-MESH-KEY-01",
+      "title": "원 광선 구조체 키",
+      "owner": "main",
+      "status": "[측정]",
+      "dependsOn": [
+        "DVG-MESH-YIELD-01"
+      ],
+      "preconditions": [
+        "같은 바이너리의 직전 채택 조합과 단일 비트 A/B"
+      ],
+      "inputs": [
+        "capture 불변 원 광선·메쉬·sample sidecar"
+      ],
+      "outputs": [
+        "동일한 실제 교차·리턴·ROS 원본",
+        "World 재생성 반복 지연·누락"
+      ],
+      "allowedPaths": [
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergenceRuntime.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence",
+        "Scripts/Run-RGLDivergenceRetest.ps1",
+        "Scripts/Check-RGLDivergenceRetest.py"
+      ],
+      "acceptance": [
+        "원본 출력 보존",
+        "반복 측정·회계·수신 검증"
+      ],
+      "toleranceGate": "고정 출력 exact; 모든 반복과 원시 데이터 보존",
+      "documentation": {
+        "path": "Docs/PhysicalModels/divergence/stage-records/DVG-MESH-KEY-01.md",
+        "coreConcepts": "핵심 개념과 설계",
+        "design": "핵심 개념과 설계",
+        "troubleshooting": "트러블슈팅",
+        "testResults": "자동화 테스트 결과",
+        "commitRationale": "커밋 확정 근거"
+      },
+      "evidence": [
+        "Artifacts/DivergenceRuntime/frustum-followup-20261108-01/keyrange-ab.json",
+        "Artifacts/DivergenceRuntime/frustum-followup-20261108-01/keyrange-parity.json",
+        "Artifacts/DivergenceRuntime/frustum-followup-20261108-01/keyrange-contract-parity.json",
+        "Artifacts/DivergenceRuntime/dvg-follow-keyrange-l14-recreate-20261108-01-try1/manifest.json",
+        "Artifacts/DivergenceRuntime/dvg-follow-keyrange-l14-recreate-20261108-01-try1/runner-result.json",
+        "Artifacts/DivergenceRuntime/dvg-follow-keyrange-l14-contract-20261108-01/runner-result.json",
+        "Artifacts/DivergenceRuntime/dvg-follow-keyrange-l46-recreate-20261108-01-try1/manifest.json",
+        "Artifacts/DivergenceRuntime/dvg-follow-keyrange-l46-recreate-20261108-01-try1/runner-result.json",
+        "Artifacts/DivergenceRuntime/dvg-follow-keyrange-l46-contract-20261108-01/runner-result.json",
+        "Artifacts/DivergenceRuntime/frustum-followup-20261108-01/final-game.log"
+      ],
+      "tests": [
+        {
+          "id": "DVG-MESH-KEY-01.Build",
+          "status": "passed",
+          "content": "Editor/Game Development 빌드 통과",
+          "runCommand": "Artifacts/DivergenceRuntime/frustum-followup-20261108-01/build.ps1 -Name range-editor; build.ps1 -Name final-game -Target GP",
+          "environment": "UE 5.8 Win64, RGL 0.21.0, ROS 2 Jazzy, NullRHI, relaxed-v2",
+          "passCriteria": "Editor/Game Development 빌드 통과",
+          "failCriteria": "빌드·기능·출력·수신·반복·회계 조건 위반",
+          "toleranceDecision": "출력 exact, 반올림은 probe 검증만 제한 허용; 성능 수치와 전체 모듈 합격 구분"
+        },
+        {
+          "id": "DVG-MESH-KEY-01.Contract",
+          "status": "passed",
+          "content": "기능 25/25 및 실제 교차 CSV 9개 exact",
+          "runCommand": "Artifacts/DivergenceRuntime/frustum-followup-20261108-01/run.ps1 -Step keyrange -Baseline 14 -Candidate 46",
+          "environment": "UE 5.8 Win64, RGL 0.21.0, ROS 2 Jazzy, NullRHI, relaxed-v2",
+          "passCriteria": "기능 25/25 및 실제 교차 CSV 9개 exact",
+          "failCriteria": "빌드·기능·출력·수신·반복·회계 조건 위반",
+          "toleranceDecision": "출력 exact, 반올림은 probe 검증만 제한 허용; 성능 수치와 전체 모듈 합격 구분"
+        },
+        {
+          "id": "DVG-MESH-KEY-01.Static",
+          "status": "passed",
+          "content": "4센서 리턴 4637행·원본 ROS payload exact",
+          "runCommand": "Artifacts/DivergenceRuntime/frustum-followup-20261108-01/run.ps1 -Step keyrange -Baseline 14 -Candidate 46",
+          "environment": "UE 5.8 Win64, RGL 0.21.0, ROS 2 Jazzy, NullRHI, relaxed-v2",
+          "passCriteria": "4센서 리턴 4637행·원본 ROS payload exact",
+          "failCriteria": "빌드·기능·출력·수신·반복·회계 조건 위반",
+          "toleranceDecision": "출력 exact, 반올림은 probe 검증만 제한 허용; 성능 수치와 전체 모듈 합격 구분"
+        },
+        {
+          "id": "DVG-MESH-KEY-01.Recreate",
+          "status": "passed",
+          "content": "이동 10센서 World 재생성 각 3회·원본 수신·회계 통과",
+          "runCommand": "Artifacts/DivergenceRuntime/frustum-followup-20261108-01/run.ps1 -Step keyrange -Baseline 14 -Candidate 46",
+          "environment": "UE 5.8 Win64, RGL 0.21.0, ROS 2 Jazzy, NullRHI, relaxed-v2",
+          "passCriteria": "이동 10센서 World 재생성 각 3회·원본 수신·회계 통과",
+          "failCriteria": "빌드·기능·출력·수신·반복·회계 조건 위반",
+          "toleranceDecision": "출력 exact, 반올림은 probe 검증만 제한 허용; 성능 수치와 전체 모듈 합격 구분"
+        }
+      ]
+    },
+    {
+      "id": "DVG-MESH-YIELD-01",
+      "title": "FrustumMask 발행 완료와 Worker 세부 계측",
+      "owner": "main",
+      "status": "[측정]",
+      "dependsOn": [
+        "DVG-MESH-OPT-01"
+      ],
+      "preconditions": [
+        "고정 RGL·동일 계측 바이너리와 Scene 조건",
+        "기준 14와 변경 30"
+      ],
+      "inputs": [
+        "선택된 리턴과 기존 센서별 ROS 2 발행 입력"
+      ],
+      "outputs": [
+        "발행 완료 시각과 Worker 세부 경과 시간",
+        "정확한 리턴·PointCloud2 비교와 최대·p95·100 ms 이상 배치 수"
+      ],
+      "allowedPaths": [
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/RGLDivergenceOptimization.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergenceRuntime.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLUnifiedLidarSubsystem.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/RGLDivergenceRetestPerformance.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLCaptureRuntime.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLDivergenceRuntime.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLUnifiedLidarSubsystem.h",
+        "Scripts/Run-RGLDivergenceRetest.ps1",
+        "Scripts/Check-RGLDivergenceRetest.py"
+      ],
+      "acceptance": [
+        "4센서 고정 pose 선택 리턴·원본 ROS payload 동일",
+        "10센서 재생성 두 조건 각 3회 및 원본 수신·계측 회계 통과"
+      ],
+      "toleranceGate": "선택 리턴과 ROS 데이터 exact, 새 Worker 시계는 기존 잔차와 중복 없음",
+      "documentation": {
+        "path": "Docs/PhysicalModels/divergence/stage-records/DVG-MESH-YIELD-01.md",
+        "coreConcepts": "핵심 개념과 설계",
+        "design": "핵심 개념과 설계",
+        "troubleshooting": "트러블슈팅",
+        "testResults": "자동화 테스트 결과",
+        "commitRationale": "커밋 확정 근거"
+      },
+      "evidence": [
+        "Docs/PhysicalModels/divergence/stage-records/DVG-MESH-YIELD-01.md",
+        "Artifacts/DivergenceRuntime/frustum-yield-20261107-01/parity-01.json",
+        "Artifacts/DivergenceRuntime/frustum-yield-20261107-01/recreate-ab-01.json",
+        "Artifacts/DivergenceRuntime/frustum-yield-20261107-01/GP-retry.log"
+      ],
+      "tests": [
+        {
+          "id": "DVG.MeshYield.StaticParity",
+          "status": "passed",
+          "content": "기능 15/15 및 4센서 고정 pose 리턴 4,637행·ROS payload 동일",
+          "runCommand": "frustum-yield-20261107-01/run.ps1",
+          "environment": "UE 5.8 Win64, 고정 RGL, ROS 2 Jazzy, NullRHI",
+          "passCriteria": "선택 리턴 CSV 및 센서별 원본 payload SHA-256 동일, 공통 stamp와 회계 검사 통과",
+          "failCriteria": "리턴·필드·payload·stamp 또는 회계 불일치",
+          "toleranceDecision": "exact payload와 리턴, timestamp 값은 각 실행 안에서 검사"
+        },
+        {
+          "id": "DVG.MeshYield.Recreate",
+          "status": "passed",
+          "content": "조건별 3회·원본 ROS 수신·Worker 회계 통과. Intensity의 성능 이득은 확인되지 않음",
+          "runCommand": "frustum-yield-20261107-01/run.ps1",
+          "environment": "UE 5.8 Win64, 고정 RGL, ROS 2 Jazzy, NullRHI, relaxed-v2 유휴",
+          "passCriteria": "각 3회·새 World·원본 수신·회계와 Worker 분할 검증",
+          "failCriteria": "누락된 반복·수신·회계·시계 중복",
+          "toleranceDecision": "측정 통과와 최대·p95·100 ms 이상 배치 성능 판정을 구분"
+        }
+      ]
+    },
+    {
+      "id": "DVG-MESH-OPT-01",
+      "title": "메쉬 발산 단계별 비용 최적화와 순차 A/B",
+      "owner": "main",
+      "status": "[측정]",
+      "dependsOn": [
+        "DVG-MESH-CONE-01"
+      ],
+      "preconditions": [
+        "같은 바이너리와 Scene 조건",
+        "기준과 변경 간 최적화 비트 하나만 다름"
+      ],
+      "inputs": [
+        "중심 hit와 capture 불변 메쉬 snapshot",
+        "기존 리턴·발행 계약"
+      ],
+      "outputs": [
+        "경로별 조준점·실제 hit 일치 검사",
+        "단계 시간·전체 지연·누락 A/B"
+      ],
+      "allowedPaths": [
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergenceRuntime.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLUnifiedLidarSubsystem.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLUnifiedLidarSubsystem.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence",
+        "Scripts/Run-RGLDivergenceRetest.ps1",
+        "Scripts/Check-RGLDivergenceRetest.py",
+        "Scripts/Analyze-RGLDivergenceRetest.py"
+      ],
+      "acceptance": [
+        "동일 입력의 sample 키·실제 교차·리턴 보존",
+        "원본 수신 및 계측 회계 통과",
+        "반복 조건별 처리시간과 cadence 기록"
+      ],
+      "toleranceGate": "fixture CSV 바이트 일치, ROS field·frame·topic·stamp와 회계 오류 0, 정식 Native 기준은 실험 프로토콜 §7",
+      "documentation": {
+        "path": "Docs/PhysicalModels/divergence/stage-records/DVG-MESH-OPT-01.md",
+        "coreConcepts": "핵심 개념과 설계",
+        "design": "핵심 개념과 설계",
+        "troubleshooting": "트러블슈팅",
+        "testResults": "자동화 테스트 결과",
+        "commitRationale": "커밋 확정 근거"
+      },
+      "evidence": [
+        "Docs/PhysicalModels/divergence/stage-records/DVG-MESH-OPT-01.md",
+        "Artifacts/DivergenceRuntime/mesh-opt-20261106-01/l0-l1-frustum-02.json",
+        "Artifacts/DivergenceRuntime/mesh-opt-20261106-01/l0-l2-cone-03.json",
+        "Artifacts/DivergenceRuntime/mesh-opt-20261106-01/l0-l2-frustum-04.json",
+        "Artifacts/DivergenceRuntime/mesh-opt-20261106-01/l2-l6-frustum-05.json",
+        "Artifacts/DivergenceRuntime/mesh-opt-20261106-01/l6-l14-frustum-06.json",
+        "Artifacts/DivergenceRuntime/mesh-opt-20261106-01/final-l0-l14-keep-08.json",
+        "Artifacts/DivergenceRuntime/mesh-opt-20261106-01/final-l0-l14-recreate-10.json",
+        "Artifacts/DivergenceRuntime/mesh-opt-20261106-01/keep-vs-recreate-10.json",
+        "Artifacts/DivergenceRuntime/mesh-opt-20261106-01/cone-recreate-11-partial.json"
+      ],
+      "tests": [
+        {
+          "id": "DVG.MeshOpt.Spacing",
+          "status": "passed",
+          "content": "실제 RGL 출력 동등, 4/10센서 기능과 단일 A/B 진단 통과",
+          "runCommand": "Run-RGLDivergenceRetest.ps1 -MeshPath frustum -MeshOptimization 0 또는 1",
+          "environment": "UE 5.8 Win64, RGL, ROS 2 Jazzy, NullRHI",
+          "passCriteria": "query/sample CSV 동일, 원본 수신·회계 통과",
+          "failCriteria": "출력 불일치 또는 누락 회계 오류",
+          "toleranceDecision": "fixture exact, 성능 별도 판정"
+        },
+        {
+          "id": "DVG.MeshOpt.Geometry",
+          "status": "passed",
+          "content": "두 경로 fixture·수신·회계와 단일 A/B 진단 통과. 평면 마스크 첫 버전 기각, 수정안 재검증 통과",
+          "runCommand": "mesh-opt-20261106-01/run-ab.ps1 -Baseline 0 -Optimized 2",
+          "environment": "UE 5.8 Win64, RGL, ROS 2 Jazzy, NullRHI",
+          "passCriteria": "동일 실제 표적과 교차, 단계 시간 계측",
+          "failCriteria": "표적·키·실제 hit 불일치",
+          "toleranceDecision": "fixture exact, 성능 별도 판정"
+        },
+        {
+          "id": "DVG.MeshOpt.Parallel",
+          "status": "passed",
+          "content": "직렬/병렬 15/15 및 256광선 원시 순서 일치, 4/10센서 원본 수신과 A/B 통과",
+          "runCommand": "mesh-opt-20261106-01/run-ab.ps1 -Baseline 2 -Optimized 6 -Paths frustum -Tag 05",
+          "environment": "UE 5.8 Win64, RGL, ROS 2 Jazzy, NullRHI",
+          "passCriteria": "256광선 sample/리턴 순서와 결과 일치",
+          "failCriteria": "순서·키·hit·수신 오류",
+          "toleranceDecision": "fixture exact, wall time은 작업 구간 합과 별도"
+        },
+        {
+          "id": "DVG.MeshOpt.Publisher",
+          "status": "passed",
+          "content": "4/10센서 원본 topic·frame·field·공통 capture stamp, 발행 회계와 A/B 확인",
+          "runCommand": "mesh-opt-20261106-01/run-ab.ps1 -Baseline 6 -Optimized 14 -Paths frustum -Tag 06",
+          "environment": "UE 5.8 Win64, RGL, ROS 2 Jazzy, NullRHI",
+          "passCriteria": "정상 ROS 원본 수신과 공통 capture stamp 5개 이상",
+          "failCriteria": "layout·field·stamp·회계 오류",
+          "toleranceDecision": "공통 stamp exact, 유실과 cadence 별도 기록"
+        },
+        {
+          "id": "DVG.MeshOpt.FinalRepeats",
+          "status": "passed",
+          "content": "FrustumMask의 World 유지·재생성 두 조건을 3회씩 완료. 재생성 평균 지연 166.90 → 91.42 ms, 최대 100 ms 기준은 미달",
+          "runCommand": "mesh-opt-20261106-01/run-final-repeats.ps1 -Optimized 14 -Tag 10 -GateTag 06 -BaselineGateTag 07 -WorldModes recreate",
+          "environment": "UE 5.8 Win64, RGL, ROS 2 Jazzy, NullRHI, relaxed-v2 시작 유휴",
+          "passCriteria": "유효한 3회씩, World 식별자·수신·회계 통과",
+          "failCriteria": "유휴·반복·World·수신·회계 조건 위반",
+          "toleranceDecision": "측정·회계 검증을 뜻하며 절대 지연·Native 전체 판정과 구분"
+        },
+        {
+          "id": "DVG.MeshOpt.ConeRepeats",
+          "status": "passed",
+          "content": "타원 원뿔 모드 0 고정, 공통 0↔14 World 재생성 교차 3쌍과 출력 일치. 전체 평균 184.85→81.93 ms",
+          "runCommand": "Artifacts/DivergenceRuntime/cone-prerequisite-cross-20261114-01/run.ps1 -Phase performance",
+          "environment": "UE 5.8 Win64, RGL, ROS 2 Jazzy, NullRHI, relaxed-v2 시작 유휴",
+          "passCriteria": "두 조건 3회씩, World 식별자·수신·회계 통과",
+          "failCriteria": "유휴·반복·World·수신·회계 조건 위반",
+          "toleranceDecision": "시스템 자원 부하 차이가 큰 반복은 별도 해석",
+          "evidence": "Docs/Reports/DivergenceConePrerequisite_2026-11-14/README.md"
+        }
+      ]
+    },
+    {
+      "id": "DVG-MESH-CONE-01",
+      "title": "2번안의 타원 빔 교차와 조준점 선택",
+      "owner": "main",
+      "status": "[측정]",
+      "dependsOn": [
+        "DVG-SERVICE-TIMING"
+      ],
+      "preconditions": [
+        "기존 2번 출력과 계측 기준 고정",
+        "후속 실행 전에 허용오차·예산 사전 등록"
+      ],
+      "inputs": [
+        "센서별 H/V 전각과 불변 capture pose·거리 범위",
+        "같은 Scene 세대의 mesh-local BVH와 entity transform"
+      ],
+      "outputs": [
+        "실제 삼각형 위 조준점과 출처",
+        "RGL 실제 hit를 이용한 FIRST/LAST 비교"
+      ],
+      "allowedPaths": [
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/MeshGuided",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLDivergence/MeshGuided",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/MeshGuided",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/RGLDivergenceRetestPerformance.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergenceRuntime.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLDivergenceRuntime.h"
+      ],
+      "acceptance": [
+        "검색 최적화의 조준점·순서 보존",
+        "타원 교차의 기하 정합",
+        "동일 예산의 후보 품질·전체 지연 비교"
+      ],
+      "toleranceGate": "A의 식별자와 순서는 exact, 기하·성능 수치는 비교 실행 전에 고정",
+      "documentation": {
+        "path": "Docs/PhysicalModels/divergence/stage-records/DVG-MESH-CONE-01.md",
+        "coreConcepts": "핵심 개념과 설계",
+        "design": "핵심 개념과 설계",
+        "troubleshooting": "트러블슈팅",
+        "testResults": "자동화 테스트 결과",
+        "commitRationale": "커밋 확정 근거"
+      },
+      "tests": [
+        {
+          "id": "DVG.MeshCone.IsolatedBuild",
+          "status": "passed",
+          "content": "독립 스냅샷의 Editor/Game 빌드 및 기하 회귀",
+          "runCommand": "Artifacts/DivergenceRuntime/cone-prerequisite-cross-20261114-01/verify-geometry.ps1",
+          "environment": "UE 5.8 Win64 Development",
+          "passCriteria": "두 타깃 빌드 및 기하 회귀 통과",
+          "failCriteria": "빌드 또는 회귀 실패",
+          "toleranceDecision": "기존 회귀의 수치 계약",
+          "evidence": "Docs/Reports/DivergenceConePrerequisite_2026-11-14/geometry-verification.json"
+        },
+        {
+          "id": "DVG.MeshCone.Build",
+          "status": "passed",
+          "content": "UE 5.8 Editor와 Game Development Win64 빌드",
+          "runCommand": "Build.bat GPEditor/GP Win64 Development -Compiler=VisualStudio2026 -NoUBA",
+          "environment": "UE 5.8, VS 2026과 MSVC 14.44.35229, Win64 SDK 10.0.22621.0",
+          "passCriteria": "Editor와 Game 타깃이 빌드 종료 코드 0",
+          "failCriteria": "빌드 또는 링크 실패",
+          "toleranceDecision": "종료 코드 exact",
+          "evidence": "Artifacts/DivergenceRuntime/mesh-papers-20261106-01"
+        },
+        {
+          "id": "DVG.MeshCone.CullingParity",
+          "status": "passed",
+          "content": "평면 마스크 적용 전후의 조준점과 제출 순서 비교",
+          "runCommand": "Automation RunTests RGL.Divergence.MeshGuided.Papers.FrustumParity 및 FrustumActualQuery",
+          "environment": "UE 5.8 Editor, 동일 mesh/pose/16각형 빔/표적 예산",
+          "passCriteria": "유효 표적과 식별자·순서 유지, 검사 건수와 후보 구성 시간 분리 기록",
+          "failCriteria": "유효 삼각형 오기각, 조준점 또는 순서 변경",
+          "toleranceDecision": "정수 키·순서·좌표·방향 exact, 실제 RGL CSV byte exact",
+          "evidence": "Artifacts/DivergenceRuntime/dvg2-papers-contract-20261106-02"
+        },
+        {
+          "id": "DVG.MeshCone.Geometry",
+          "status": "passed",
+          "content": "해석 답이 있는 타원 원뿔 교차와 실제 RGL FIRST/LAST fixture",
+          "runCommand": "Automation RunTests RGL.Divergence.MeshGuided.Papers.ConeGeometry 및 ConeActualQuery",
+          "environment": "UE 5.8, RGL 0.21, zero 및 비대칭 H/V, 가림·경계·삼각분할 변경",
+          "passCriteria": "표면·빔 소속을 만족하고 실제 교차 결과로 후보를 확인",
+          "failCriteria": "교차 누락·오검출, 범위 밖 조준, 잘못된 후보 귀속 또는 리턴",
+          "toleranceDecision": "기하 fixture의 cm 좌표 검증과 기존 실제 교차의 0.01 cm 조준면 및 1 mm 교차 허용치",
+          "evidence": "Artifacts/DivergenceRuntime/dvg2-papers-contract-20261106-02"
+        },
+        {
+          "id": "DVG.MeshCone.SameBudgetDiagnostic",
+          "status": "passed",
+          "content": "세 경로의 4센서 기능·원본 수신과 10센서 World 유지 단일 반복에서 동일 예산 57 비교",
+          "runCommand": "Artifacts/DivergenceRuntime/mesh-papers-20261106-01/run-profile.ps1 -AllowBusyDiagnostic",
+          "environment": "StreetCanyon NullRHI, Noise OFF, H/V 전각 0.15°, FIRST, 동일 소스와 Editor DLL",
+          "passCriteria": "원본 수신·키·회계 통과, 경로별 후보 비용 및 전체 지연 기록",
+          "failCriteria": "기능·원본 수신·회계 실패 또는 설정·바이너리 불일치",
+          "toleranceDecision": "기능과 계측 유효성만 판정, 단일 반복 성능 목표는 별도",
+          "evidence": "Artifacts/DivergenceRuntime/mesh-papers-20261106-01/summary.json"
+        },
+        {
+          "id": "DVG.MeshCone.UnifiedAB",
+          "status": "passed",
+          "content": "4센서 기능·원본 수신 이후 10센서에서 같은 예산의 후보 품질과 비용 비교",
+          "runCommand": "Artifacts/DivergenceRuntime/cone-prerequisite-cross-20261114-01/unified-ab.ps1",
+          "environment": "동일 씬과 두 World, GPU 경합 없는 순차 실행, Noise OFF 1차 비교",
+          "passCriteria": "원본 수신·키·회계 통과, 기존 2번 및 Native 대비 품질·지연·처리량·drop 보고",
+          "failCriteria": "계측·키·수신 불일치 또는 사전 등록한 개선 기준 미달",
+          "toleranceDecision": "Legacy 대비 개선과 Native 대비 모듈 목표를 구분한다. 전체 Native 성능·coverage는 미달",
+          "evidence": "Docs/Reports/DivergenceConePrerequisite_2026-11-14/UNIFIED_AB.md"
+        }
+      ],
+      "evidence": [
+        "Docs/PhysicalModels/divergence/stage-records/DVG-MESH-CONE-01.md",
+        "Artifacts/DivergenceRuntime/dvg2-papers-contract-20261106-02/runner-result.json",
+        "Artifacts/DivergenceRuntime/mesh-papers-20261106-01/summary.json"
+      ],
+      "limitations": [
+        "10센서 양쪽 World의 기능·비용 비교를 완료했다. Native 대비 성능 목표는 미달",
+        "두 후보 모두 진단 평균 100 ms와 실제 요청률 10 Hz 목표 미달",
+        "타원 경로 FIRST/LAST 한정, grazing 조준 miss 및 중심 miss·다른 entity 한계"
+      ]
+    },
+    {
+      "id": "DVG-SERVICE-TIMING",
+      "title": "CPU/GPU 요청·회수 서비스 시간 단일 반복 계측",
+      "owner": "main",
+      "status": "[측정]",
+      "dependsOn": [
+        "DVG-RETEST-12"
+      ],
+      "documentation": {
+        "path": "Docs/PhysicalModels/divergence/stage-records/DVG-SERVICE-TIMING.md",
+        "coreConcepts": "핵심 개념과 설계",
+        "design": "핵심 개념과 설계",
+        "troubleshooting": "트러블슈팅",
+        "testResults": "자동화 테스트 결과",
+        "commitRationale": "커밋 확정 근거"
+      },
+      "tests": [
+        {
+          "id": "DVG.ServiceTiming.Build",
+          "status": "passed",
+          "content": "Editor/Game build",
+          "runCommand": "service-timing-20261101-01/run-serial.ps1",
+          "environment": "UE5.8/RGL0.21/RTX4070Laptop/ROS2Jazzy/NullRHI;NoiseOFF;H=V0.15deg;FIRST",
+          "passCriteria": "build/automation/receipt/raw accounting and nonnegative closed service partitions",
+          "failCriteria": "failed build, capture, receipt, identity or partition",
+          "toleranceDecision": "query/publish partition closure 0.001ms; no model/tolerance change",
+          "evidence": "Artifacts/DivergenceRuntime/service-timing-20261101-01"
+        },
+        {
+          "id": "DVG.ServiceTiming.Regression",
+          "status": "passed",
+          "content": "Scene/Sensor/Divergence regression",
+          "runCommand": "service-timing-20261101-01/run-serial.ps1",
+          "environment": "UE5.8/RGL0.21/RTX4070Laptop/ROS2Jazzy/NullRHI;NoiseOFF;H=V0.15deg;FIRST",
+          "passCriteria": "build/automation/receipt/raw accounting and nonnegative closed service partitions",
+          "failCriteria": "failed build, capture, receipt, identity or partition",
+          "toleranceDecision": "query/publish partition closure 0.001ms; no model/tolerance change",
+          "evidence": "Artifacts/DivergenceRuntime/service-timing-20261101-01"
+        },
+        {
+          "id": "DVG.ServiceTiming.Gate1",
+          "status": "passed",
+          "content": "4sensor variant1 timing partitions/ROS",
+          "runCommand": "service-timing-20261101-01/run-serial.ps1",
+          "environment": "UE5.8/RGL0.21/RTX4070Laptop/ROS2Jazzy/NullRHI;NoiseOFF;H=V0.15deg;FIRST",
+          "passCriteria": "build/automation/receipt/raw accounting and nonnegative closed service partitions",
+          "failCriteria": "failed build, capture, receipt, identity or partition",
+          "toleranceDecision": "query/publish partition closure 0.001ms; no model/tolerance change",
+          "evidence": "Artifacts/DivergenceRuntime/service-timing-20261101-01"
+        },
+        {
+          "id": "DVG.ServiceTiming.Measure1",
+          "status": "passed",
+          "content": "variant1 keep/recreate single repeat timing/ROS/raw accounting",
+          "runCommand": "service-timing-20261101-01/run-serial.ps1",
+          "environment": "UE5.8/RGL0.21/RTX4070Laptop/ROS2Jazzy/NullRHI;NoiseOFF;H=V0.15deg;FIRST",
+          "passCriteria": "build/automation/receipt/raw accounting and nonnegative closed service partitions",
+          "failCriteria": "failed build, capture, receipt, identity or partition",
+          "toleranceDecision": "query/publish partition closure 0.001ms; no model/tolerance change",
+          "evidence": "Artifacts/DivergenceRuntime/service-timing-20261101-01"
+        },
+        {
+          "id": "DVG.ServiceTiming.Gate2",
+          "status": "passed",
+          "content": "4sensor variant2 timing partitions/ROS",
+          "runCommand": "service-timing-20261101-01/run-serial.ps1",
+          "environment": "UE5.8/RGL0.21/RTX4070Laptop/ROS2Jazzy/NullRHI;NoiseOFF;H=V0.15deg;FIRST",
+          "passCriteria": "build/automation/receipt/raw accounting and nonnegative closed service partitions",
+          "failCriteria": "failed build, capture, receipt, identity or partition",
+          "toleranceDecision": "query/publish partition closure 0.001ms; no model/tolerance change",
+          "evidence": "Artifacts/DivergenceRuntime/service-timing-20261101-01"
+        },
+        {
+          "id": "DVG.ServiceTiming.Measure2",
+          "status": "passed",
+          "content": "variant2 keep/recreate single repeat timing/ROS/raw accounting",
+          "runCommand": "service-timing-20261101-01/run-serial.ps1",
+          "environment": "UE5.8/RGL0.21/RTX4070Laptop/ROS2Jazzy/NullRHI;NoiseOFF;H=V0.15deg;FIRST",
+          "passCriteria": "build/automation/receipt/raw accounting and nonnegative closed service partitions",
+          "failCriteria": "failed build, capture, receipt, identity or partition",
+          "toleranceDecision": "query/publish partition closure 0.001ms; no model/tolerance change",
+          "evidence": "Artifacts/DivergenceRuntime/service-timing-20261101-01"
+        }
+      ],
+      "evidence": [
+        "Docs/PhysicalModels/divergence/stage-records/DVG-SERVICE-TIMING.md",
+        "Docs/Reports/DIVERGENCE_SERVICE_TIMING_2026-11-01.md",
+        "Artifacts/DivergenceRuntime/service-timing-20261101-01/summary.json"
+      ],
+      "limitations": [
+        "one repetition only; no statistical performance verdict",
+        "GPU service includes host processing/wait/copy, not kernel occupancy",
+        "publisher native service includes ROS/native CPU processing",
+        "previous performance/coverage failures and full module incomplete statuses remain"
+      ],
+      "preconditions": [
+        "user-defined service interval and single-repeat request",
+        "same final binary across variants"
+      ],
+      "inputs": [
+        "immutable capture rays and existing profile"
+      ],
+      "outputs": [
+        "CPU/GPU service spans and original ROS"
+      ],
+      "allowedPaths": [
+        "main common instrumentation, Divergence tests/docs"
+      ],
+      "acceptance": [
+        "build/regression/receipt and timing partition accounting pass"
+      ],
+      "toleranceGate": "partition closure 0.001ms, unchanged geometry tolerances"
+    },
+    {
+      "id": "DVG-RETEST-12",
+      "title": "방안1·2와 Native API 발산의 전체 성능·잔여 정확도 비교",
+      "owner": "main + native-reference/mesh-guided owners",
+      "status": "[측정]",
+      "dependsOn": [
+        "DVG-MAIN-01"
+      ],
+      "documentation": {
+        "path": "Docs/PhysicalModels/divergence/stage-records/DVG-RETEST-12.md",
+        "coreConcepts": "핵심 개념과 설계",
+        "design": "핵심 개념과 설계",
+        "troubleshooting": "트러블슈팅과 역할 경계",
+        "testResults": "자동화 테스트 결과",
+        "commitRationale": "커밋 확정 근거"
+      },
+      "tests": [
+        {
+          "id": "DVG.Retest12.EditorGameBuild",
+          "status": "passed",
+          "content": "frozen final Editor/Game build",
+          "runCommand": "see editor-build-05.log and game-build-03.log",
+          "environment": "UE5.8/RGL0.21/RTX4070Laptop/ROS2Jazzy/NullRHI; relaxed-v2; Noise OFF",
+          "passCriteria": "both builds succeed",
+          "failCriteria": "declared criterion missed, provenance/accounting error or missing evidence",
+          "toleranceDecision": "pre-registered Native1 range1mm/XYZcomponent2mm/intensity0.01/key exact; mesh diagnostic not parity; no post-hoc relaxation",
+          "evidence": "Artifacts/DivergenceRuntime/retest-12-20261101-01"
+        },
+        {
+          "id": "DVG.Retest12.NativeGeometryReturns",
+          "status": "passed",
+          "content": "Native1 10/10; Mesh2 6/6 provenance/reducer/explicit limitations; each7x9geometry",
+          "runCommand": "Scripts/Run-RGLDivergence.ps1 -Mode variant-contract -IncludeContracts -Retest; see run manifests",
+          "environment": "UE5.8/RGL0.21/RTX4070Laptop/ROS2Jazzy/NullRHI; relaxed-v2; Noise OFF",
+          "passCriteria": "pre-registered native1 parity; mesh actual-hit/triangle/key and declared diagnostic consistency",
+          "failCriteria": "declared criterion missed, provenance/accounting error or missing evidence",
+          "toleranceDecision": "pre-registered Native1 range1mm/XYZcomponent2mm/intensity0.01/key exact; mesh diagnostic not parity; no post-hoc relaxation",
+          "evidence": "Artifacts/DivergenceRuntime/dvg1-retest-contract-20261101-04; Artifacts/DivergenceRuntime/dvg2-retest-contract-20261101-01"
+        },
+        {
+          "id": "DVG.Retest12.MeasurementAccounting",
+          "status": "passed",
+          "content": "four formal Noise OFF runs x9phases; capture failure0; original ROS and raw accounting",
+          "runCommand": "Scripts/Run-RGLDivergenceRetest.ps1 -CoarseOnly -IdlePolicy relaxed-v2; exact per-run editor.cmd",
+          "environment": "UE5.8/RGL0.21/RTX4070Laptop/ROS2Jazzy/NullRHI; relaxed-v2; Noise OFF",
+          "passCriteria": "all36phases complete, original ROS and raw accounting pass",
+          "failCriteria": "declared criterion missed, provenance/accounting error or missing evidence",
+          "toleranceDecision": "pre-registered Native1 range1mm/XYZcomponent2mm/intensity0.01/key exact; mesh diagnostic not parity; no post-hoc relaxation",
+          "evidence": "Artifacts/DivergenceRuntime/dvg-retest12-zero-results-20261101-01/summary.json"
+        },
+        {
+          "id": "DVG.Retest12.NativePerformance",
+          "status": "failed",
+          "content": "CPU1/2 median,p95/drop and actual request cadence versus direct Native",
+          "runCommand": "same four formal runs",
+          "environment": "UE5.8/RGL0.21/RTX4070Laptop/ROS2Jazzy/NullRHI; relaxed-v2; Noise OFF",
+          "passCriteria": "median/p95 <=Native1.1 and no additional busy-drop with actual cadence preserved",
+          "failCriteria": "declared criterion missed, provenance/accounting error or missing evidence",
+          "toleranceDecision": "pre-registered Native1 range1mm/XYZcomponent2mm/intensity0.01/key exact; mesh diagnostic not parity; no post-hoc relaxation",
+          "evidence": "Artifacts/DivergenceRuntime/dvg-retest12-zero-results-20261101-01/summary.json"
+        },
+        {
+          "id": "DVG.Retest12.MeshBoundaryCoverage",
+          "status": "failed",
+          "content": "center miss thin target, other entity and tessellation dependence",
+          "runCommand": "geometry and functional manifests; descriptive native comparison script",
+          "environment": "UE5.8/RGL0.21/RTX4070Laptop/ROS2Jazzy/NullRHI; relaxed-v2; Noise OFF",
+          "passCriteria": "coverage/geometry goal not met; Native is comparator not physical truth",
+          "failCriteria": "declared criterion missed, provenance/accounting error or missing evidence",
+          "toleranceDecision": "pre-registered Native1 range1mm/XYZcomponent2mm/intensity0.01/key exact; mesh diagnostic not parity; no post-hoc relaxation",
+          "evidence": "Artifacts/DivergenceRuntime/dvg-retest12-zero-results-20261101-01/mesh-diagnostics/mesh-native-diagnostics.json"
+        },
+        {
+          "id": "DVG.Retest12.CommonRegression",
+          "status": "passed",
+          "content": "final common Scene/Sensor regression6/6",
+          "runCommand": "Scripts/Run-RGLDivergence.ps1 -RunId dvg-retest12-final-regression-20261101-01 -Mode regression -Variant 2 -Retest",
+          "environment": "UE5.8/RGL0.21/RTX4070Laptop/ROS2Jazzy/NullRHI; relaxed-v2; Noise OFF",
+          "passCriteria": "6/6 passed",
+          "failCriteria": "declared criterion missed, provenance/accounting error or missing evidence",
+          "toleranceDecision": "pre-registered Native1 range1mm/XYZcomponent2mm/intensity0.01/key exact; mesh diagnostic not parity; no post-hoc relaxation",
+          "evidence": "Artifacts/DivergenceRuntime/dvg-retest12-final-regression-20261101-01/automation/index.json"
+        },
+        {
+          "id": "DVG.Retest12.CPUNoiseCombined",
+          "status": "not_run",
+          "content": "formal Noise combination skipped by user; active1run aborted and excluded",
+          "runCommand": "not run by revised user scope",
+          "environment": "UE5.8/RGL0.21/RTX4070Laptop/ROS2Jazzy/NullRHI; relaxed-v2; Noise OFF",
+          "passCriteria": "deferred, no acceptance claimed",
+          "failCriteria": "declared criterion missed, provenance/accounting error or missing evidence",
+          "toleranceDecision": "pre-registered Native1 range1mm/XYZcomponent2mm/intensity0.01/key exact; mesh diagnostic not parity; no post-hoc relaxation",
+          "evidence": "Artifacts/DivergenceRuntime/retest-12-20261101-01/user-scope-amendment-no-noise.json"
+        },
+        {
+          "id": "DVG.Retest12.NewLiveVisual",
+          "status": "not_run",
+          "content": "no new RViz/computer-use; original ROS receipts only",
+          "runCommand": "not run; user requested CLI tests",
+          "environment": "UE5.8/RGL0.21/RTX4070Laptop/ROS2Jazzy/NullRHI; relaxed-v2; Noise OFF",
+          "passCriteria": "deferred, existing live evidence not promoted",
+          "failCriteria": "declared criterion missed, provenance/accounting error or missing evidence",
+          "toleranceDecision": "pre-registered Native1 range1mm/XYZcomponent2mm/intensity0.01/key exact; mesh diagnostic not parity; no post-hoc relaxation",
+          "evidence": "Docs/Reports/DIVERGENCE_RETEST_12_2026-11-01.md"
+        }
+      ],
+      "evidence": [
+        "Docs/Reports/DIVERGENCE_RETEST_12_2026-11-01.md",
+        "Artifacts/DivergenceRuntime/dvg-retest12-zero-results-20261101-01",
+        "Artifacts/DivergenceRuntime/retest-12-20261101-01/variant-1-complete.json",
+        "Artifacts/DivergenceRuntime/retest-12-20261101-01/variant-2-complete.json"
+      ],
+      "preconditions": [
+        "canonical main final binary frozen",
+        "1→2 serial ownership and fresh relaxed-v2 idle",
+        "user scope: Noise OFF only"
+      ],
+      "inputs": [
+        "sensor snapshots; common divergence0.15degree; FIRST; Native and CPU candidates"
+      ],
+      "outputs": [
+        "whole batch/sensor latency, request/drop/cadence, ROS receipts, geometry diagnostics"
+      ],
+      "allowedPaths": [
+        "main common profiling/runner and Divergence tests/docs; no Noise implementation changes"
+      ],
+      "acceptance": [
+        "raw identity/accounting/receipts complete",
+        "Native-relative median/p95 +10% and no extra busy-drop; actual cadence reported",
+        "geometry/candidate coverage limits explicitly reported; no real-world accuracy claim"
+      ],
+      "toleranceGate": "pre-registered Native1 range1mm/XYZcomponent2mm/intensity0.01/key exact; mesh diagnostic not parity; no post-hoc relaxation"
+    },
+    {
+      "id": "DVG-MAIN-01",
+      "title": "세 variant 공통 capture/query/selection adapter",
+      "owner": "main",
+      "status": "[구현]",
+      "dependsOn": [
+        "DVG-S0"
+      ],
+      "documentation": {
+        "path": "Docs/PhysicalModels/divergence/stage-records/DVG-MAIN-01.md",
+        "coreConcepts": "핵심 개념과 설계",
+        "design": "핵심 개념과 설계",
+        "troubleshooting": "트러블슈팅",
+        "testResults": "자동화 테스트 결과",
+        "commitRationale": "커밋 확정 근거"
+      },
+      "tests": [
+        {
+          "id": "DVG.Main.Build.EditorGame",
+          "status": "passed",
+          "evidence": "Artifacts/DivergenceRuntime/build-main-20261101-01/editor-actual-origin.log; game-actual-origin.log",
+          "content": "DVG.Main.Build.EditorGame; scope/evidence recorded in DVG-MAIN-01",
+          "runCommand": "exact historical command in referenced run manifest/editor.cmd; see DVG-MAIN-01",
+          "environment": "UE5.8/RGL0.21/ROS2Jazzy; exact per-run manifest",
+          "passCriteria": "declared run-specific criterion passes; full-module verification is separate",
+          "failCriteria": "declared criterion missed or evidence unavailable",
+          "toleranceDecision": "run-specific frozen criteria in DVG-MAIN-01 and original manifests"
+        },
+        {
+          "id": "RGL.Divergence.Main.SidecarContract",
+          "status": "passed",
+          "evidence": "Artifacts/DivergenceRuntime/dvg-main-origin-regression-20261101-01/automation/index.json; main/Scene/Sensor 6/6",
+          "content": "RGL.Divergence.Main.SidecarContract; scope/evidence recorded in DVG-MAIN-01",
+          "runCommand": "exact historical command in referenced run manifest/editor.cmd; see DVG-MAIN-01",
+          "environment": "UE5.8/RGL0.21/ROS2Jazzy; exact per-run manifest",
+          "passCriteria": "declared run-specific criterion passes; full-module verification is separate",
+          "failCriteria": "declared criterion missed or evidence unavailable",
+          "toleranceDecision": "run-specific frozen criteria in DVG-MAIN-01 and original manifests"
+        },
+        {
+          "id": "RGL.Divergence.Main.SampleBudget",
+          "status": "passed",
+          "evidence": "Artifacts/DivergenceRuntime/dvg-main-origin-regression-20261101-01/automation/index.json; main/Scene/Sensor 6/6",
+          "content": "RGL.Divergence.Main.SampleBudget; scope/evidence recorded in DVG-MAIN-01",
+          "runCommand": "exact historical command in referenced run manifest/editor.cmd; see DVG-MAIN-01",
+          "environment": "UE5.8/RGL0.21/ROS2Jazzy; exact per-run manifest",
+          "passCriteria": "declared run-specific criterion passes; full-module verification is separate",
+          "failCriteria": "declared criterion missed or evidence unavailable",
+          "toleranceDecision": "run-specific frozen criteria in DVG-MAIN-01 and original manifests"
+        },
+        {
+          "id": "DVG.Main.NativeFirstParity",
+          "status": "passed",
+          "evidence": "Artifacts/DivergenceRuntime/dvg1-float-parity4-20261101-01/functional-analysis.json; 190709 matched returns; original tolerances retained",
+          "content": "DVG.Main.NativeFirstParity; scope/evidence recorded in DVG-MAIN-01",
+          "runCommand": "exact historical command in referenced run manifest/editor.cmd; see DVG-MAIN-01",
+          "environment": "UE5.8/RGL0.21/ROS2Jazzy; exact per-run manifest",
+          "passCriteria": "declared run-specific criterion passes; full-module verification is separate",
+          "failCriteria": "declared criterion missed or evidence unavailable",
+          "toleranceDecision": "run-specific frozen criteria in DVG-MAIN-01 and original manifests"
+        },
+        {
+          "id": "DVG.Main.SequentialVariants",
+          "status": "passed",
+          "evidence": "Artifacts/DivergenceRuntime/main-functional-matrix-20261101-01.json; 1→2→3 FIRST functional only; per-run source snapshots; not full physical validation",
+          "content": "DVG.Main.SequentialVariants; scope/evidence recorded in DVG-MAIN-01",
+          "runCommand": "exact historical command in referenced run manifest/editor.cmd; see DVG-MAIN-01",
+          "environment": "UE5.8/RGL0.21/ROS2Jazzy; exact per-run manifest",
+          "passCriteria": "declared run-specific criterion passes; full-module verification is separate",
+          "failCriteria": "declared criterion missed or evidence unavailable",
+          "toleranceDecision": "run-specific frozen criteria in DVG-MAIN-01 and original manifests"
+        },
+        {
+          "id": "DVG.Main.Live4Then10",
+          "status": "passed",
+          "evidence": "Artifacts/DivergenceRuntime/main-functional-matrix-20261101-01.json; 1→2→3 FIRST functional only; per-run source snapshots; not full physical validation",
+          "content": "DVG.Main.Live4Then10; scope/evidence recorded in DVG-MAIN-01",
+          "runCommand": "exact historical command in referenced run manifest/editor.cmd; see DVG-MAIN-01",
+          "environment": "UE5.8/RGL0.21/ROS2Jazzy; exact per-run manifest",
+          "passCriteria": "declared run-specific criterion passes; full-module verification is separate",
+          "failCriteria": "declared criterion missed or evidence unavailable",
+          "toleranceDecision": "run-specific frozen criteria in DVG-MAIN-01 and original manifests"
+        },
+        {
+          "id": "RGL.Divergence.Main.NativePostZero",
+          "status": "passed",
+          "evidence": "Artifacts/DivergenceRuntime/dvg-main-origin-regression-20261101-01/automation/index.json; actual native API mixed zero/positive/corrected zero/negative",
+          "content": "RGL.Divergence.Main.NativePostZero; scope/evidence recorded in DVG-MAIN-01",
+          "runCommand": "exact historical command in referenced run manifest/editor.cmd; see DVG-MAIN-01",
+          "environment": "UE5.8/RGL0.21/ROS2Jazzy; exact per-run manifest",
+          "passCriteria": "declared run-specific criterion passes; full-module verification is separate",
+          "failCriteria": "declared criterion missed or evidence unavailable",
+          "toleranceDecision": "run-specific frozen criteria in DVG-MAIN-01 and original manifests"
+        },
+        {
+          "id": "DVG.Main.ActualPostOrigin",
+          "status": "passed",
+          "evidence": "Artifacts/DivergenceRuntime/dvg3-result-origin4-cli-20261101-01/post-origin-audit.json; 4640 FIRST/native Distance pairs, max residual 18.253um <=50um; no HP",
+          "content": "DVG.Main.ActualPostOrigin; scope/evidence recorded in DVG-MAIN-01",
+          "runCommand": "exact historical command in referenced run manifest/editor.cmd; see DVG-MAIN-01",
+          "environment": "UE5.8/RGL0.21/ROS2Jazzy; exact per-run manifest",
+          "passCriteria": "declared run-specific criterion passes; full-module verification is separate",
+          "failCriteria": "declared criterion missed or evidence unavailable",
+          "toleranceDecision": "run-specific frozen criteria in DVG-MAIN-01 and original manifests"
+        },
+        {
+          "id": "DVG.Main.FullAccuracyPerformanceLifecycle",
+          "status": "not_run",
+          "blockedReason": "FIRST functional integration does not cover thin targets/coverage/tessellation, all return policies, all World/mode lifetimes, independent CPU path or protocol warm-up/repeated performance",
+          "content": "DVG.Main.FullAccuracyPerformanceLifecycle; scope/evidence recorded in DVG-MAIN-01",
+          "runCommand": "exact historical command in referenced run manifest/editor.cmd; see DVG-MAIN-01",
+          "environment": "UE5.8/RGL0.21/ROS2Jazzy; exact per-run manifest",
+          "passCriteria": "declared run-specific criterion passes; full-module verification is separate",
+          "failCriteria": "declared criterion missed or evidence unavailable",
+          "toleranceDecision": "run-specific frozen criteria in DVG-MAIN-01 and original manifests"
+        }
+      ],
+      "evidence": [
+        "main working tree; no implementation commit",
+        "Docs/PhysicalModels/divergence/stage-records/DVG-MAIN-01.md",
+        "Artifacts/DivergenceRuntime/main-functional-matrix-20261101-01.json",
+        "Artifacts/DivergenceRuntime/dvg3-result-origin4-cli-20261101-01/runner-result.json"
+      ],
+      "preconditions": [
+        "versioned sidecar contract; immutable sensor/scene snapshots"
+      ],
+      "inputs": [
+        "sensor settings/poses and dense RAY_IDX query data"
+      ],
+      "outputs": [
+        "real candidates/selected returns and per-sensor original ROS"
+      ],
+      "allowedPaths": [
+        "main shared runtime/tests and Divergence module/docs"
+      ],
+      "acceptance": [
+        "recorded FIRST functional gates; full-module limitations remain"
+      ],
+      "toleranceGate": "run-specific frozen criteria in DVG-MAIN-01 and original manifests"
+    },
     {
       "acceptance": [
         "공통 owner와 versioned interface 계약 문서 확정",
@@ -103,7 +1227,7 @@
       "allowedPaths": [
         "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLDivergencePreprocessor.h",
         "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergencePreprocessor.cpp",
-        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/**"
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/Reference/**"
       ],
       "dependsOn": [
         "DVG-S0"
