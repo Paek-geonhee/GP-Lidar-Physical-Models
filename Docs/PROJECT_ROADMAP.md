@@ -1,5 +1,7 @@
 # RGL 다중 LiDAR 연구 프로젝트 로드맵
 
+발산 운영 소스 검증 이후에는 Native 대비 지연·누락과 중심 miss·부분 가림의 후보 coverage를 같은 입력·예산으로 개선하고, 독립 CPU 발산의 확대를 별도로 판정한다. [현재 검증 범위](Reports/DivergenceRuntime_2026-11-14/README.md)
+
 메쉬 조준점의 다음 판정은 현재 측정된 Native 성능 격차와 중심 miss·부분 가림의 coverage를 줄이고, 공통 capture·Scene의 소스 통합 범위를 검증하는 것이다. [현재 근거](Reports/DivergenceConePrerequisite_2026-11-14/UNIFIED_AB.md)
 
 ## 1. 최종 목표

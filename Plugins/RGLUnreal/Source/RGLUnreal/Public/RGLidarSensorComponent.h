@@ -4,6 +4,7 @@
 #include "Components/SceneComponent.h"
 #include "RGLAPI.h"
 #include "RGLLidarReturnMode.h"
+#include "RGLCaptureRuntime.h"
 #include "RGLidarSensorComponent.generated.h"
 
 UENUM(BlueprintType)
@@ -34,6 +35,26 @@ class RGLUNREAL_API URGLidarSensorComponent : public USceneComponent
 
 public:
     URGLidarSensorComponent();
+    virtual void OnComponentCreated() override;
+    virtual void PostLoad() override;
+    virtual void PostDuplicate(EDuplicateMode::Type DuplicateMode) override;
+    void EnsureStableSensorId();
+
+    UPROPERTY(EditAnywhere, Category="RGL|LiDAR|Identity") FGuid StableSensorId;
+    UPROPERTY(EditAnywhere, Category="RGL|LiDAR|Noise") uint64 ExperimentSeed=104729;
+    UFUNCTION(BlueprintCallable, Category="RGL|LiDAR|Execution") void SetExecutionMode(ERGLSensorExecutionMode Mode);
+    int32 GetManagedSensorId() const {return ManagedSensorId;}
+    /** Sensor-local post-hit angular settings; distinct from emitted-ray angular noise. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="RGL|LiDAR|Hitpoint Noise") bool bEnableAngularHitpointNoise=false;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="RGL|LiDAR|Hitpoint Noise") float HitpointAngularMeanDegrees=0;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="RGL|LiDAR|Hitpoint Noise", meta=(ClampMin="0.0")) float HorizontalHitpointStdDevDegrees=0;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="RGL|LiDAR|Hitpoint Noise", meta=(ClampMin="0.0")) float VerticalHitpointStdDevDegrees=0;
+    void BuildRuntimePattern(TArray<FTransform>& Pattern) const;
+    const TArray<FTransform>& GetCapturePattern() const {return RuntimePattern;}
+    bool bCaptureDiagnostics=false;
+    UPROPERTY(EditAnywhere, Category="RGL|LiDAR|ROS2") bool bPublishWorldCoordinates=false;
+    bool bAutomaticCaptureScheduling=true;
+    const FRGLRuntimeCloud& GetLastDiagnosticCloud() const {return LastCloud;}
 
     /** Horizontal field of view centered on the sensor forward axis. */
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="RGL|LiDAR|Scan Pattern", meta=(ClampMin="0.1", ClampMax="360.0"))
@@ -99,6 +120,12 @@ public:
     /** Selects which reflection candidate(s) each ray emits. Dual modes require non-zero beam divergence. */
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="RGL|LiDAR|Sim To Real|Optics")
     ERGLLidarReturnMode ReturnMode = ERGLLidarReturnMode::FirstLast;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="RGL|LiDAR|Divergence") bool bEnableDivergence=true;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="RGL|LiDAR|Divergence", meta=(ClampMin="0")) int32 DivergenceMaxSupplementalSamples=57;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="RGL|LiDAR|Divergence", meta=(ClampMin="0",ClampMax="24")) int32 DivergenceMaxRefinementRounds=3;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="RGL|LiDAR|Divergence", meta=(ClampMin="0.0001")) float DivergenceReferenceRangeMeters=50;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="RGL|LiDAR|Divergence", meta=(ClampMin="0.0001")) float DivergenceCellDiameterMeters=.1f;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="RGL|LiDAR|Divergence", meta=(ClampMin="0.0")) float DivergenceRangeDiscontinuityMeters=.5f;
 
     /** Intensity assigned when a hit entity has no RGL intensity texture. */
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="RGL|LiDAR|Sim To Real|Intensity", meta=(ClampMin="0.0"))
@@ -172,6 +199,7 @@ public:
 
     /** Blocks the caller until this sensor's pending worker scan completes. Intended for shutdown and tests. */
     bool WaitForPendingScan();
+    bool PollCaptureCompletion() {return ConsumeAsyncScan(false);}
 
 #if WITH_DEV_AUTOMATION_TESTS
     bool RunSingleScanForAutomationTest() { return RunScan(); }
@@ -187,6 +215,9 @@ protected:
 private:
     struct FScanSnapshot
     {
+        FRGLCaptureContext Context;
+        TArray<rgl_mat3x4f> Rays;
+        double PrepareMs=0;
         rgl_mat3x4f SensorTransform;
         rgl_mat3x4f SensorInverse;
         uint64 SceneTimeNanoseconds = 0;
@@ -194,6 +225,9 @@ private:
 
     struct FScanResult
     {
+        FRGLCaptureContext Context;
+        FRGLCaptureTiming Timing;
+        FRGLRuntimeCloud Cloud;
         bool bSucceeded = false;
         int32 PointCount = 0;
         double WorkerMilliseconds = 0.0;
@@ -202,7 +236,7 @@ private:
 
     bool BuildGraph();
     bool RunScan();
-    FScanSnapshot CaptureScanSnapshot() const;
+    FScanSnapshot CaptureScanSnapshot(const FRGLCaptureContext& Context) const;
     FScanResult ExecuteScan(const FScanSnapshot& Snapshot);
     bool ConsumeAsyncScan(bool bWait);
     void ApplyScanResult(FScanResult&& Result);
@@ -223,6 +257,13 @@ private:
     rgl_node_t FormatNode = nullptr;
     rgl_node_t PublisherNode = nullptr;
     rgl_node_t CompletionYieldNode = nullptr;
+    rgl_node_t DiagnosticYieldNode=nullptr,AllRayYieldNode=nullptr;
+    int32 ManagedSensorId=INDEX_NONE;
+    bool bGraphDiagnostics=false;
+    ERGLSensorExecutionMode RunningExecutionMode=ERGLSensorExecutionMode::Synchronous;
+    TArray<FTransform> RuntimePattern;
+    TArray<rgl_mat3x4f> NativeLocalRays;
+    FRGLRuntimeCloud LastCloud;
 
     float TimeUntilNextScan = 0.0f;
     int32 RayCount = 0;

@@ -209,9 +209,9 @@ bool FRGLSensorExecutionModeTest::RunTest(const FString& Parameters)
         TestEqual(TEXT("Unified registry contains five sensors"), UnifiedSubsystem->GetRegisteredSensorCount(), 5);
         for (int32 SensorIndex = 0; SensorIndex < UnifiedSubsystem->GetRegistry().Num(); ++SensorIndex)
         {
-            TestEqual(TEXT("Per-sensor Unified output uses the lidar frame"),
+            TestEqual(TEXT("Per-sensor Unified output preserves the configured sensor frame"),
                 UnifiedSubsystem->GetRegistry()[SensorIndex].FrameId,
-                FString(TEXT("lidar")));
+                UnifiedSubsystem->GetRegistry()[SensorIndex].Sensor->FrameId);
         }
         // First capture creates the unified graph and the single combined publisher graph.
         UnifiedSubsystem->Tick(1.0f);

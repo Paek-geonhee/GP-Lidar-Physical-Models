@@ -28,3 +28,5 @@ Editor 및 최종 Game Development 빌드, 관련 기능 25/25를 두 마스크�
 이 단계의 출력 보존과 반복 계측 범위에 한해 근거를 확보했다. 커밋은 수행하지 않았다. 전체 모듈 완료·모든 리턴/장면/센서 조건·Native 대비 성능 또는 실세계 Sim-to-Real을 판정하지 않는다. 남은 coverage와 실시간성 범위는 통합 보고서에 명시한다.
 
 공통 마스크 열거의 구조체 키 비트를 메쉬 기하 코드와 함께 보존한다. 원 광선의 구조체 키 검증 로직은 운영 런타임에 있다. [공통 소스 빌드·회귀](../../../Reports/DivergenceConePrerequisite_2026-11-14/geometry-verification.json)
+
+2026-11-14 [검증] 공통 capture·Scene·통합 운영 소스에 연결했다. 분리한 소스에서 Editor·Game 빌드, RGL 기능 회귀 및 ROS 2 원본 수신을 검증했다. [운영 단계와 재검증 근거](../../../Reports/DivergenceRuntime_2026-11-14/README.md)

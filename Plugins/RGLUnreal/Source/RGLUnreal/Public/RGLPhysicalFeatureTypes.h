@@ -17,6 +17,8 @@ struct RGLUNREAL_API FRGLPhysicalRay
     int32 LocalRayIndex = INDEX_NONE;
     uint64 CaptureSequence = 0;
     int32 DivergenceSampleIndex = 0;
+    FGuid StableSensorId;
+    uint64 ExperimentSeed = 0;
 };
 
 /** CPU-side hit snapshot shared by hitpoint noise and intensity processing. */

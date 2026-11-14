@@ -26,6 +26,10 @@ class RGLUNREAL_API URGLUnifiedLidarSettings : public UDeveloperSettings
     GENERATED_BODY()
 
 public:
+    UPROPERTY(Config, EditAnywhere, Category="Divergence") bool bUseDivergencePreprocessor=false;
+    /** 0 native-reference, 1 mesh-guided, 2 spacing one-pass, 3 result-guided. */
+    UPROPERTY(Config, EditAnywhere, Category="Divergence", meta=(ClampMin="0",ClampMax="3")) int32 DivergenceMethod=0;
+    UPROPERTY(Config, EditAnywhere, Category="Divergence") bool bDivergenceNativeCenterAxisOutput=false;
     UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category="Execution")
     ERGLUnifiedSubsystemExecutionMode ExecutionMode = ERGLUnifiedSubsystemExecutionMode::Asynchronous;
 

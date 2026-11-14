@@ -1,0 +1,576 @@
+{
+  "passed": true,
+  "baseline": "e59e905c565a9eefd386994774319e18d7bde1ee",
+  "sourceSha256": {
+    "Config/DefaultRGLUnified.ini": "66c73072526871bb0266018f36b82420c4e7c981d806cf25fca246c7bce06d0f",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLCaptureRuntime.cpp": "e8e44d24fd5d2c313e4e6253a29a88ace05a4939be6e78e4eb2f1aa89856d6a5",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/NativeReference/RGLNativeDivergenceReference.cpp": "8c28191bf95a7b93934b75a0dc37f851b8258a9227d21229d9fcd3714028717b",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/SpacingAdaptive/RGLSpacingAdaptive.cpp": "9943397cf2c04524d9dde19fb94a567d9b129d7ca432e637f9e179d8360cc19c",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergenceRuntime.cpp": "c6908e408cc46feb52c82959c2e84419295a730eaf00e367ef453929b097f581",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLidarSensorComponent.cpp": "8e2c5352b5477bb8013b5b03824cc1a04a04255cc735c5a1a4bf973b24bff3de",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLSceneSubsystem.cpp": "903b409f792c7d54ec21ae4165960fcdad333736bfbf90292c32e81aeaec361c",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLSensorManagerSubsystem.cpp": "7b27de32d9f7f2bcc59c461f829f46cc2038be65b0024c7747c596e604594c8a",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLUnifiedLidarSubsystem.cpp": "c007c27087e95cec706ca92e2a52d92e34c912347cedab6518e5a6cf83a7cf0b",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/MeshGuided/RGLMeshGuidedActualQueryTests.cpp": "889cb33699615e915faa0322c1bd64101e888778a4c073bb8892db30f53ea84d",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/NativeReference/RGLNativeDivergenceReferenceTests.cpp": "f414f65447fd790251888c9daeb7b86d497acab92066c70680a0f0cf0adf424c",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/NativeReference/RGLNativeReferenceActualQueryTests.cpp": "9f997435b5a02a348ba56c7502f310ffa881001b467c686f96fc9da77cc8b1ac",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/NativeReference/RGLNativeReferencePatternReuseTests.cpp": "752bd2eade63f7498e689958bd3e905157350b72494c22a11b00edadb49b42fe",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/NativeReference/RGLNativeReferenceRetestTests.cpp": "6a307598ee2890bebd122cceb42c09c3da9a009a7d4ba7a3d556e78f8d17e190",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/RGLDivergenceColocatedTests.cpp": "ded38e825b146e6624b11834b6e0bb1a20c008134b55304ae3d4b8f948219bc1",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/RGLDivergenceIntegrationTests.cpp": "83fee618bcd9e01213d291adbf25914556f4c6dca0f74f59de4a523d8220bc49",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/RGLDivergenceRetestPerformance.cpp": "8e481d853f051a501ed41639f92c03fddd1245644515e1bd71f016e33f04ac8c",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/RGLDivergenceRuntimeTests.cpp": "ff2e15e3eb1c8e2288b146e4a5b0ab9e2c97759afe0ad1f2d1115ded7e3989fd",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/SpacingAdaptive/RGLSpacingAdaptiveTests.cpp": "b7b4022ba4f4edde2491fa8b9c2d1313250c21792b92e65f3183f7c0b8a95dee",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLSensorExecutionModeTests.cpp": "decf95c459999d8cb07635ee3dfb851f678a6d36d715610f01db5471bc6076e7",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLCaptureRuntime.h": "49b45df9c4b158d06009a2c44554257ff52b59be7fac4bfe09a3a89584e10761",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLDivergence/NativeReference/RGLNativeDivergenceReference.h": "e7965c6eb064810b21a47629c5f2765f4f73dff4212e57b07f68cb308a6951b9",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLDivergence/SpacingAdaptive/RGLSpacingAdaptive.h": "4dc727af5994de4c9f73ced47617b63788d28f158b1aa4f0a21b46b5aeb51582",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLDivergenceRuntime.h": "9a4918dd0fb2dc44de74a303fa5e7705aec129f3fa91a25fc075e259cfde94ae",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLidarSensorComponent.h": "7073745ac0ed53ca7d9d5aac2d1cc1fd1e97742d21a9eefc8ab23b246b870c06",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLPhysicalFeatureTypes.h": "4960449917098b4d286fccac690ca5e2c88c7c56cbf97b924fb3fff13577f68e",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLSceneSubsystem.h": "7c0bd59155ecdc5f0913c6d6878a3d8a1c92bc28a3c8f5428afdaf436850f45b",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLSensorManagerSubsystem.h": "409880b4555849586664ec6a8f6f0a6130aef28e56f181595eaaf4ed0acec3fb",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLUnifiedLidarSettings.h": "6caf7b414f4be848092ac1e0cf7b7bdf05b458289bd07abb9f6eab9b13b68259",
+    "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLUnifiedLidarSubsystem.h": "25e31ef59c2735735ac8ab30949c1bf08001980972a5e77274aed7ffc33d853d",
+    "Plugins/RGLUnreal/Source/RGLUnreal/RGLUnreal.Build.cs": "9c19b91f961a97462d62416d075f4727c923932f6e6c3d5bb6505fdea9c7a9e4",
+    "Scripts/Analyze-RGLDivergence.py": "9b21b81ebe335e0b353ab4fa5737a2b907dda24f16deb0771374f6e63a79194e",
+    "Scripts/Analyze-RGLDivergenceRetest.py": "4f1b1609f44a91595c26d60ef999af6e00d405f7a3ebcb47d99aab8e20bdadb1",
+    "Scripts/Audit-RGLDivergencePostOrigin.py": "3c9799b2f0dc769c8a56ef4ffe24ce209e7a92e5e7ce08ac4c28038e50232ee8",
+    "Scripts/Check-RGLDivergenceLive.py": "31f1ed5c2b074c156fe86378ca717c6b55cd47b524dff12b0e229b151c8754e4",
+    "Scripts/Check-RGLDivergenceRetest.py": "d919cbdd7de6c857d93ce62bd6a4925563a22bea3a3572ce108c596324bc0075",
+    "Scripts/Measure-RGLDivergenceResources.py": "361dd1eea7b3d981d431ee10c1cbdb62b8daea397c9adc9ef7355c291b41d5d6",
+    "Scripts/Run-RGLDivergence.ps1": "653e260c35282802ca3c1d244a3c78372b30f113c630830efebac2a03bfda084",
+    "Scripts/Run-RGLDivergenceRetest.ps1": "3878cc0f34c1eb434f7d040d1b97666161caf9dba71232cc6660f291c2478869"
+  },
+  "builds": [
+    {
+      "target": "GPEditor",
+      "platform": "Win64",
+      "configuration": "Development",
+      "passed": true,
+      "sha256": "7447e45a821c4e65664d49bad913ee2cdc78fecf5b1c0e1fc14633ebb11065a1",
+      "log": "Artifacts/DivergenceRuntime/operating-runtime-20261114-01/zero-pose-GPEditor.log"
+    },
+    {
+      "target": "GP",
+      "platform": "Win64",
+      "configuration": "Development",
+      "passed": true,
+      "sha256": "068ffccc9f576f96693e323067b6b799856e24bd23a893eaadc5eb3480f06ace",
+      "log": "Artifacts/DivergenceRuntime/operating-runtime-20261114-01/zero-pose-GP.log"
+    }
+  ],
+  "regressions": [
+    {
+      "runId": "dvg-runtime-02-core",
+      "passed": true,
+      "source": "tmp/dvg-runtime-261114-c/Artifacts/DivergenceRuntime/dvg-runtime-02-core/automation/index.json",
+      "tests": [
+        {
+          "test": "RGL.Divergence.Main.FirstSelectionContract",
+          "state": "Success",
+          "messages": []
+        },
+        {
+          "test": "RGL.Divergence.Main.NativePostZero",
+          "state": "Success",
+          "messages": []
+        },
+        {
+          "test": "RGL.Divergence.Main.OriginalKeyContract",
+          "state": "Success",
+          "messages": []
+        },
+        {
+          "test": "RGL.Divergence.Main.SampleBudget",
+          "state": "Success",
+          "messages": []
+        },
+        {
+          "test": "RGL.Divergence.Main.SidecarContract",
+          "state": "Success",
+          "messages": []
+        },
+        {
+          "test": "RGL.Divergence.MeshGuided.Optimization.ParallelOrder",
+          "state": "Success",
+          "messages": []
+        },
+        {
+          "test": "RGL.Divergence.MeshGuided.Papers.ConeActualQuery",
+          "state": "Success",
+          "messages": []
+        },
+        {
+          "test": "RGL.Divergence.MeshGuided.Papers.ConeGeometry",
+          "state": "Success",
+          "messages": []
+        },
+        {
+          "test": "RGL.Divergence.MeshGuided.Papers.FrustumActualQuery",
+          "state": "Success",
+          "messages": []
+        },
+        {
+          "test": "RGL.Divergence.MeshGuided.Papers.FrustumParity",
+          "state": "Success",
+          "messages": []
+        },
+        {
+          "test": "RGL.Divergence.MeshGuided.Retest.ActualQuery",
+          "state": "Success",
+          "messages": []
+        },
+        {
+          "test": "RGL.Divergence.MeshGuided.ProfileIdentity",
+          "state": "Success",
+          "messages": []
+        },
+        {
+          "test": "RGL.Divergence.MeshGuided.Proposals",
+          "state": "Success",
+          "messages": []
+        },
+        {
+          "test": "RGL.Divergence.MeshGuided.RangeRoundoff",
+          "state": "Success",
+          "messages": []
+        },
+        {
+          "test": "RGL.Divergence.NativeReference.Retest.ActualQuery",
+          "state": "Success",
+          "messages": []
+        },
+        {
+          "test": "RGL.Divergence.NativeReference.Retest.Geometry",
+          "state": "Success",
+          "messages": []
+        },
+        {
+          "test": "RGL.Divergence.NativeReference.Retest.MissingScore",
+          "state": "Success",
+          "messages": []
+        },
+        {
+          "test": "RGL.Divergence.NativeReference.Retest.StrictOrder",
+          "state": "Success",
+          "messages": []
+        },
+        {
+          "test": "RGL.Divergence.NativeReference.Pattern",
+          "state": "Success",
+          "messages": []
+        },
+        {
+          "test": "RGL.Divergence.NativeReference.PatternReuse",
+          "state": "Success",
+          "messages": []
+        },
+        {
+          "test": "RGL.Divergence.NativeReference.Recovery",
+          "state": "Success",
+          "messages": []
+        },
+        {
+          "test": "RGL.Divergence.NativeReference.Reducer",
+          "state": "Success",
+          "messages": []
+        },
+        {
+          "test": "RGL.Divergence.SpacingAdaptive.Calculation",
+          "state": "Success",
+          "messages": []
+        },
+        {
+          "test": "RGL.Scene.StaticMeshRegistration",
+          "state": "Success",
+          "messages": []
+        },
+        {
+          "test": "RGL.Sensor.FiveSensorExecutionModes",
+          "state": "Success",
+          "messages": []
+        },
+        {
+          "test": "RGL.Sensor.ReturnModeCandidateSelection",
+          "state": "Success",
+          "messages": []
+        }
+      ],
+      "warnings": 0
+    },
+    {
+      "runId": "dvg-runtime-02-quality",
+      "passed": true,
+      "source": "tmp/dvg-runtime-261114-c/Artifacts/DivergenceRuntime/dvg-runtime-02-quality/automation/index.json",
+      "tests": [
+        {
+          "test": "GP.Experiments.DivergenceReturnQualityCross",
+          "state": "Success",
+          "messages": []
+        }
+      ],
+      "warnings": 0,
+      "qualityCsv": "tmp/dvg-runtime-261114-c/Artifacts/DivergenceRuntime/dvg-runtime-02-quality/quality.csv",
+      "qualitySha256": "109b6cff7b5c39ba32278d653ee9a276f6b621963e6d2e06cfd9f90fb85cae5d"
+    }
+  ],
+  "moving": [
+    {
+      "runId": "dvg-runtime-02-native-ref-off-4",
+      "passed": true,
+      "nativeNoise": false,
+      "sensors": 4,
+      "requestedFramesPerRoute": 41,
+      "rosTopics": 12,
+      "minMessagesPerTopic": 5,
+      "maxMessagesPerTopic": 41,
+      "testWarnings": 1,
+      "analysis": {
+        "passed": true,
+        "scope": "functional commanded motion and native-reference FIRST parity only",
+        "parityApplicable": true,
+        "comparedPairs": 190709,
+        "tolerance": {
+          "distance_m": 0.001,
+          "xyz_component_m": 0.002,
+          "intensity": 0.01
+        },
+        "maxDistanceMeters": 2.290000000471082e-05,
+        "maxXYZComponentMeters": 0.0001373999999998432,
+        "maxIntensityDifference": 4.9600000004090816e-05,
+        "pointCounts": {
+          "individual": 190709,
+          "native": 190688,
+          "cpu": 190709
+        },
+        "errors": [],
+        "limitations": [
+          "not statistical or performance validation",
+          "not all return modes",
+          "native common settings remain a diagnostic baseline",
+          "not real-time vehicle dynamics"
+        ]
+      },
+      "raw": "tmp/dvg-runtime-261114-c/Artifacts/DivergenceRuntime/dvg-runtime-02-native-ref-off-4",
+      "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 596.36",
+      "mapSha256": "586d02ab03006632b5d31467cc1f0cd052008f4dafcb19404351d4e4ca276ea9",
+      "nativeDllSha256": "2c2fb41e68381740747b5bb6aa37f6a8575998d881941cc0551c1679a9f69312"
+    },
+    {
+      "runId": "dvg-runtime-02-mesh-off-4",
+      "passed": true,
+      "nativeNoise": false,
+      "sensors": 4,
+      "requestedFramesPerRoute": 41,
+      "rosTopics": 12,
+      "minMessagesPerTopic": 5,
+      "maxMessagesPerTopic": 41,
+      "testWarnings": 1,
+      "analysis": {
+        "passed": true,
+        "scope": "functional commanded motion and native-reference FIRST parity only",
+        "parityApplicable": false,
+        "comparedPairs": 0,
+        "tolerance": {
+          "distance_m": 0.001,
+          "xyz_component_m": 0.002,
+          "intensity": 0.01
+        },
+        "maxDistanceMeters": 0.0,
+        "maxXYZComponentMeters": 0.0,
+        "maxIntensityDifference": 0.0,
+        "pointCounts": {
+          "individual": 190709,
+          "native": 190688,
+          "cpu": 190481
+        },
+        "errors": [],
+        "limitations": [
+          "not statistical or performance validation",
+          "not all return modes",
+          "native common settings remain a diagnostic baseline",
+          "not real-time vehicle dynamics"
+        ]
+      },
+      "raw": "tmp/dvg-runtime-261114-c/Artifacts/DivergenceRuntime/dvg-runtime-02-mesh-off-4",
+      "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 596.36",
+      "mapSha256": "586d02ab03006632b5d31467cc1f0cd052008f4dafcb19404351d4e4ca276ea9",
+      "nativeDllSha256": "2c2fb41e68381740747b5bb6aa37f6a8575998d881941cc0551c1679a9f69312"
+    },
+    {
+      "runId": "dvg-runtime-02-mesh-native-noise-4",
+      "passed": true,
+      "nativeNoise": true,
+      "sensors": 4,
+      "requestedFramesPerRoute": 41,
+      "rosTopics": 12,
+      "minMessagesPerTopic": 5,
+      "maxMessagesPerTopic": 41,
+      "testWarnings": 1,
+      "analysis": {
+        "passed": true,
+        "scope": "functional commanded motion and native-reference FIRST parity only",
+        "parityApplicable": false,
+        "comparedPairs": 0,
+        "tolerance": {
+          "distance_m": 0.001,
+          "xyz_component_m": 0.002,
+          "intensity": 0.01
+        },
+        "maxDistanceMeters": 0.0,
+        "maxXYZComponentMeters": 0.0,
+        "maxIntensityDifference": 0.0,
+        "pointCounts": {
+          "individual": 190709,
+          "native": 190692,
+          "cpu": 190487
+        },
+        "errors": [],
+        "limitations": [
+          "not statistical or performance validation",
+          "not all return modes",
+          "native common settings remain a diagnostic baseline",
+          "not real-time vehicle dynamics"
+        ]
+      },
+      "raw": "tmp/dvg-runtime-261114-c/Artifacts/DivergenceRuntime/dvg-runtime-02-mesh-native-noise-4",
+      "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 596.36",
+      "mapSha256": "586d02ab03006632b5d31467cc1f0cd052008f4dafcb19404351d4e4ca276ea9",
+      "nativeDllSha256": "2c2fb41e68381740747b5bb6aa37f6a8575998d881941cc0551c1679a9f69312",
+      "postOrigin": {
+        "passed": true,
+        "scope": "first CPU frame; native distance with HP off; actual selected sample origin",
+        "pairs": 4637,
+        "missingSelectedKeys": 0,
+        "maxResidualMeters": 2.161153986723102e-05,
+        "over50Micrometers": 0,
+        "worst": [
+          [
+            2.161153986723102e-05,
+            [
+              0,
+              82,
+              572,
+              0
+            ]
+          ],
+          [
+            2.1413331253983878e-05,
+            [
+              0,
+              82,
+              428,
+              1
+            ]
+          ],
+          [
+            2.11771783478982e-05,
+            [
+              0,
+              82,
+              716,
+              2
+            ]
+          ],
+          [
+            1.9880751559349883e-05,
+            [
+              3,
+              82,
+              590,
+              0
+            ]
+          ],
+          [
+            1.714550071517785e-05,
+            [
+              3,
+              82,
+              483,
+              0
+            ]
+          ]
+        ],
+        "toleranceMeters": 5e-05,
+        "toleranceScope": "FP32 coordinate/distance displacement invariant; not native parity or accuracy threshold",
+        "scriptSha256": "3c9799b2f0dc769c8a56ef4ffe24ce209e7a92e5e7ce08ac4c28038e50232ee8"
+      }
+    },
+    {
+      "runId": "dvg-runtime-02-spacing-off-4",
+      "passed": true,
+      "nativeNoise": false,
+      "sensors": 4,
+      "requestedFramesPerRoute": 41,
+      "rosTopics": 12,
+      "minMessagesPerTopic": 5,
+      "maxMessagesPerTopic": 41,
+      "testWarnings": 1,
+      "analysis": {
+        "passed": true,
+        "scope": "functional commanded motion and native-reference FIRST parity only",
+        "parityApplicable": false,
+        "comparedPairs": 0,
+        "tolerance": {
+          "distance_m": 0.001,
+          "xyz_component_m": 0.002,
+          "intensity": 0.01
+        },
+        "maxDistanceMeters": 0.0,
+        "maxXYZComponentMeters": 0.0,
+        "maxIntensityDifference": 0.0,
+        "pointCounts": {
+          "individual": 190709,
+          "native": 190688,
+          "cpu": 190668
+        },
+        "errors": [],
+        "limitations": [
+          "not statistical or performance validation",
+          "not all return modes",
+          "native common settings remain a diagnostic baseline",
+          "not real-time vehicle dynamics"
+        ]
+      },
+      "raw": "tmp/dvg-runtime-261114-c/Artifacts/DivergenceRuntime/dvg-runtime-02-spacing-off-4",
+      "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 596.36",
+      "mapSha256": "586d02ab03006632b5d31467cc1f0cd052008f4dafcb19404351d4e4ca276ea9",
+      "nativeDllSha256": "2c2fb41e68381740747b5bb6aa37f6a8575998d881941cc0551c1679a9f69312"
+    },
+    {
+      "runId": "dvg-runtime-02-result-off-4",
+      "passed": true,
+      "nativeNoise": false,
+      "sensors": 4,
+      "requestedFramesPerRoute": 41,
+      "rosTopics": 12,
+      "minMessagesPerTopic": 5,
+      "maxMessagesPerTopic": 41,
+      "testWarnings": 1,
+      "analysis": {
+        "passed": true,
+        "scope": "functional commanded motion and native-reference FIRST parity only",
+        "parityApplicable": false,
+        "comparedPairs": 0,
+        "tolerance": {
+          "distance_m": 0.001,
+          "xyz_component_m": 0.002,
+          "intensity": 0.01
+        },
+        "maxDistanceMeters": 0.0,
+        "maxXYZComponentMeters": 0.0,
+        "maxIntensityDifference": 0.0,
+        "pointCounts": {
+          "individual": 190709,
+          "native": 190688,
+          "cpu": 190623
+        },
+        "errors": [],
+        "limitations": [
+          "not statistical or performance validation",
+          "not all return modes",
+          "native common settings remain a diagnostic baseline",
+          "not real-time vehicle dynamics"
+        ]
+      },
+      "raw": "tmp/dvg-runtime-261114-c/Artifacts/DivergenceRuntime/dvg-runtime-02-result-off-4",
+      "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 596.36",
+      "mapSha256": "586d02ab03006632b5d31467cc1f0cd052008f4dafcb19404351d4e4ca276ea9",
+      "nativeDllSha256": "2c2fb41e68381740747b5bb6aa37f6a8575998d881941cc0551c1679a9f69312"
+    }
+  ],
+  "meshRos": [
+    {
+      "runId": "dvg-runtime-02-frustum-static-4",
+      "raw": "tmp/dvg-runtime-261114-c/Artifacts/DivergenceRuntime/dvg-runtime-02-frustum-static-4",
+      "passed": true,
+      "worldMode": "keep",
+      "meshPath": "frustum",
+      "meshOptimization": 238,
+      "coneMode": null,
+      "meshBudget": 57,
+      "rosPhases": {
+        "keep_r0_route0": 4,
+        "keep_r0_route1": 4,
+        "keep_r0_route2": 4
+      },
+      "payloadChecksPerTopic": 5,
+      "sharedCpuCaptureStamps": {
+        "keep_r0_route2": 38
+      },
+      "selectedReturnsSha256": "65710f69593646a105722e6b7daf0c1b3420593f91a2805b86799d5980328e5e",
+      "testWarnings": 1,
+      "previousStaticRun": "Artifacts/DivergenceRuntime/dvg-storage-cross-20261114-01-frustum-238-gate",
+      "previousWorldMode": "recreate",
+      "matchedSelectedReturns": 4637,
+      "matchedCpuPayloads": {
+        "sensor_00": "706b5f8dad75a6b3fba49793d1cd0c8dced1c47fe00ace37dce9da8d26a8c0af",
+        "sensor_01": "96e888c46ced1ad858c18197f126f627acf6661da1b901ed33cf8a05614d91d1",
+        "sensor_02": "7fdef9c21e968f88426a9d813add13223925fae70d224239f6eef89295dfb43e",
+        "sensor_03": "50b35db01bc77e85c7712c9015b992e23411bbfaea2668c7ecd88d85af72b866"
+      }
+    },
+    {
+      "runId": "dvg-runtime-02-cone-static-4",
+      "raw": "tmp/dvg-runtime-261114-c/Artifacts/DivergenceRuntime/dvg-runtime-02-cone-static-4",
+      "passed": true,
+      "worldMode": "keep",
+      "meshPath": "cone",
+      "meshOptimization": 238,
+      "coneMode": "all",
+      "meshBudget": 57,
+      "rosPhases": {
+        "keep_r0_route0": 4,
+        "keep_r0_route1": 4,
+        "keep_r0_route2": 4
+      },
+      "payloadChecksPerTopic": 5,
+      "sharedCpuCaptureStamps": {
+        "keep_r0_route2": 38
+      },
+      "selectedReturnsSha256": "38f0faf1bc744de9a5c7ad6c2ff2bb6dd9f0022db3c04bac0b385998f98af2ab",
+      "testWarnings": 1,
+      "previousStaticRun": "Artifacts/DivergenceRuntime/dvg-storage-cross-20261114-01-cone-238-gate",
+      "previousWorldMode": "recreate",
+      "matchedSelectedReturns": 4637,
+      "matchedCpuPayloads": {
+        "sensor_00": "77edc32322336d8f277c90ac2f9e974fc2084ed27602759567d90f39d619fd19",
+        "sensor_01": "046c8f491b6d9f3602d256c6b46344dd65e7cd2d810a6b4485ed4e675a9fb83c",
+        "sensor_02": "a27a19efc5e0a9064ad441b3d784ac7e4ff9ab23db26d8f678db4262bd89c1c0",
+        "sensor_03": "29ef10fb2b729a14d6ac8410ff869f8e174ac03ce01896f0979e7a625ed7ea85"
+      }
+    }
+  ],
+  "initialFailure": {
+    "raw": "tmp/dvg-runtime-261114-c/Artifacts/DivergenceRuntime/dvg-runtime-01-native-ref-off-4/functional-analysis.json",
+    "analysis": {
+      "passed": false,
+      "scope": "functional commanded motion and native-reference FIRST parity only",
+      "parityApplicable": true,
+      "comparedPairs": 190709,
+      "tolerance": {
+        "distance_m": 0.001,
+        "xyz_component_m": 0.002,
+        "intensity": 0.01
+      },
+      "maxDistanceMeters": 0.0011654000000014264,
+      "maxXYZComponentMeters": 0.001113900000000001,
+      "maxIntensityDifference": 0.0003815000000031432,
+      "pointCounts": {
+        "individual": 190709,
+        "native": 190688,
+        "cpu": 190709
+      },
+      "errors": [
+        "native/CPU range tolerance exceeded"
+      ],
+      "limitations": [
+        "not statistical or performance validation",
+        "not all return modes",
+        "native common settings remain a diagnostic baseline",
+        "not real-time vehicle dynamics"
+      ]
+    }
+  }
+}

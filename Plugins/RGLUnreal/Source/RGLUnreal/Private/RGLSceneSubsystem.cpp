@@ -7,6 +7,10 @@
 #include "EngineUtils.h"
 #include "RGLCoordinateConverter.h"
 #include "RGLUnrealModule.h"
+#include "RGLCaptureRuntime.h"
+#include "RGLidarSensorComponent.h"
+#include "RGLUnifiedLidarSubsystem.h"
+#include "Misc/ScopeLock.h"
 #include "StaticMeshResources.h"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
 
@@ -49,6 +53,13 @@ void URGLSceneSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 
 void URGLSceneSubsystem::Deinitialize()
 {
+    // Drain outside the native lock: workers need the same lock to finish.
+    if(auto* World=GetWorld())
+    {
+        for(TActorIterator<AActor> It(World);It;++It){TInlineComponentArray<URGLidarSensorComponent*> Sensors(*It);for(auto* Sensor:Sensors){Sensor->StopSensor();}}
+        if(auto* Unified=World->GetSubsystem<URGLUnifiedLidarSubsystem>()){Unified->WaitForPendingScan();}
+    }
+    FScopeLock NativeLock(&RGLNativeMutex());
     ClearScene();
     Super::Deinitialize();
 }
@@ -66,6 +77,7 @@ TStatId URGLSceneSubsystem::GetStatId() const
 
 FRGLSceneRegistrationStats URGLSceneSubsystem::RebuildScene()
 {
+    FScopeLock NativeLock(&RGLNativeMutex());
     TRACE_CPUPROFILER_EVENT_SCOPE(RGL_Scene_Rebuild);
     ClearScene();
     FRGLSceneRegistrationStats Stats;
@@ -125,6 +137,7 @@ FRGLSceneRegistrationStats URGLSceneSubsystem::RebuildScene()
 
 bool URGLSceneSubsystem::RegisterStaticMeshComponent(UStaticMeshComponent* Component)
 {
+    FScopeLock NativeLock(&RGLNativeMutex());
     if (!IsValid(Component) || Component->GetWorld() != GetWorld() || Component->GetStaticMesh() == nullptr ||
         Component->IsA<UInstancedStaticMeshComponent>())
     {
@@ -143,11 +156,12 @@ bool URGLSceneSubsystem::RegisterStaticMeshComponent(UStaticMeshComponent* Compo
     if (MeshEntry == nullptr)
     {
         rgl_mesh_t MeshHandle = nullptr;
-        if (!CreateMesh(StaticMesh, MeshHandle))
+        TSharedPtr<const FMeshGuidedMesh,ESPMode::ThreadSafe> Topology;
+        if (!CreateMesh(StaticMesh, MeshHandle, Topology))
         {
             return false;
         }
-        MeshEntry = &MeshCache.Add(MeshKey, {MeshHandle, 0});
+        MeshEntry = &MeshCache.Add(MeshKey, {MeshHandle, 0, Topology});
     }
 
     rgl_entity_t EntityHandle = nullptr;
@@ -178,6 +192,7 @@ bool URGLSceneSubsystem::RegisterStaticMeshComponent(UStaticMeshComponent* Compo
     ++MeshEntry->ReferenceCount;
     Entities.Add(ComponentKey, {EntityHandle, MeshKey, EntityId, Component->GetComponentTransform()});
     ComponentsByEntityId.Add(EntityId, ComponentKey);
+    RGLSceneGeneration()->fetch_add(1);
 
     if (IsMergedMesh(StaticMesh))
     {
@@ -194,6 +209,7 @@ bool URGLSceneSubsystem::RegisterStaticMeshComponent(UStaticMeshComponent* Compo
 
 bool URGLSceneSubsystem::UnregisterStaticMeshComponent(UStaticMeshComponent* Component)
 {
+    FScopeLock NativeLock(&RGLNativeMutex());
     const TWeakObjectPtr<UStaticMeshComponent> ComponentKey(Component);
     FEntityEntry Entry;
     if (!Entities.RemoveAndCopyValue(ComponentKey, Entry))
@@ -204,11 +220,13 @@ bool URGLSceneSubsystem::UnregisterStaticMeshComponent(UStaticMeshComponent* Com
     ComponentsByEntityId.Remove(Entry.EntityId);
     CheckRGL(rgl_entity_destroy(Entry.Handle), TEXT("rgl_entity_destroy"));
     ReleaseMesh(Entry.MeshKey);
+    RGLSceneGeneration()->fetch_add(1);
     return true;
 }
 
 void URGLSceneSubsystem::SynchronizeTransforms()
 {
+    FScopeLock NativeLock(&RGLNativeMutex());
     TArray<TWeakObjectPtr<UStaticMeshComponent>> StaleComponents;
     for (TPair<TWeakObjectPtr<UStaticMeshComponent>, FEntityEntry>& Pair : Entities)
     {
@@ -226,6 +244,7 @@ void URGLSceneSubsystem::SynchronizeTransforms()
             if (CheckRGL(rgl_entity_set_transform(Pair.Value.Handle, &RGLTransform), TEXT("rgl_entity_set_transform")))
             {
                 Pair.Value.LastTransform = CurrentTransform;
+                RGLSceneGeneration()->fetch_add(1);
             }
         }
     }
@@ -238,6 +257,7 @@ void URGLSceneSubsystem::SynchronizeTransforms()
             ComponentsByEntityId.Remove(Entry.EntityId);
             CheckRGL(rgl_entity_destroy(Entry.Handle), TEXT("rgl_entity_destroy"));
             ReleaseMesh(Entry.MeshKey);
+            RGLSceneGeneration()->fetch_add(1);
         }
     }
 }
@@ -281,7 +301,27 @@ bool URGLSceneSubsystem::GetLastSynchronizedTransform(
     return false;
 }
 
-bool URGLSceneSubsystem::CreateMesh(UStaticMesh* StaticMesh, rgl_mesh_t& OutMesh) const
+FRGLDivergenceSceneSnapshot URGLSceneSubsystem::CaptureDivergenceSnapshot(bool bNeedTopology)
+{
+    check(IsInGameThread());
+    FScopeLock NativeLock(&RGLNativeMutex());
+    bool RebuildValid=true;
+    if(bNeedTopology && !bCaptureDivergenceTopology)
+    {const int32 Before=Entities.Num();bCaptureDivergenceTopology=true;const auto Stats=RebuildScene();RebuildValid=Stats.FailedComponents==0 && Stats.RegisteredEntities==Before;}
+    SynchronizeTransforms();
+    FRGLDivergenceSceneSnapshot Out;Out.LiveGeneration=RGLSceneGeneration();Out.Generation=Out.LiveGeneration->load();
+    if(!RebuildValid){Out.LiveGeneration.Reset();}
+    if(bNeedTopology)for(const auto& Pair:Entities)
+    {
+        const auto* Mesh=MeshCache.Find(Pair.Value.MeshKey);
+        if(Mesh)
+        {FRGLDivergenceEntitySnapshot Entry;Entry.LocalToWorld=Pair.Value.LastTransform;Entry.Mesh=Mesh->Topology;Entry.MeshAssetPath=Pair.Value.MeshKey.ResolveObjectPtr()->GetPathName();Out.Entities.Add(Pair.Value.EntityId,MoveTemp(Entry));}
+    }
+    return Out;
+}
+
+bool URGLSceneSubsystem::CreateMesh(UStaticMesh* StaticMesh, rgl_mesh_t& OutMesh,
+    TSharedPtr<const FMeshGuidedMesh,ESPMode::ThreadSafe>& OutTopology) const
 {
     const FStaticMeshRenderData* RenderData = StaticMesh != nullptr ? StaticMesh->GetRenderData() : nullptr;
     if (RenderData == nullptr || RenderData->LODResources.IsEmpty())
@@ -313,6 +353,19 @@ bool URGLSceneSubsystem::CreateMesh(UStaticMesh* StaticMesh, rgl_mesh_t& OutMesh
         Triangles.Add({{static_cast<int32>(IndexView[Index]), static_cast<int32>(IndexView[Index + 1]), static_cast<int32>(IndexView[Index + 2])}});
     }
 
+    if(bCaptureDivergenceTopology)
+    {
+        TArray<FMeshGuidedTriangle> CPU;CPU.Reserve(Triangles.Num());
+        for(const auto& T:Triangles)
+        {
+            if(!Vertices.IsValidIndex(T.value[0]) || !Vertices.IsValidIndex(T.value[1]) || !Vertices.IsValidIndex(T.value[2])){return false;}
+            auto UE=[&](int32 I){const auto& P=Vertices[I];return FVector(P.value[0]*100.,-P.value[1]*100.,P.value[2]*100.);};
+            CPU.Add({UE(T.value[0]),UE(T.value[1]),UE(T.value[2])});
+        }
+        auto Copy=MakeShared<FMeshGuidedMesh,ESPMode::ThreadSafe>();
+        if(FRGLMeshGuided::Build(CPU,RGLSceneGeneration()->fetch_add(1)+1,*Copy)){OutTopology=Copy;}
+        else{UE_LOG(LogRGLScene,Warning,TEXT("Divergence topology unavailable for %s; native mesh is retained, mesh-guided hits on it fail capture"),*StaticMesh->GetPathName());}
+    }
     return CheckRGL(rgl_mesh_create(&OutMesh, Vertices.GetData(), Vertices.Num(), Triangles.GetData(), Triangles.Num()),
         TEXT("rgl_mesh_create"));
 }
@@ -329,6 +382,7 @@ void URGLSceneSubsystem::ReleaseMesh(const TObjectKey<UStaticMesh>& MeshKey)
 
 void URGLSceneSubsystem::ClearScene()
 {
+    RGLSceneGeneration()->fetch_add(1);
     for (const TPair<TWeakObjectPtr<UStaticMeshComponent>, FEntityEntry>& Pair : Entities)
     {
         CheckRGL(rgl_entity_destroy(Pair.Value.Handle), TEXT("rgl_entity_destroy"));

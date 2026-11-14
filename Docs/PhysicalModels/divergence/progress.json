@@ -13,6 +13,139 @@
   "schemaVersion": 1,
   "stages": [
     {
+      "id": "DVG-RUNTIME-01",
+      "title": "센서별 발산 운영 경로와 공통 캡처·장면 통합",
+      "owner": "main",
+      "status": "[검증]",
+      "dependsOn": [
+        "DVG-MESH-CONE-01",
+        "DVG-MESH-OPT-01",
+        "DVG-MESH-STORAGE-01"
+      ],
+      "preconditions": [
+        "메쉬 기하 소스",
+        "공통 입력의 캡처·Scene·ROS 2 계약",
+        "미커밋 CPU Noise 작업에서 분리"
+      ],
+      "inputs": [
+        "GT의 센서 pose·설정과 World 캡처 키",
+        "불변 동일 세대 Scene·mesh snapshot"
+      ],
+      "outputs": [
+        "실제 교차 후보, 센서별 선택 리턴 및 Native ROS 2 PointCloud2"
+      ],
+      "allowedPaths": [
+        "Config/DefaultRGLUnified.ini",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLCaptureRuntime.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/NativeReference/RGLNativeDivergenceReference.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/SpacingAdaptive/RGLSpacingAdaptive.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergenceRuntime.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLidarSensorComponent.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLSceneSubsystem.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLSensorManagerSubsystem.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLUnifiedLidarSubsystem.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/MeshGuided/RGLMeshGuidedActualQueryTests.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/NativeReference/RGLNativeDivergenceReferenceTests.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/NativeReference/RGLNativeReferenceActualQueryTests.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/NativeReference/RGLNativeReferencePatternReuseTests.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/NativeReference/RGLNativeReferenceRetestTests.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/RGLDivergenceColocatedTests.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/RGLDivergenceIntegrationTests.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/RGLDivergenceRetestPerformance.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/RGLDivergenceRuntimeTests.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/SpacingAdaptive/RGLSpacingAdaptiveTests.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLSensorExecutionModeTests.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLCaptureRuntime.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLDivergence/NativeReference/RGLNativeDivergenceReference.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLDivergence/SpacingAdaptive/RGLSpacingAdaptive.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLDivergenceRuntime.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLidarSensorComponent.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLPhysicalFeatureTypes.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLSceneSubsystem.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLSensorManagerSubsystem.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLUnifiedLidarSettings.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLUnifiedLidarSubsystem.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/RGLUnreal.Build.cs",
+        "Scripts/Analyze-RGLDivergence.py",
+        "Scripts/Analyze-RGLDivergenceRetest.py",
+        "Scripts/Audit-RGLDivergencePostOrigin.py",
+        "Scripts/Check-RGLDivergenceLive.py",
+        "Scripts/Check-RGLDivergenceRetest.py",
+        "Scripts/Measure-RGLDivergenceResources.py",
+        "Scripts/Run-RGLDivergence.ps1",
+        "Scripts/Run-RGLDivergenceRetest.ps1"
+      ],
+      "acceptance": [
+        "독립 Editor/Game Win64 Development 빌드",
+        "실제 RGL·ROS 2 및 원 센서/광선 귀속 검증",
+        "이동 fixture와 Scene·센서 및 모드 회귀"
+      ],
+      "documentation": {
+        "path": "Docs/PhysicalModels/divergence/stage-records/DVG-RUNTIME-01.md",
+        "coreConcepts": "핵심 개념과 설계",
+        "design": "핵심 개념과 설계",
+        "troubleshooting": "트러블슈팅",
+        "testResults": "자동화 테스트 결과",
+        "commitRationale": "커밋 확정 근거"
+      },
+      "tests": [
+        {
+          "id": "DVG-RUNTIME-01.Build",
+          "status": "passed",
+          "content": "독립 후보의 Editor·Game Win64 Development 빌드",
+          "runCommand": "Artifacts/DivergenceRuntime/operating-runtime-20261114-01/{build,verify}.ps1",
+          "environment": "UE 5.8 Win64 Development, RGL 0.21.0, ROS 2 Jazzy, CUDA 12.8, OptiX 7.2, NullRHI",
+          "passCriteria": "두 타깃의 빌드 성공",
+          "failCriteria": "실패·미실행 또는 근거 불일치",
+          "toleranceDecision": "기존 계약과 fixture 허용치",
+          "evidence": "Docs/Reports/DivergenceRuntime_2026-11-14/verification.json"
+        },
+        {
+          "id": "DVG-RUNTIME-01.Regression",
+          "status": "passed",
+          "content": "발산/Scene/센서와 실제 비대칭·가림 RGL 회귀",
+          "runCommand": "Artifacts/DivergenceRuntime/operating-runtime-20261114-01/{build,verify}.ps1",
+          "environment": "UE 5.8 Win64 Development, RGL 0.21.0, ROS 2 Jazzy, CUDA 12.8, OptiX 7.2, NullRHI",
+          "passCriteria": "관련 Automation 모두 통과",
+          "failCriteria": "실패·미실행 또는 근거 불일치",
+          "toleranceDecision": "기존 계약과 fixture 허용치",
+          "evidence": "Docs/Reports/DivergenceRuntime_2026-11-14/verification.json"
+        },
+        {
+          "id": "DVG-RUNTIME-01.RosMoving",
+          "status": "passed",
+          "content": "원본 4센서의 독립·통합 Native·통합 CPU ROS 수신과 실제 이동",
+          "runCommand": "Artifacts/DivergenceRuntime/operating-runtime-20261114-01/{build,verify}.ps1",
+          "environment": "UE 5.8 Win64 Development, RGL 0.21.0, ROS 2 Jazzy, CUDA 12.8, OptiX 7.2, NullRHI",
+          "passCriteria": "실제 수신·field·topic·회계 및 41 step 검증",
+          "failCriteria": "실패·미실행 또는 근거 불일치",
+          "toleranceDecision": "기존 계약과 fixture 허용치",
+          "evidence": "Docs/Reports/DivergenceRuntime_2026-11-14/verification.json"
+        },
+        {
+          "id": "DVG-RUNTIME-01.RosMesh",
+          "status": "passed",
+          "content": "두 최적화 메쉬 경로의 고정 4센서 리턴 및 원본 ROS 수신",
+          "runCommand": "Artifacts/DivergenceRuntime/operating-runtime-20261114-01/{build,verify}.ps1",
+          "environment": "UE 5.8 Win64 Development, RGL 0.21.0, ROS 2 Jazzy, CUDA 12.8, OptiX 7.2, NullRHI",
+          "passCriteria": "마스크 및 타원 모드 판정·PointCloud2 layout·payload 확인",
+          "failCriteria": "실패·미실행 또는 근거 불일치",
+          "toleranceDecision": "기존 계약과 fixture 허용치",
+          "evidence": "Docs/Reports/DivergenceRuntime_2026-11-14/verification.json"
+        }
+      ],
+      "evidence": [
+        "Docs/Reports/DivergenceRuntime_2026-11-14/README.md",
+        "Docs/Reports/DivergenceRuntime_2026-11-14/verification.json"
+      ],
+      "limitations": [
+        "성능·전체 coverage의 DVG-RETEST-12 판정 유지",
+        "CPU Noise 경로 통합은 작업 트리에 별도 존재",
+        "개별 센서는 Native 발산을 사용",
+        "전체 Sim-to-Real과 packaged 실행은 별도 평가"
+      ]
+    },
+    {
       "id": "DVG-MESH-CROSS-01",
       "title": "EllipticalCone와 FrustumMask 순서 교차 및 FIRST/LAST 품질",
       "owner": "main",

@@ -1,5 +1,9 @@
 # Divergence 통합 구현 계획
 
+## DVG-RUNTIME-01 — 공통 capture·Scene과 발산 운영 통합 [검증]
+
+메쉬 및 비교 후보는 공통 World 캡처, immutable Scene·mesh와 기존 Native Noise에 연결한다. 이름·스케줄·원 ray sidecar와 원본 ROS 2 필드 계약을 검증한다. [단계 기록](stage-records/DVG-RUNTIME-01.md)
+
 ## DVG-MESH-CONE-01 — 타원 빔 교차와 조준점 선택 [측정]
 
 World 유지·재생성의 Legacy/FrustumMask/EllipticalCone 각 3회와 RGL 고정 표적을 검증했다. 메쉬 계산과 기하 회귀의 독립 소스 반영 상태, Native 대비 목표 미달 및 실제 가림의 한계는 [단계 기록](stage-records/DVG-MESH-CONE-01.md)을 따른다.

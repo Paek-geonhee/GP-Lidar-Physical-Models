@@ -1,6 +1,7 @@
 #include "RGLidarSensorComponent.h"
 
 #include "RGLCoordinateConverter.h"
+#include "RGLSensorManagerSubsystem.h"
 #include "RGLUnrealModule.h"
 #include "RGLUnifiedLidarSubsystem.h"
 #include "Async/Async.h"
@@ -15,7 +16,7 @@ namespace
 {
 // RGL's default scene is process-global. Keep per-sensor worker jobs serialized until
 // the integrated subsystem owns scene time and graph scheduling in stage two.
-FCriticalSection GRGLIndependentScanCriticalSection;
+
 
 FString MakeRosNameToken(const FString& Source)
 {
@@ -97,6 +98,8 @@ void URGLidarSensorComponent::BuildVerticalAnglesDegrees(TArray<float>& OutAngle
 void URGLidarSensorComponent::BeginPlay()
 {
     Super::BeginPlay();
+    EnsureStableSensorId();
+    ManagedSensorId=GetWorld()->GetSubsystem<URGLSensorManagerSubsystem>()->RegisterSensor(this);
     if (bAutoStart)
     {
         StartSensor();
@@ -106,6 +109,7 @@ void URGLidarSensorComponent::BeginPlay()
 void URGLidarSensorComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
     StopSensor();
+    if(GetWorld()){GetWorld()->GetSubsystem<URGLSensorManagerSubsystem>()->UnregisterSensor(this);}
     Super::EndPlay(EndPlayReason);
 }
 
@@ -117,6 +121,7 @@ void URGLidarSensorComponent::TickComponent(
     {
         return;
     }
+    if(ExecutionMode!=RunningExecutionMode){const auto Next=ExecutionMode;ExecutionMode=RunningExecutionMode;StopSensor();ExecutionMode=Next;StartSensor();}
     if (ExecutionMode == ERGLSensorExecutionMode::Unified)
     {
         return;
@@ -129,6 +134,7 @@ void URGLidarSensorComponent::TickComponent(
         return;
     }
 
+    if(!bAutomaticCaptureScheduling){return;}
     TimeUntilNextScan -= DeltaTime;
     if (TimeUntilNextScan <= 0.0f)
     {
@@ -154,6 +160,14 @@ bool URGLidarSensorComponent::StartSensor()
         UE_LOG(LogRGLidarSensor, Error, TEXT("Cannot start %s: RGL native library is not loaded"), *GetPathName());
         return false;
     }
+    UWorld* World = GetWorld();
+    if (!World) return false;
+    EnsureStableSensorId();
+    ManagedSensorId=World->GetSubsystem<URGLSensorManagerSubsystem>()->RegisterSensor(this);
+    if(ManagedSensorId==INDEX_NONE){return false;}
+    RunningExecutionMode=ExecutionMode;
+    BuildRuntimePattern(RuntimePattern);
+    if(bCaptureDiagnostics && RGLLidarReturnMode::IsDual(ReturnMode)){return false;}
     ResolvedTopicName = ResolveTopicName();
     DroppedAsyncScanCount = 0;
     if (ExecutionMode == ERGLSensorExecutionMode::Unified)
@@ -173,7 +187,7 @@ bool URGLidarSensorComponent::StartSensor()
     }
 
     if (RGLLidarReturnMode::IsDual(ReturnMode) &&
-        HorizontalBeamDivergenceDegrees <= 0.0f && VerticalBeamDivergenceDegrees <= 0.0f)
+        (!bEnableDivergence || (HorizontalBeamDivergenceDegrees <= 0.0f && VerticalBeamDivergenceDegrees <= 0.0f)))
     {
         UE_LOG(LogRGLidarSensor, Error,
             TEXT("Cannot start %s: dual return mode requires non-zero beam divergence"), *GetPathName());
@@ -222,7 +236,7 @@ void URGLidarSensorComponent::StopSensor()
         UE_LOG(LogRGLidarSensor, Display, TEXT("LiDAR STOPPED component=%s"), *GetPathName());
     }
     bSensorRunning = false;
-    if (ExecutionMode == ERGLSensorExecutionMode::Unified)
+    if (RunningExecutionMode == ERGLSensorExecutionMode::Unified)
     {
         if (UWorld* World = GetWorld())
         {
@@ -243,6 +257,8 @@ void URGLidarSensorComponent::StopSensor()
 bool URGLidarSensorComponent::BuildGraph()
 {
     DestroyGraph();
+    FScopeLock NativeLock(&RGLNativeMutex());
+    bGraphDiagnostics=bCaptureDiagnostics;
 
     ResolvedTopicName = ResolveTopicName();
 
@@ -251,26 +267,16 @@ bool URGLidarSensorComponent::BuildGraph()
     BuildHorizontalAnglesDegrees(HorizontalAngles);
     BuildVerticalAnglesDegrees(Elevations);
 
-    TArray<rgl_mat3x4f> Rays;
-    TArray<int32> RingIds;
-    Rays.Reserve(HorizontalAngles.Num() * Elevations.Num());
-    RingIds.Reserve(HorizontalAngles.Num() * Elevations.Num());
-    for (int32 RingIndex = 0; RingIndex < Elevations.Num(); ++RingIndex)
-    {
-        const float Elevation = FMath::DegreesToRadians(Elevations[RingIndex]);
-        for (const float AzimuthDegrees : HorizontalAngles)
-        {
-            const float Azimuth = FMath::DegreesToRadians(AzimuthDegrees);
-            Rays.Add(MakeRayPose(Azimuth, Elevation));
-            RingIds.Add(RingIndex);
-        }
-    }
+    BuildRuntimePattern(RuntimePattern);
+    TArray<rgl_mat3x4f> Rays;TArray<int32> RingIds;
+    for(int32 R=0;R<RuntimePattern.Num();++R){Rays.Add(FRGLRuntimeRays::Pose(RuntimePattern[R]));RingIds.Add(R/HorizontalAngles.Num());}
+    NativeLocalRays=Rays;
     RayCount = Rays.Num();
 
     const rgl_vec2f Range = {{FMath::Max(0.0f, MinimumRangeMeters),
         FMath::Max(MinimumRangeMeters, MaximumRangeMeters)}};
     const rgl_mat3x4f Identity = {{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}}};
-    const rgl_field_t Fields[] = {RGL_FIELD_XYZ_VEC3_F32, RGL_FIELD_INTENSITY_F32};
+    const rgl_field_t Fields[] = {RGL_FIELD_XYZ_VEC3_F32, RGL_FIELD_INTENSITY_F32, RGL_FIELD_DISTANCE_F32, RGL_FIELD_RAY_IDX_U32};
     const rgl_field_t CompletionFields[] = {RGL_FIELD_XYZ_VEC3_F32};
     const FTCHARToUTF8 TopicUtf8(*ResolvedTopicName);
     const FTCHARToUTF8 FrameUtf8(*FrameId);
@@ -284,6 +290,9 @@ bool URGLidarSensorComponent::BuildGraph()
     const float DistanceNoiseStdDevBase = bEnableNoise ? FMath::Max(0.0f, DistanceNoiseStdDevBaseMeters) : 0.0f;
     const float DistanceNoiseStdDevRise = bEnableNoise ? FMath::Max(0.0f, DistanceNoiseStdDevRisePerMeter) : 0.0f;
 
+    const rgl_field_t DebugFields[]={RGL_FIELD_XYZ_VEC3_F32,RGL_FIELD_DISTANCE_F32,RGL_FIELD_RAY_IDX_U32,RGL_FIELD_RAY_POSE_MAT3x4_F32,RGL_FIELD_INTENSITY_F32,RGL_FIELD_IS_HIT_I32};
+    if(bGraphDiagnostics && (!CheckRGL(rgl_node_points_yield(&DiagnosticYieldNode,DebugFields,6),TEXT("diagnostic hits")) ||
+        !CheckRGL(rgl_node_points_yield(&AllRayYieldNode,DebugFields,6),TEXT("diagnostic full rays")))){return false;}
     return CheckRGL(rgl_node_rays_from_mat3x4f(&RaysNode, Rays.GetData(), Rays.Num()), TEXT("rgl_node_rays_from_mat3x4f")) &&
         CheckRGL(rgl_node_rays_set_ring_ids(&RingNode, RingIds.GetData(), RingIds.Num()), TEXT("rgl_node_rays_set_ring_ids")) &&
         CheckRGL(rgl_node_rays_set_range(&RangeNode, &Range, 1), TEXT("rgl_node_rays_set_range")) &&
@@ -294,8 +303,8 @@ bool URGLidarSensorComponent::BuildGraph()
         CheckRGL(rgl_node_rays_transform(&RayTransformNode, &Identity), TEXT("rgl_node_rays_transform")) &&
         CheckRGL(rgl_node_raytrace(&RaytraceNode, nullptr), TEXT("rgl_node_raytrace")) &&
         CheckRGL(rgl_node_raytrace_configure_beam_divergence(RaytraceNode,
-            FMath::DegreesToRadians(FMath::Max(0.0f, HorizontalBeamDivergenceDegrees)),
-            FMath::DegreesToRadians(FMath::Max(0.0f, VerticalBeamDivergenceDegrees))),
+            bEnableDivergence?FMath::DegreesToRadians(FMath::Max(0.0f, HorizontalBeamDivergenceDegrees)):0.f,
+            bEnableDivergence?FMath::DegreesToRadians(FMath::Max(0.0f, VerticalBeamDivergenceDegrees)):0.f),
             TEXT("rgl_node_raytrace_configure_beam_divergence")) &&
         CheckRGL(rgl_node_raytrace_configure_default_intensity(RaytraceNode,
             FMath::Max(0.0f, DefaultIntensity)), TEXT("rgl_node_raytrace_configure_default_intensity")) &&
@@ -319,9 +328,11 @@ bool URGLidarSensorComponent::BuildGraph()
         CheckRGL(rgl_graph_node_add_child(HorizontalAngularNoiseNode, VerticalAngularNoiseNode), TEXT("horizontal -> vertical angular noise")) &&
         CheckRGL(rgl_graph_node_add_child(VerticalAngularNoiseNode, RayTransformNode), TEXT("vertical angular noise -> ray transform")) &&
         CheckRGL(rgl_graph_node_add_child(RayTransformNode, RaytraceNode), TEXT("ray transform -> raytrace")) &&
-        CheckRGL(rgl_graph_node_add_child(RaytraceNode, CompactNode), TEXT("raytrace -> compact")) &&
+        CheckRGL(rgl_graph_node_add_child(RaytraceNode, bGraphDiagnostics?AllRayYieldNode:CompactNode), TEXT("raytrace -> compact")) &&
+        (!bGraphDiagnostics || CheckRGL(rgl_graph_node_add_child(AllRayYieldNode,CompactNode),TEXT("all rays -> compact"))) &&
         CheckRGL(rgl_graph_node_add_child(CompactNode, DistanceNoiseNode), TEXT("compact -> distance noise")) &&
-        CheckRGL(rgl_graph_node_add_child(DistanceNoiseNode, PointTransformNode), TEXT("distance noise -> point transform")) &&
+        CheckRGL(rgl_graph_node_add_child(DistanceNoiseNode, bGraphDiagnostics?DiagnosticYieldNode:PointTransformNode), TEXT("distance noise -> point transform")) &&
+        (!bGraphDiagnostics || CheckRGL(rgl_graph_node_add_child(DiagnosticYieldNode,PointTransformNode),TEXT("diagnostic -> local output"))) &&
         CheckRGL(rgl_graph_node_add_child(PointTransformNode, FormatNode), TEXT("point transform -> format")) &&
         CheckRGL(rgl_graph_node_add_child(FormatNode, PublisherNode), TEXT("format -> ROS 2 publisher")) &&
         CheckRGL(rgl_graph_node_add_child(PublisherNode, CompletionYieldNode), TEXT("ROS 2 publisher -> completion yield"));
@@ -331,7 +342,8 @@ bool URGLidarSensorComponent::RunScan()
 {
     TRACE_CPUPROFILER_EVENT_SCOPE(RGL_Scan_Total);
     const double GameThreadStartSeconds = FPlatformTime::Seconds();
-    const FScanSnapshot Snapshot = CaptureScanSnapshot();
+    auto* Manager=GetWorld()->GetSubsystem<URGLSensorManagerSubsystem>();
+    const auto Context=Manager->Request(this,TEXT("I-N"));
 
     if (ExecutionMode == ERGLSensorExecutionMode::Asynchronous)
     {
@@ -339,9 +351,12 @@ bool URGLidarSensorComponent::RunScan()
         {
             // Drop the new capture while the previous graph still owns this sensor's nodes.
             ++DroppedAsyncScanCount;
+            Manager->Drop(Context);
             LastGameThreadScanMilliseconds = (FPlatformTime::Seconds() - GameThreadStartSeconds) * 1000.0;
             return true;
         }
+        Manager->Accept(Context);
+        const FScanSnapshot Snapshot=CaptureScanSnapshot(Context);
         LastPublicationState = ERGLSensorPublicationState::InProgress;
         LastCompletedPointCount = 0;
         PendingScan = Async(EAsyncExecution::ThreadPool, [this, Snapshot]()
@@ -352,20 +367,40 @@ bool URGLidarSensorComponent::RunScan()
         return true;
     }
 
+    Manager->Accept(Context);
+    const FScanSnapshot Snapshot=CaptureScanSnapshot(Context);
     ApplyScanResult(ExecuteScan(Snapshot));
     LastGameThreadScanMilliseconds = (FPlatformTime::Seconds() - GameThreadStartSeconds) * 1000.0;
     return LastPublicationState == ERGLSensorPublicationState::Confirmed;
 }
 
-URGLidarSensorComponent::FScanSnapshot URGLidarSensorComponent::CaptureScanSnapshot() const
+URGLidarSensorComponent::FScanSnapshot URGLidarSensorComponent::CaptureScanSnapshot(const FRGLCaptureContext& Context) const
 {
     TRACE_CPUPROFILER_EVENT_SCOPE(RGL_Scan_Snapshot);
+    const double PrepareStart=FPlatformTime::Seconds();
     const FTransform SensorTransform = GetComponentTransform();
-    FScanSnapshot Snapshot;
+    FScanSnapshot Snapshot; Snapshot.Context=Context;
     Snapshot.SensorTransform = FRGLCoordinateConverter::Transform(SensorTransform);
-    Snapshot.SensorInverse = FRGLCoordinateConverter::Transform(SensorTransform.Inverse());
+    Snapshot.SensorInverse = FRGLCoordinateConverter::Transform(bPublishWorldCoordinates?FTransform::Identity:SensorTransform.Inverse());
     Snapshot.SceneTimeNanoseconds = GetWorld() != nullptr ?
         static_cast<uint64>(GetWorld()->GetTimeSeconds() * 1000000000.0) : 0;
+    const bool bZeroAngularNoise = !bEnableNoise ||
+        (AngularNoiseMeanDegrees == 0 && HorizontalAngularNoiseStdDevDegrees == 0 && VerticalAngularNoiseStdDevDegrees == 0);
+    if (bZeroAngularNoise)
+    {
+        // Compose the same world pose as the zero-noise unified route before converting to RGL floats.
+        Snapshot.Rays.Reserve(RuntimePattern.Num());
+        for (const FTransform& Local : RuntimePattern)
+        {
+            Snapshot.Rays.Add(FRGLRuntimeRays::Pose(Local * SensorTransform));
+        }
+        Snapshot.SensorTransform = FRGLCoordinateConverter::Transform(FTransform::Identity);
+    }
+    else
+    {
+        Snapshot.Rays = NativeLocalRays;
+    }
+    Snapshot.PrepareMs=(FPlatformTime::Seconds()-PrepareStart)*1000;
     return Snapshot;
 }
 
@@ -374,17 +409,24 @@ URGLidarSensorComponent::FScanResult URGLidarSensorComponent::ExecuteScan(const 
     TRACE_CPUPROFILER_EVENT_SCOPE(RGL_Scan_Worker_Total);
     const double WorkerStartSeconds = FPlatformTime::Seconds();
     FScanResult Result;
-    FScopeLock ScanLock(&GRGLIndependentScanCriticalSection);
+    Result.Context=Snapshot.Context;Result.Timing.PrepareMs=Snapshot.PrepareMs;
+    FScopeLock ScanLock(&RGLNativeMutex());
+    const double Acquired=FPlatformTime::Seconds();
+    Result.Timing.QueueMs=FMath::Max(0.,(Acquired-Snapshot.Context.RequestedSeconds)*1000-Snapshot.PrepareMs);
+    if(!CheckRGL(rgl_node_rays_from_mat3x4f(&RaysNode,Snapshot.Rays.GetData(),Snapshot.Rays.Num()),TEXT("capture rays"))){return Result;}
+
 
     if (!CheckRGL(rgl_node_rays_transform(&RayTransformNode, &Snapshot.SensorTransform), TEXT("update sensor ray transform")) ||
         !CheckRGL(rgl_node_points_transform(&PointTransformNode, &Snapshot.SensorInverse), TEXT("update sensor point transform")) ||
-        !CheckRGL(rgl_scene_set_time(nullptr, Snapshot.SceneTimeNanoseconds), TEXT("rgl_scene_set_time")) ||
-        !CheckRGL(rgl_graph_run(RaysNode), TEXT("rgl_graph_run")))
+        !CheckRGL(rgl_scene_set_time(nullptr, Snapshot.SceneTimeNanoseconds), TEXT("rgl_scene_set_time")))
     {
         Result.WorkerMilliseconds = (FPlatformTime::Seconds() - WorkerStartSeconds) * 1000.0;
         return Result;
     }
 
+    const double SubmitStart=FPlatformTime::Seconds();
+    if(!CheckRGL(rgl_graph_run(RaysNode),TEXT("rgl_graph_run"))){return Result;}
+    const double Submitted=FPlatformTime::Seconds();Result.Timing.SubmitMs=(Submitted-SubmitStart)*1000;
     // Reading the terminal Yield blocks this worker until raytrace, post-processing,
     // native ROS 2 publishing, and result production have all completed.
     int32 ResultCount = 0;
@@ -414,6 +456,20 @@ URGLidarSensorComponent::FScanResult URGLidarSensorComponent::ExecuteScan(const 
             return Result;
         }
     }
+    if(bGraphDiagnostics)
+    {
+        Result.Cloud.Context=Snapshot.Context;
+        Result.Cloud.WorldPoints.SetNum(ResultCount);Result.Cloud.Distances.SetNum(ResultCount);Result.Cloud.LocalRayIndices.SetNum(ResultCount);
+        Result.Cloud.Intensities.SetNum(ResultCount);
+        if(ResultCount>0 && (!CheckRGL(rgl_graph_get_result_data(DiagnosticYieldNode,RGL_FIELD_XYZ_VEC3_F32,Result.Cloud.WorldPoints.GetData()),TEXT("debug XYZ")) ||
+            !CheckRGL(rgl_graph_get_result_data(DiagnosticYieldNode,RGL_FIELD_DISTANCE_F32,Result.Cloud.Distances.GetData()),TEXT("debug distance")) ||
+            !CheckRGL(rgl_graph_get_result_data(DiagnosticYieldNode,RGL_FIELD_RAY_IDX_U32,Result.Cloud.LocalRayIndices.GetData()),TEXT("debug index")) ||
+            !CheckRGL(rgl_graph_get_result_data(DiagnosticYieldNode,RGL_FIELD_INTENSITY_F32,Result.Cloud.Intensities.GetData()),TEXT("debug intensity")))){return Result;}
+        Result.Cloud.RayPoses.SetNum(Snapshot.Rays.Num());
+        if(!CheckRGL(rgl_graph_get_result_data(AllRayYieldNode,RGL_FIELD_RAY_POSE_MAT3x4_F32,Result.Cloud.RayPoses.GetData()),TEXT("debug all poses"))){return Result;}
+    }
+    Result.Timing.ReadySeconds=FPlatformTime::Seconds();Result.Timing.CompletionMs=(Result.Timing.ReadySeconds-Submitted)*1000;
+    Result.Timing.ExecuteMs=(Result.Timing.ReadySeconds-Acquired)*1000;Result.Timing.Points=ResultCount;
     Result.bSucceeded = true;
     Result.WorkerMilliseconds = (FPlatformTime::Seconds() - WorkerStartSeconds) * 1000.0;
     return Result;
@@ -434,6 +490,9 @@ bool URGLidarSensorComponent::ConsumeAsyncScan(const bool bWait)
 
 void URGLidarSensorComponent::ApplyScanResult(FScanResult&& Result)
 {
+    if(Result.Timing.ReadySeconds==0){Result.Timing.ReadySeconds=FPlatformTime::Seconds();}
+    GetWorld()->GetSubsystem<URGLSensorManagerSubsystem>()->Finish(Result.Context,Result.bSucceeded,Result.Timing);
+    if(bGraphDiagnostics){LastCloud=MoveTemp(Result.Cloud);}
     LastCompletedPointCount = Result.PointCount;
     LastWorkerScanMilliseconds = Result.WorkerMilliseconds;
     ProfilingResultBuffer = MoveTemp(Result.ResultBuffer);
@@ -447,6 +506,7 @@ bool URGLidarSensorComponent::WaitForPendingScan()
 
 void URGLidarSensorComponent::DestroyGraph()
 {
+    FScopeLock NativeLock(&RGLNativeMutex());
     if (RaysNode != nullptr)
     {
         rgl_graph_destroy(RaysNode);
@@ -454,6 +514,7 @@ void URGLidarSensorComponent::DestroyGraph()
     RaysNode = RingNode = RangeNode = HorizontalAngularNoiseNode = VerticalAngularNoiseNode = RayTransformNode =
         RaytraceNode = CompactNode = DistanceNoiseNode = PointTransformNode = FormatNode = PublisherNode =
         CompletionYieldNode = nullptr;
+    DiagnosticYieldNode=AllRayYieldNode=nullptr;
     ProfilingResultBuffer.Reset();
     RayCount = 0;
     LastPublicationState = ERGLSensorPublicationState::NotRun;
@@ -493,3 +554,11 @@ bool URGLidarSensorComponent::CheckRGL(const rgl_status_t Status, const TCHAR* O
         Error != nullptr ? UTF8_TO_TCHAR(Error) : TEXT("unknown RGL error"));
     return false;
 }
+
+void URGLidarSensorComponent::EnsureStableSensorId(){if(!IsTemplate() && !StableSensorId.IsValid()){StableSensorId=FGuid::NewGuid();}}
+void URGLidarSensorComponent::OnComponentCreated(){Super::OnComponentCreated();EnsureStableSensorId();}
+void URGLidarSensorComponent::PostLoad(){Super::PostLoad();EnsureStableSensorId();}
+void URGLidarSensorComponent::PostDuplicate(EDuplicateMode::Type Mode){Super::PostDuplicate(Mode);if(Mode!=EDuplicateMode::PIE && !IsTemplate()){StableSensorId=FGuid::NewGuid();}}
+void URGLidarSensorComponent::BuildRuntimePattern(TArray<FTransform>& Pattern) const
+{TArray<float> H,V;BuildHorizontalAnglesDegrees(H);BuildVerticalAnglesDegrees(V);Pattern.Reset(H.Num()*V.Num());for(float Elevation:V){for(float Azimuth:H){Pattern.Emplace(FRotator(Elevation,Azimuth,0));}}}
+void URGLidarSensorComponent::SetExecutionMode(ERGLSensorExecutionMode Mode){if(ExecutionMode==Mode){return;}const bool Running=bSensorRunning;StopSensor();ExecutionMode=Mode;if(Running){StartSensor();}}

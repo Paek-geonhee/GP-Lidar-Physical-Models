@@ -53,3 +53,5 @@ StreetCanyon, 10센서×1,224 ray, FIRST, Noise OFF, H/V 전각 0.15°, 보조 �
 출력과 반복 측정의 회계를 검증했다. 후속 성능 비교의 기준은 XYZ `14`이며 Intensity `30`은 실험 마스크로 재현할 수 있다. 두 조건 모두 최대 100 ms 미만 목표에 미달했다. 다음 우선순위는 원 ray 검증과 첫 Scene 시간 설정의 내부 비용을 더 좁히는 것이다.
 
 공통 마스크 열거의 완료용 Yield 비트를 메쉬 기하 코드와 함께 보존한다. 발행 graph와 Worker 계측은 운영 런타임의 별도 반영 범위다. [공통 소스 빌드·회귀](../../../Reports/DivergenceConePrerequisite_2026-11-14/geometry-verification.json)
+
+2026-11-14 [검증] 공통 capture·Scene·통합 운영 소스에 연결했다. 분리한 소스에서 Editor·Game 빌드, RGL 기능 회귀 및 ROS 2 원본 수신을 검증했다. [운영 단계와 재검증 근거](../../../Reports/DivergenceRuntime_2026-11-14/README.md)

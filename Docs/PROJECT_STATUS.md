@@ -1,5 +1,7 @@
 # 프로젝트 현황
 
+[검증] 센서별 CPU 발산 운영 경로를 공통 capture, Scene snapshot 및 통합 발행에 연결했다. 독립 Editor/Game 빌드, 실제 RGL·ROS 2와 상호 운용을 검증했다. [운영 단계](Reports/DivergenceRuntime_2026-11-14/README.md)
+
 2026-11-14 [측정] StreetCanyon 10센서의 Legacy·FrustumMask·EllipticalCone을 World 유지·재생성에서 각 3회 비교했다. 원본 ROS 2 수신·capture 회계·World 식별과 기하 fixture를 확인했다. Legacy 대비 검사 삼각형과 전체 평균이 줄었고, Native 대비 성능과 중심 miss의 coverage 목표는 남았다. [측정·판정](Reports/DivergenceConePrerequisite_2026-11-14/UNIFIED_AB.md)
 
 - 문서 상태: 현재 소스와 기존 검증 기록을 대조한 현황 문서

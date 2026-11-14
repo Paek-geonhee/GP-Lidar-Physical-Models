@@ -24,6 +24,11 @@ public class RGLUnreal : ModuleRules
             "SlateCore"
         });
 
+        if (Target.bBuildEditor)
+        {
+            PrivateDependencyModuleNames.Add("UnrealEd"); // Headless sensor and Scene PIE automation.
+        }
+
         if (Target.Platform != UnrealTargetPlatform.Win64)
         {
             throw new BuildException("RGLUnreal currently supports Win64 only.");

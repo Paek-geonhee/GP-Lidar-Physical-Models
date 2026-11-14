@@ -1,5 +1,7 @@
 # 센서 특성 모델 구현 계획
 
+발산 운영 기본은 공통 Native 경로다. 통합 CPU 발산을 선택하면 Game Thread에서 센서별 beam·return·pose, World 캡처 키, Scene 세대와 메쉬 스냅샷을 획득해 Worker에 전달한다. Scene 갱신·Native graph 수명·발행 완료는 프로세스 공통 잠금으로 직렬화한다. 출력은 원래 센서와 광선을 복원한 실제 교차 리턴이다. [운영 계약 및 검증](PhysicalModels/divergence/stage-records/DVG-RUNTIME-01.md)
+
 - 상태: [계획]
 - 목적: 통합 RGL raytrace에서 센서별 Noise, Divergence, Intensity 특성을 보존하기 위한 데이터·좌표·스레드 계약을 고정한다.
 - 범위: Noise의 angular-ray·angular-hitpoint·distance, Divergence sample/candidate, Intensity 평가와 독립·통합 실행 연결

@@ -45,3 +45,5 @@ Legacy 대비 FrustumMask의 후보 구성은 74.70%, 배치 평균은 61.87% �
 ## 커밋 확정 근거
 
 메쉬 기하·조준점 계산 및 그 순수 자동화의 독립 소스 경계를 사용한다. 새 경로의 후보 비용과 전체 지연은 Legacy보다 낮았으며, 같은 예산의 고정 표적을 실제 RGL 교차로 확인했다. Native 성능 목표·중심 miss coverage와 공통 운영 런타임의 독립 통합은 후속 범위다. 코드의 기본 메쉬 경로는 Legacy다. [통합 A/B 판정](../../../Reports/DivergenceConePrerequisite_2026-11-14/UNIFIED_AB.md)
+
+2026-11-14 [검증] 공통 capture·Scene·통합 운영 소스에 연결했다. 분리한 소스에서 Editor·Game 빌드, RGL 기능 회귀 및 ROS 2 원본 수신을 검증했다. [운영 단계와 재검증 근거](../../../Reports/DivergenceRuntime_2026-11-14/README.md)

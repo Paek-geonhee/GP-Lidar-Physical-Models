@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "RGLAPI.h"
+#include "RGLDivergenceRuntime.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "UObject/ObjectKey.h"
 #include "RGLSceneSubsystem.generated.h"
@@ -39,6 +40,8 @@ public:
     bool RegisterStaticMeshComponent(UStaticMeshComponent* Component);
     bool UnregisterStaticMeshComponent(UStaticMeshComponent* Component);
     void SynchronizeTransforms();
+    /** GT only. Topology capture is opt-in and rebuilds once on first mesh-guided use. */
+    FRGLDivergenceSceneSnapshot CaptureDivergenceSnapshot(bool bNeedTopology);
 
     UFUNCTION(BlueprintPure, Category="RGL|Scene") int32 GetRegisteredEntityCount() const { return Entities.Num(); }
     UFUNCTION(BlueprintPure, Category="RGL|Scene") int32 GetCachedMeshCount() const { return MeshCache.Num(); }
@@ -52,6 +55,7 @@ private:
     {
         rgl_mesh_t Handle = nullptr;
         int32 ReferenceCount = 0;
+        TSharedPtr<const FMeshGuidedMesh,ESPMode::ThreadSafe> Topology;
     };
 
     struct FEntityEntry
@@ -62,7 +66,8 @@ private:
         FTransform LastTransform;
     };
 
-    bool CreateMesh(UStaticMesh* StaticMesh, rgl_mesh_t& OutMesh) const;
+    bool CreateMesh(UStaticMesh* StaticMesh, rgl_mesh_t& OutMesh,
+        TSharedPtr<const FMeshGuidedMesh,ESPMode::ThreadSafe>& OutTopology) const;
     void ReleaseMesh(const TObjectKey<UStaticMesh>& MeshKey);
     void ClearScene();
     static bool CheckRGL(rgl_status_t Status, const TCHAR* Operation);
@@ -71,4 +76,5 @@ private:
     TMap<TWeakObjectPtr<UStaticMeshComponent>, FEntityEntry> Entities;
     TMap<int32, TWeakObjectPtr<UStaticMeshComponent>> ComponentsByEntityId;
     int32 NextEntityId = 1;
+    bool bCaptureDivergenceTopology=false;
 };
