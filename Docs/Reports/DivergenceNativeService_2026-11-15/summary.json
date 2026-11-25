@@ -1,0 +1,2490 @@
+{
+  "profile": "EllipticalCone all, common mask 238, LAST single scan, XYZ Yield",
+  "capture": "StreetCanyon, World recreate, NullRHI, 10 sensors, CPU noise on, angular precompute off",
+  "nativeSource": "d615cd52fcf34bbe14a300375296d55fc9455c1e",
+  "originalNativeDllSha256": "2c2fb41e68381740747b5bb6aa37f6a8575998d881941cc0551c1679a9f69312",
+  "gate": {
+    "cloudPayloads": 148,
+    "selectedReturns": 4636
+  },
+  "aggregate": {
+    "latency_ms": {
+      "mean": 100.5563095718475,
+      "median": 100.19834900000001,
+      "p95": 110.7950968,
+      "max": 128.0137
+    },
+    "metrics": {
+      "supp_wait_ms": {
+        "mean": 17.533769758064516,
+        "median": 17.098204,
+        "p95": 20.152766849999995,
+        "max": 38.992002
+      },
+      "supp_readback_ms": {
+        "mean": 2.6552653548387095,
+        "median": 2.6008985,
+        "p95": 3.217226999999999,
+        "max": 4.630998
+      },
+      "supp_kernel_wait_overlap_ms": {
+        "mean": 1.2234788592375367,
+        "median": 1.224467,
+        "p95": 1.291245,
+        "max": 1.348407
+      },
+      "supp_transfer_wait_overlap_ms": {
+        "mean": 0.30293483724340176,
+        "median": 0.302653,
+        "p95": 0.3087753,
+        "max": 0.312846
+      },
+      "supp_memset_wait_overlap_ms": {
+        "mean": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "supp_wait_uncovered_ms": {
+        "mean": 16.00735606158358,
+        "median": 15.561797499999999,
+        "p95": 18.640359299999997,
+        "max": 37.564904
+      },
+      "supp_cpu_wait_ms": {
+        "mean": 12.149045747800587,
+        "median": 11.7998,
+        "p95": 13.603150000000001,
+        "max": 33.9306
+      },
+      "supp_cuda_event_wait_ms": {
+        "mean": 5.376445894428152,
+        "median": 5.1612,
+        "p95": 7.365584999999988,
+        "max": 8.7206
+      },
+      "supp_submit_return_to_first_kernel_ms": {
+        "mean": 15.902148187683284,
+        "median": 15.450465999999999,
+        "p95": 18.54522855,
+        "max": 37.48088
+      },
+      "supp_field_device_copy_ms": {
+        "mean": 1.8907508093841643,
+        "median": 1.8895505,
+        "p95": 1.9272453999999999,
+        "max": 1.96517
+      },
+      "supp_field_host_copy_ms": {
+        "mean": 0.36935102639296186,
+        "median": 0.36014999999999997,
+        "p95": 0.6984599999999999,
+        "max": 1.5039
+      },
+      "supp_field_copy_sync_ms": {
+        "mean": 2.0134722873900293,
+        "median": 1.9774500000000002,
+        "p95": 2.2333099999999995,
+        "max": 3.31
+      },
+      "supp_wait_unlinked_kernel_ms": {
+        "mean": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "supp_wait_unlinked_memcpy_ms": {
+        "mean": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "supp_host_enqueue_RaytraceNode_ms": {
+        "mean": 9.039194574780058,
+        "median": 8.81175,
+        "p95": 9.45656,
+        "max": 30.554
+      },
+      "supp_host_enqueue_FromMat3x4fRaysNode_ms": {
+        "mean": 0.01766099706744868,
+        "median": 0.0164,
+        "p95": 0.02728499999999998,
+        "max": 0.1089
+      },
+      "supp_host_enqueue_YieldPointsNode_ms": {
+        "mean": 0.05813533724340176,
+        "median": 0.05475,
+        "p95": 0.0864,
+        "max": 0.3306
+      },
+      "supp_host_enqueue_SetRangeRaysNode_ms": {
+        "mean": 0.0009134897360703813,
+        "median": 0.0008,
+        "p95": 0.0015,
+        "max": 0.0199
+      },
+      "supp_host_enqueue_SetRingIdsRaysNode_ms": {
+        "mean": 0.0016030791788856306,
+        "median": 0.0012,
+        "p95": 0.0024,
+        "max": 0.0153
+      },
+      "pub_wait_ms": {
+        "mean": 23.50523908797654,
+        "median": 23.0089995,
+        "p95": 28.039987899999986,
+        "max": 49.054398000000006
+      },
+      "pub_format_submit_wall_ms": {
+        "mean": 3.1075162756598242,
+        "median": 2.9367,
+        "p95": 4.570054999999999,
+        "max": 5.7214
+      },
+      "pub_format_gpu_wall_ms": {
+        "mean": 0.4265760982404692,
+        "median": 0.4287225,
+        "p95": 0.43035144999999997,
+        "max": 0.433588
+      },
+      "pub_format_dtoh_wall_ms": {
+        "mean": 0.169129642228739,
+        "median": 0.16932,
+        "p95": 0.17414849999999998,
+        "max": 0.183911
+      },
+      "pub_message_prepare_wall_ms": {
+        "mean": 0.04773592375366569,
+        "median": 0.0458,
+        "p95": 0.06268499999999999,
+        "max": 0.3361
+      },
+      "pub_message_copy_host_wall_ms": {
+        "mean": 8.03638137829912,
+        "median": 7.9998,
+        "p95": 10.327885,
+        "max": 19.3194
+      },
+      "pub_message_copy_cupti_wall_ms": {
+        "mean": 7.9944269794721405,
+        "median": 7.95725,
+        "p95": 10.284705,
+        "max": 19.2387
+      },
+      "pub_message_copy_after_format_transfer_wall_ms": {
+        "mean": 0.2566422082111437,
+        "median": 0.22215200000000002,
+        "p95": 0.36195854999999943,
+        "max": 5.532748
+      },
+      "pub_cuda_stream_wait_wall_ms": {
+        "mean": 0.041464222873900294,
+        "median": 0.03795,
+        "p95": 0.06158499999999998,
+        "max": 0.2527
+      },
+      "pub_ros2_call_wall_ms": {
+        "mean": 1.6078617302052787,
+        "median": 1.55955,
+        "p95": 2.09062,
+        "max": 2.6883
+      },
+      "pub_ros2_call_sum_ms": {
+        "mean": 1.6537931085043989,
+        "median": 1.60795,
+        "p95": 2.1645449999999995,
+        "max": 2.8629
+      },
+      "pub_yield_dtoh_wall_ms": {
+        "mean": 0.08037834017595308,
+        "median": 0.080321,
+        "p95": 0.08390979999999999,
+        "max": 0.086883
+      },
+      "pub_host_node_cpu_wait_wall_ms": {
+        "mean": 23.265464809384163,
+        "median": 22.761699999999998,
+        "p95": 27.687129999999996,
+        "max": 48.9672
+      },
+      "pub_host_cuda_event_wait_wall_ms": {
+        "mean": 0.19154780058651028,
+        "median": 0.14565,
+        "p95": 0.5503349999999996,
+        "max": 1.2101
+      },
+      "pub_uncovered_wait_ms": {
+        "mean": 11.437087787390029,
+        "median": 11.315683,
+        "p95": 14.946427649999997,
+        "max": 34.430452
+      },
+      "pub_after_last_ros2_call_to_last_fence_ms": {
+        "mean": 0.10304613929618768,
+        "median": 0.09130150000000001,
+        "p95": 0.1698430999999999,
+        "max": 0.6713
+      },
+      "pub_service_unlinked_kernel_ms": {
+        "mean": 0.29614598973607037,
+        "median": 0.296269,
+        "p95": 0.2975126,
+        "max": 0.2987
+      },
+      "pub_fence_unlinked_kernel_ms": {
+        "mean": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "pub_service_unlinked_memcpy_ms": {
+        "mean": 0.1740795190615836,
+        "median": 0.17333500000000002,
+        "p95": 0.1804523,
+        "max": 0.194565
+      },
+      "pub_fence_unlinked_memcpy_ms": {
+        "mean": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "center_query_ms": {
+        "mean": 6.676708917888563,
+        "median": 6.398949999999999,
+        "p95": 8.881101949999998,
+        "max": 10.928202
+      },
+      "mesh_candidates_ms": {
+        "mean": 9.82325854398827,
+        "median": 9.80475,
+        "p95": 10.941999849999998,
+        "max": 13.983599
+      },
+      "return_selection_ms": {
+        "mean": 8.259440684750734,
+        "median": 7.3211005,
+        "p95": 13.574982699999994,
+        "max": 19.1788
+      },
+      "CPU_hitpoint_and_distance_noise_ms": {
+        "mean": 2.816935502932551,
+        "median": 2.770051,
+        "p95": 3.3961140499999996,
+        "max": 4.0113
+      },
+      "publish_service_ms": {
+        "mean": 29.838843115835775,
+        "median": 29.3053015,
+        "p95": 34.63603505,
+        "max": 55.482302
+      },
+      "ready_before_GT_consume_ms": {
+        "mean": 10.137550583577713,
+        "median": 9.895298499999999,
+        "p95": 12.49092685,
+        "max": 18.736098
+      }
+    },
+    "completed": 682,
+    "issued": 900,
+    "busy": 218,
+    "over100": 352,
+    "unissued": 0,
+    "dropsAfterPriorAtMost100": 68,
+    "dropsBeforePriorReady": 208,
+    "dropRequestGapMedian_ms": 72.022751,
+    "dropStages": {
+      "CPU hitpoint and distance noise": 200,
+      "ready before GT consume": 10,
+      "publish service": 7,
+      "unclassified": 1
+    }
+  },
+  "publisherSubmitToFirstNode_ms": {
+    "sensorMedian": 12.340748999999999,
+    "batchWorstMedian": 21.64435,
+    "sensorMaximum": 47.802899
+  },
+  "runs": [
+    {
+      "run": "dvg-cone-native-service-261115-r1",
+      "gate": false,
+      "completed": 230,
+      "issued": 300,
+      "nominal": 300,
+      "unissued": 0,
+      "busy": 70,
+      "latency_ms": {
+        "mean": 99.8150018652174,
+        "median": 99.700801,
+        "p95": 110.88412664999998,
+        "max": 128.0137
+      },
+      "over100": 107,
+      "dropsAfterPriorAtMost100": 25,
+      "dropsBeforePriorReady": 64,
+      "dropRequestGapMedian_ms": 72.1338005,
+      "dropStages": {
+        "CPU hitpoint and distance noise": 62,
+        "ready before GT consume": 6,
+        "publish service": 2
+      },
+      "rosTopics": 10,
+      "binaries": {
+        "editor": "BEEE64C1DE6261D0AA86EEFAB9E563B526D0F23F785C149D0CBD87FF9FDCCFCD",
+        "native": "68B403F9A6722F273CF475942D969FBA37E27841192308F91D939867606DC7E0"
+      },
+      "measuredSystem": {
+        "cpuPercent": {
+          "mean": 27.55,
+          "median": 25.5,
+          "p95": 39.98999999999999,
+          "max": 48.3
+        },
+        "gpuPercent": {
+          "mean": 18.928571428571427,
+          "median": 24.0,
+          "p95": 26.0,
+          "max": 27.0
+        }
+      },
+      "startIdle": {
+        "id": "relaxed-v2",
+        "aggregation": "mean",
+        "samples": 10,
+        "cpuLimitPercent": 30,
+        "gpuLimitPercent": 10,
+        "meanCPU": 15.84,
+        "meanGPU": 0.0,
+        "maxCPU": 34.6,
+        "maxGPU": 0.0
+      },
+      "metrics": {
+        "supp_wait_ms": {
+          "mean": 17.644506882608695,
+          "median": 17.074548999999998,
+          "p95": 20.63828924999999,
+          "max": 38.992002
+        },
+        "supp_readback_ms": {
+          "mean": 2.6086814086956522,
+          "median": 2.532251,
+          "p95": 3.1289010999999998,
+          "max": 4.545201
+        },
+        "supp_kernel_wait_overlap_ms": {
+          "mean": 1.222200343478261,
+          "median": 1.2221945,
+          "p95": 1.29128555,
+          "max": 1.346008
+        },
+        "supp_transfer_wait_overlap_ms": {
+          "mean": 0.3030169260869565,
+          "median": 0.302732,
+          "p95": 0.30854315,
+          "max": 0.311373
+        },
+        "supp_memset_wait_overlap_ms": {
+          "mean": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "supp_wait_uncovered_ms": {
+          "mean": 16.119289613043478,
+          "median": 15.547175,
+          "p95": 19.08865224999999,
+          "max": 37.564904
+        },
+        "supp_cpu_wait_ms": {
+          "mean": 12.223768260869566,
+          "median": 11.772,
+          "p95": 13.5827,
+          "max": 33.9306
+        },
+        "supp_cuda_event_wait_ms": {
+          "mean": 5.412837826086957,
+          "median": 5.1663,
+          "p95": 7.838954999999996,
+          "max": 8.7206
+        },
+        "supp_submit_return_to_first_kernel_ms": {
+          "mean": 16.015085260869565,
+          "median": 15.4402395,
+          "p95": 18.996100349999992,
+          "max": 37.48088
+        },
+        "supp_field_device_copy_ms": {
+          "mean": 1.891117704347826,
+          "median": 1.8913250000000001,
+          "p95": 1.9279055999999999,
+          "max": 1.95464
+        },
+        "supp_field_host_copy_ms": {
+          "mean": 0.3372504347826087,
+          "median": 0.33909999999999996,
+          "p95": 0.641895,
+          "max": 1.3914
+        },
+        "supp_field_copy_sync_ms": {
+          "mean": 2.0117895652173914,
+          "median": 1.9793500000000002,
+          "p95": 2.250995,
+          "max": 3.31
+        },
+        "supp_wait_unlinked_kernel_ms": {
+          "mean": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "supp_wait_unlinked_memcpy_ms": {
+          "mean": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "supp_host_enqueue_RaytraceNode_ms": {
+          "mean": 9.167488260869565,
+          "median": 8.81565,
+          "p95": 9.52783,
+          "max": 30.554
+        },
+        "supp_host_enqueue_FromMat3x4fRaysNode_ms": {
+          "mean": 0.017877391304347828,
+          "median": 0.01685,
+          "p95": 0.024219999999999995,
+          "max": 0.089
+        },
+        "supp_host_enqueue_YieldPointsNode_ms": {
+          "mean": 0.05870260869565217,
+          "median": 0.0524,
+          "p95": 0.095055,
+          "max": 0.3306
+        },
+        "supp_host_enqueue_SetRangeRaysNode_ms": {
+          "mean": 0.0008860869565217391,
+          "median": 0.0008,
+          "p95": 0.0014,
+          "max": 0.002
+        },
+        "supp_host_enqueue_SetRingIdsRaysNode_ms": {
+          "mean": 0.0016439130434782608,
+          "median": 0.0013,
+          "p95": 0.002354999999999998,
+          "max": 0.0124
+        },
+        "pub_wait_ms": {
+          "mean": 23.599337900000002,
+          "median": 23.319355,
+          "p95": 27.6663773,
+          "max": 43.004098000000006
+        },
+        "pub_format_submit_wall_ms": {
+          "mean": 2.972143913043478,
+          "median": 2.84155,
+          "p95": 4.47886,
+          "max": 5.2089
+        },
+        "pub_format_gpu_wall_ms": {
+          "mean": 0.42787335217391304,
+          "median": 0.4288825,
+          "p95": 0.4303861,
+          "max": 0.430898
+        },
+        "pub_format_dtoh_wall_ms": {
+          "mean": 0.17089941739130435,
+          "median": 0.170566,
+          "p95": 0.17471194999999998,
+          "max": 0.176999
+        },
+        "pub_message_prepare_wall_ms": {
+          "mean": 0.046098695652173914,
+          "median": 0.04425,
+          "p95": 0.06047499999999999,
+          "max": 0.1266
+        },
+        "pub_message_copy_host_wall_ms": {
+          "mean": 7.871338260869566,
+          "median": 7.56215,
+          "p95": 10.064964999999999,
+          "max": 19.3194
+        },
+        "pub_message_copy_cupti_wall_ms": {
+          "mean": 7.83014347826087,
+          "median": 7.5139499999999995,
+          "p95": 10.023655,
+          "max": 19.2387
+        },
+        "pub_message_copy_after_format_transfer_wall_ms": {
+          "mean": 0.28321371739130435,
+          "median": 0.22393049999999998,
+          "p95": 0.33733479999999993,
+          "max": 5.532748
+        },
+        "pub_cuda_stream_wait_wall_ms": {
+          "mean": 0.04202695652173913,
+          "median": 0.0391,
+          "p95": 0.05898499999999999,
+          "max": 0.2368
+        },
+        "pub_ros2_call_wall_ms": {
+          "mean": 1.6364317391304348,
+          "median": 1.5897,
+          "p95": 2.1750849999999997,
+          "max": 2.6883
+        },
+        "pub_ros2_call_sum_ms": {
+          "mean": 1.6703926086956522,
+          "median": 1.6254499999999998,
+          "p95": 2.225805,
+          "max": 2.8294
+        },
+        "pub_yield_dtoh_wall_ms": {
+          "mean": 0.07966426521739131,
+          "median": 0.079267,
+          "p95": 0.081347,
+          "max": 0.084196
+        },
+        "pub_host_node_cpu_wait_wall_ms": {
+          "mean": 23.35439304347826,
+          "median": 23.056,
+          "p95": 27.4649,
+          "max": 42.8354
+        },
+        "pub_host_cuda_event_wait_wall_ms": {
+          "mean": 0.19520739130434783,
+          "median": 0.15344999999999998,
+          "p95": 0.5443099999999996,
+          "max": 0.8729
+        },
+        "pub_uncovered_wait_ms": {
+          "mean": 11.572832917391304,
+          "median": 11.616877500000001,
+          "p95": 14.876614799999999,
+          "max": 22.734142000000002
+        },
+        "pub_after_last_ros2_call_to_last_fence_ms": {
+          "mean": 0.10523467391304347,
+          "median": 0.092251,
+          "p95": 0.1630999999999999,
+          "max": 0.6713
+        },
+        "pub_service_unlinked_kernel_ms": {
+          "mean": 0.29623455652173913,
+          "median": 0.296316,
+          "p95": 0.29748555,
+          "max": 0.298156
+        },
+        "pub_fence_unlinked_kernel_ms": {
+          "mean": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "pub_service_unlinked_memcpy_ms": {
+          "mean": 0.17384145652173913,
+          "median": 0.17325449999999998,
+          "p95": 0.1794475,
+          "max": 0.184138
+        },
+        "pub_fence_unlinked_memcpy_ms": {
+          "mean": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "center_query_ms": {
+          "mean": 6.640451673913043,
+          "median": 6.3541515,
+          "p95": 8.962730449999999,
+          "max": 10.928202
+        },
+        "mesh_candidates_ms": {
+          "mean": 9.691242113043478,
+          "median": 9.6242,
+          "p95": 10.93545565,
+          "max": 11.866998
+        },
+        "return_selection_ms": {
+          "mean": 7.848160073913044,
+          "median": 7.15825,
+          "p95": 12.652935,
+          "max": 17.110899
+        },
+        "CPU_hitpoint_and_distance_noise_ms": {
+          "mean": 2.792650404347826,
+          "median": 2.7571510000000004,
+          "p95": 3.3464188999999998,
+          "max": 3.584299
+        },
+        "publish_service_ms": {
+          "mean": 29.878747860869566,
+          "median": 29.5795,
+          "p95": 34.185746449999996,
+          "max": 50.925304
+        },
+        "ready_before_GT_consume_ms": {
+          "mean": 10.257502060869566,
+          "median": 10.0373995,
+          "p95": 12.347820349999996,
+          "max": 18.736098
+        }
+      },
+      "observedDeviceActivity": {
+        "memcpy": 27456,
+        "kernel": 6864
+      },
+      "unlinkedDeviceActivity": {
+        "memcpy": 8732,
+        "kernel": 3120
+      },
+      "linked": {
+        "query.node_enqueue.memcpy": 460,
+        "query.memcpy_bytes": 836715068,
+        "query.memcpy_direction_1": 230,
+        "query.node_enqueue.memcpy_direction_1": 230,
+        "query.memcpy_direction_8": 230,
+        "query.node_enqueue.memcpy_direction_8": 230,
+        "query.node_enqueue.kernel": 230,
+        "query.yield_xyz_copy.memcpy": 230,
+        "query.memcpy_direction_2": 1840,
+        "query.yield_xyz_copy.memcpy_direction_2": 230,
+        "query.result_device_copy.memcpy": 1610,
+        "query.result_device_copy.memcpy_direction_2": 1610,
+        "publish.format.memcpy": 2300,
+        "publish.memcpy_bytes": 160233520,
+        "publish.memcpy_direction_1": 2300,
+        "publish.format.memcpy_direction_1": 2300,
+        "publish.format.kernel": 2300,
+        "publish.format_device_copy.memcpy": 2300,
+        "publish.memcpy_direction_2": 4600,
+        "publish.format_device_copy.memcpy_direction_2": 2300,
+        "publish.message_copy.memcpy": 2300,
+        "publish.memcpy_direction_9": 2300,
+        "publish.message_copy.memcpy_direction_9": 2300,
+        "publish.yield_xyz_copy.memcpy": 2300,
+        "publish.yield_xyz_copy.memcpy_direction_2": 2300
+      },
+      "world": "12F9FB364B28353BD7BD3CB66B5C6944",
+      "worst": {
+        "sequence": 301,
+        "world": "12F9FB364B28353BD7BD3CB66B5C6944",
+        "latency_ms": 128.0137,
+        "timings_ms": {
+          "supp_wait_ms": 16.951199,
+          "supp_readback_ms": 2.909202,
+          "supp_kernel_wait_overlap_ms": 1.291446,
+          "supp_transfer_wait_overlap_ms": 0.306189,
+          "supp_memset_wait_overlap_ms": 0.0,
+          "supp_wait_uncovered_ms": 15.353563999999999,
+          "supp_cpu_wait_ms": 11.5251,
+          "supp_cuda_event_wait_ms": 5.4171,
+          "supp_submit_return_to_first_kernel_ms": 15.179233,
+          "supp_field_device_copy_ms": 1.916622,
+          "supp_field_host_copy_ms": 0.6301,
+          "supp_field_copy_sync_ms": 1.9962,
+          "supp_wait_unlinked_kernel_ms": 0.0,
+          "supp_wait_unlinked_memcpy_ms": 0.0,
+          "supp_host_enqueue_RaytraceNode_ms": 8.9638,
+          "supp_host_enqueue_FromMat3x4fRaysNode_ms": 0.0102,
+          "supp_host_enqueue_YieldPointsNode_ms": 0.0563,
+          "supp_host_enqueue_SetRangeRaysNode_ms": 0.0005,
+          "supp_host_enqueue_SetRingIdsRaysNode_ms": 0.0009,
+          "pub_wait_ms": 43.004098000000006,
+          "pub_format_submit_wall_ms": 3.2005,
+          "pub_format_gpu_wall_ms": 0.428688,
+          "pub_format_dtoh_wall_ms": 0.171559,
+          "pub_message_prepare_wall_ms": 0.0615,
+          "pub_message_copy_host_wall_ms": 19.3194,
+          "pub_message_copy_cupti_wall_ms": 19.2387,
+          "pub_message_copy_after_format_transfer_wall_ms": 5.532748,
+          "pub_cuda_stream_wait_wall_ms": 0.2368,
+          "pub_ros2_call_wall_ms": 2.1835,
+          "pub_ros2_call_sum_ms": 2.1835,
+          "pub_yield_dtoh_wall_ms": 0.078307,
+          "pub_host_node_cpu_wait_wall_ms": 42.8354,
+          "pub_host_cuda_event_wait_wall_ms": 0.1337,
+          "pub_uncovered_wait_ms": 18.160891,
+          "pub_after_last_ros2_call_to_last_fence_ms": 0.147999,
+          "pub_service_unlinked_kernel_ms": 0.297068,
+          "pub_fence_unlinked_kernel_ms": 0.0,
+          "pub_service_unlinked_memcpy_ms": 0.178181,
+          "pub_fence_unlinked_memcpy_ms": 0.0,
+          "center_query_ms": 6.272201,
+          "mesh_candidates_ms": 9.835597,
+          "return_selection_ms": 13.578903,
+          "CPU_hitpoint_and_distance_noise_ms": 2.770401,
+          "publish_service_ms": 50.925304,
+          "ready_before_GT_consume_ms": 11.718501
+        },
+        "sensors": [
+          {
+            "sensor": 11,
+            "points": 1154,
+            "wait_ms": 24.429399,
+            "since_submit_ms": 24.693999,
+            "wait_finish": 27918584196098,
+            "submit_to_first_node_ms": 22.889501,
+            "format_kernel_ms": 0.04285,
+            "format_transfer_ms": 0.018305,
+            "message_copy_host_ms": 1.0875,
+            "message_copy_cupti_ms": 1.0798,
+            "message_copy_after_format_transfer_ms": 0.093344,
+            "stream_wait_ms": 0.0103,
+            "ros2_publish_ms": 0.2402,
+            "after_publish_to_fence_ms": 0.191098,
+            "yield_transfer_ms": 0.007648
+          },
+          {
+            "sensor": 12,
+            "points": 1169,
+            "wait_ms": 0.011697,
+            "since_submit_ms": 24.672597,
+            "wait_finish": 27918584208298,
+            "submit_to_first_node_ms": 7.756099,
+            "format_kernel_ms": 0.042882,
+            "format_transfer_ms": 0.018273,
+            "message_copy_host_ms": 2.7408,
+            "message_copy_cupti_ms": 2.7314,
+            "message_copy_after_format_transfer_ms": 1.843814,
+            "stream_wait_ms": 0.1519,
+            "ros2_publish_ms": 0.3267,
+            "after_publish_to_fence_ms": 13.118198,
+            "yield_transfer_ms": 0.010049
+          },
+          {
+            "sensor": 13,
+            "points": 1163,
+            "wait_ms": 0.005502,
+            "since_submit_ms": 24.646099,
+            "wait_finish": 27918584213901,
+            "submit_to_first_node_ms": 11.962198,
+            "format_kernel_ms": 0.043041,
+            "format_transfer_ms": 0.018208,
+            "message_copy_host_ms": 5.3895,
+            "message_copy_cupti_ms": 5.3797,
+            "message_copy_after_format_transfer_ms": 3.409641,
+            "stream_wait_ms": 0.0155,
+            "ros2_publish_ms": 0.2072,
+            "after_publish_to_fence_ms": 6.826001,
+            "yield_transfer_ms": 0.007616
+          },
+          {
+            "sensor": 14,
+            "points": 1150,
+            "wait_ms": 13.218899,
+            "since_submit_ms": 37.836701,
+            "wait_finish": 27918597432800,
+            "submit_to_first_node_ms": 36.502501,
+            "format_kernel_ms": 0.042689,
+            "format_transfer_ms": 0.015937,
+            "message_copy_host_ms": 0.7759,
+            "message_copy_cupti_ms": 0.7708,
+            "message_copy_after_format_transfer_ms": 0.021354,
+            "stream_wait_ms": 0.0057,
+            "ros2_publish_ms": 0.1987,
+            "after_publish_to_fence_ms": 0.0955,
+            "yield_transfer_ms": 0.00752
+          },
+          {
+            "sensor": 15,
+            "points": 1150,
+            "wait_ms": 5.305603,
+            "since_submit_ms": 43.112803,
+            "wait_finish": 27918602738801,
+            "submit_to_first_node_ms": 38.958302,
+            "format_kernel_ms": 0.042593,
+            "format_transfer_ms": 0.015937,
+            "message_copy_host_ms": 3.625,
+            "message_copy_cupti_ms": 3.6164,
+            "message_copy_after_format_transfer_ms": 0.031616,
+            "stream_wait_ms": 0.0128,
+            "ros2_publish_ms": 0.1798,
+            "after_publish_to_fence_ms": 0.114501,
+            "yield_transfer_ms": 0.007457
+          },
+          {
+            "sensor": 16,
+            "points": 1138,
+            "wait_ms": 0.010401,
+            "since_submit_ms": 43.0905,
+            "wait_finish": 27918602749601,
+            "submit_to_first_node_ms": 28.356999,
+            "format_kernel_ms": 0.042882,
+            "format_transfer_ms": 0.01824,
+            "message_copy_host_ms": 1.122,
+            "message_copy_cupti_ms": 1.1176,
+            "message_copy_after_format_transfer_ms": 0.015668,
+            "stream_wait_ms": 0.0037,
+            "ros2_publish_ms": 0.2017,
+            "after_publish_to_fence_ms": 12.834701,
+            "yield_transfer_ms": 0.007424
+          },
+          {
+            "sensor": 17,
+            "points": 1173,
+            "wait_ms": 0.006798,
+            "since_submit_ms": 43.070301,
+            "wait_finish": 27918602756500,
+            "submit_to_first_node_ms": 33.473201,
+            "format_kernel_ms": 0.043265,
+            "format_transfer_ms": 0.016289,
+            "message_copy_host_ms": 0.7447,
+            "message_copy_cupti_ms": 0.7373,
+            "message_copy_after_format_transfer_ms": 0.029287,
+            "stream_wait_ms": 0.0119,
+            "ros2_publish_ms": 0.2247,
+            "after_publish_to_fence_ms": 8.4115,
+            "yield_transfer_ms": 0.007744
+          },
+          {
+            "sensor": 18,
+            "points": 1165,
+            "wait_ms": 0.005398,
+            "since_submit_ms": 43.047398,
+            "wait_finish": 27918602761898,
+            "submit_to_first_node_ms": 25.6561,
+            "format_kernel_ms": 0.04237,
+            "format_transfer_ms": 0.016289,
+            "message_copy_host_ms": 0.6902,
+            "message_copy_cupti_ms": 0.6846,
+            "message_copy_after_format_transfer_ms": 0.018929,
+            "stream_wait_ms": 0.0058,
+            "ros2_publish_ms": 0.2174,
+            "after_publish_to_fence_ms": 15.865498,
+            "yield_transfer_ms": 0.007712
+          },
+          {
+            "sensor": 19,
+            "points": 1138,
+            "wait_ms": 0.005301,
+            "since_submit_ms": 43.0253,
+            "wait_finish": 27918602767199,
+            "submit_to_first_node_ms": 30.706301,
+            "format_kernel_ms": 0.042882,
+            "format_transfer_ms": 0.015648,
+            "message_copy_host_ms": 0.6949,
+            "message_copy_cupti_ms": 0.6905,
+            "message_copy_after_format_transfer_ms": 0.016528,
+            "stream_wait_ms": 0.0038,
+            "ros2_publish_ms": 0.1752,
+            "after_publish_to_fence_ms": 10.936299,
+            "yield_transfer_ms": 0.007424
+          },
+          {
+            "sensor": 20,
+            "points": 1160,
+            "wait_ms": 0.0051,
+            "since_submit_ms": 43.005798,
+            "wait_finish": 27918602772299,
+            "submit_to_first_node_ms": 18.619499,
+            "format_kernel_ms": 0.043234,
+            "format_transfer_ms": 0.018433,
+            "message_copy_host_ms": 2.4489,
+            "message_copy_cupti_ms": 2.4306,
+            "message_copy_after_format_transfer_ms": 0.052567,
+            "stream_wait_ms": 0.0154,
+            "ros2_publish_ms": 0.2119,
+            "after_publish_to_fence_ms": 21.408599,
+            "yield_transfer_ms": 0.007713
+          }
+        ],
+        "request": 27918474759098,
+        "ready": 27918602772798,
+        "deltaVsRunMedian_ms": {
+          "supp_wait_ms": -0.12334999999999852,
+          "supp_readback_ms": 0.37695100000000004,
+          "supp_kernel_wait_overlap_ms": 0.06925150000000002,
+          "supp_transfer_wait_overlap_ms": 0.003456999999999988,
+          "supp_memset_wait_overlap_ms": 0.0,
+          "supp_wait_uncovered_ms": -0.19361100000000064,
+          "supp_cpu_wait_ms": -0.24690000000000012,
+          "supp_cuda_event_wait_ms": 0.2507999999999999,
+          "supp_submit_return_to_first_kernel_ms": -0.2610065000000006,
+          "supp_field_device_copy_ms": 0.025296999999999903,
+          "supp_field_host_copy_ms": 0.29100000000000004,
+          "supp_field_copy_sync_ms": 0.01684999999999981,
+          "supp_wait_unlinked_kernel_ms": 0.0,
+          "supp_wait_unlinked_memcpy_ms": 0.0,
+          "supp_host_enqueue_RaytraceNode_ms": 0.14815000000000111,
+          "supp_host_enqueue_FromMat3x4fRaysNode_ms": -0.00665,
+          "supp_host_enqueue_YieldPointsNode_ms": 0.0039000000000000007,
+          "supp_host_enqueue_SetRangeRaysNode_ms": -0.00030000000000000003,
+          "supp_host_enqueue_SetRingIdsRaysNode_ms": -0.00039999999999999996,
+          "pub_wait_ms": 19.684743000000005,
+          "pub_format_submit_wall_ms": 0.3589500000000001,
+          "pub_format_gpu_wall_ms": -0.00019449999999998635,
+          "pub_format_dtoh_wall_ms": 0.0009929999999999939,
+          "pub_message_prepare_wall_ms": 0.01725,
+          "pub_message_copy_host_wall_ms": 11.757250000000003,
+          "pub_message_copy_cupti_wall_ms": 11.724750000000002,
+          "pub_message_copy_after_format_transfer_wall_ms": 5.3088175,
+          "pub_cuda_stream_wait_wall_ms": 0.19770000000000001,
+          "pub_ros2_call_wall_ms": 0.5938000000000001,
+          "pub_ros2_call_sum_ms": 0.5580500000000002,
+          "pub_yield_dtoh_wall_ms": -0.0009600000000000025,
+          "pub_host_node_cpu_wait_wall_ms": 19.7794,
+          "pub_host_cuda_event_wait_wall_ms": -0.019749999999999962,
+          "pub_uncovered_wait_ms": 6.544013499999998,
+          "pub_after_last_ros2_call_to_last_fence_ms": 0.05574799999999999,
+          "pub_service_unlinked_kernel_ms": 0.0007519999999999749,
+          "pub_fence_unlinked_kernel_ms": 0.0,
+          "pub_service_unlinked_memcpy_ms": 0.004926500000000028,
+          "pub_fence_unlinked_memcpy_ms": 0.0,
+          "center_query_ms": -0.08195050000000048,
+          "mesh_candidates_ms": 0.21139699999999984,
+          "return_selection_ms": 6.420653000000001,
+          "CPU_hitpoint_and_distance_noise_ms": 0.013249999999999762,
+          "publish_service_ms": 21.345803999999998,
+          "ready_before_GT_consume_ms": 1.6811015000000005
+        }
+      }
+    },
+    {
+      "run": "dvg-cone-native-service-261115-r2",
+      "gate": false,
+      "completed": 229,
+      "issued": 300,
+      "nominal": 300,
+      "unissued": 0,
+      "busy": 71,
+      "latency_ms": {
+        "mean": 100.3393907510917,
+        "median": 99.8699,
+        "p95": 109.3299798,
+        "max": 118.593101
+      },
+      "over100": 113,
+      "dropsAfterPriorAtMost100": 23,
+      "dropsBeforePriorReady": 68,
+      "dropRequestGapMedian_ms": 71.979102,
+      "dropStages": {
+        "CPU hitpoint and distance noise": 66,
+        "publish service": 2,
+        "ready before GT consume": 3
+      },
+      "rosTopics": 10,
+      "binaries": {
+        "editor": "BEEE64C1DE6261D0AA86EEFAB9E563B526D0F23F785C149D0CBD87FF9FDCCFCD",
+        "native": "68B403F9A6722F273CF475942D969FBA37E27841192308F91D939867606DC7E0"
+      },
+      "measuredSystem": {
+        "cpuPercent": {
+          "mean": 23.79642857142857,
+          "median": 22.5,
+          "p95": 31.925,
+          "max": 37.2
+        },
+        "gpuPercent": {
+          "mean": 20.035714285714285,
+          "median": 20.0,
+          "p95": 26.0,
+          "max": 26.0
+        }
+      },
+      "startIdle": {
+        "id": "relaxed-v2",
+        "aggregation": "mean",
+        "samples": 10,
+        "cpuLimitPercent": 30,
+        "gpuLimitPercent": 10,
+        "meanCPU": 17.509999999999998,
+        "meanGPU": 0.0,
+        "maxCPU": 67.7,
+        "maxGPU": 0.0
+      },
+      "metrics": {
+        "supp_wait_ms": {
+          "mean": 17.49143076419214,
+          "median": 17.124299,
+          "p95": 19.848559,
+          "max": 22.6246
+        },
+        "supp_readback_ms": {
+          "mean": 2.726597231441048,
+          "median": 2.642099,
+          "p95": 3.50336,
+          "max": 4.630998
+        },
+        "supp_kernel_wait_overlap_ms": {
+          "mean": 1.2215441397379914,
+          "median": 1.222034,
+          "p95": 1.2875158,
+          "max": 1.348407
+        },
+        "supp_transfer_wait_overlap_ms": {
+          "mean": 0.3028597772925764,
+          "median": 0.302445,
+          "p95": 0.3091772,
+          "max": 0.312846
+        },
+        "supp_memset_wait_overlap_ms": {
+          "mean": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "supp_wait_uncovered_ms": {
+          "mean": 15.967026847161572,
+          "median": 15.574010999999999,
+          "p95": 18.254811200000002,
+          "max": 21.014773
+        },
+        "supp_cpu_wait_ms": {
+          "mean": 12.069954148471616,
+          "median": 11.7895,
+          "p95": 13.6021,
+          "max": 17.4079
+        },
+        "supp_cuda_event_wait_ms": {
+          "mean": 5.413047598253275,
+          "median": 5.1698,
+          "p95": 7.42678,
+          "max": 8.7182
+        },
+        "supp_submit_return_to_first_kernel_ms": {
+          "mean": 15.857651506550217,
+          "median": 15.457692,
+          "p95": 18.1322138,
+          "max": 20.936032
+        },
+        "supp_field_device_copy_ms": {
+          "mean": 1.8906503755458515,
+          "median": 1.888942,
+          "p95": 1.9299354,
+          "max": 1.96517
+        },
+        "supp_field_host_copy_ms": {
+          "mean": 0.4254065502183406,
+          "median": 0.3874,
+          "p95": 0.8164399999999999,
+          "max": 1.5039
+        },
+        "supp_field_copy_sync_ms": {
+          "mean": 2.0205248908296944,
+          "median": 1.9744,
+          "p95": 2.23128,
+          "max": 3.3013
+        },
+        "supp_wait_unlinked_kernel_ms": {
+          "mean": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "supp_wait_unlinked_memcpy_ms": {
+          "mean": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "supp_host_enqueue_RaytraceNode_ms": {
+          "mean": 8.916197816593886,
+          "median": 8.8037,
+          "p95": 9.40952,
+          "max": 14.7265
+        },
+        "supp_host_enqueue_FromMat3x4fRaysNode_ms": {
+          "mean": 0.016458078602620087,
+          "median": 0.0154,
+          "p95": 0.026739999999999996,
+          "max": 0.0332
+        },
+        "supp_host_enqueue_YieldPointsNode_ms": {
+          "mean": 0.056703056768558954,
+          "median": 0.054,
+          "p95": 0.08685999999999998,
+          "max": 0.1256
+        },
+        "supp_host_enqueue_SetRangeRaysNode_ms": {
+          "mean": 0.0008733624454148472,
+          "median": 0.0008,
+          "p95": 0.0015,
+          "max": 0.0021
+        },
+        "supp_host_enqueue_SetRingIdsRaysNode_ms": {
+          "mean": 0.001578165938864629,
+          "median": 0.0012,
+          "p95": 0.0023599999999999993,
+          "max": 0.0153
+        },
+        "pub_wait_ms": {
+          "mean": 22.888950419213973,
+          "median": 22.624194,
+          "p95": 26.317682199999997,
+          "max": 35.770198
+        },
+        "pub_format_submit_wall_ms": {
+          "mean": 3.2332768558951965,
+          "median": 3.0699,
+          "p95": 4.63332,
+          "max": 5.7214
+        },
+        "pub_format_gpu_wall_ms": {
+          "mean": 0.42479103930131007,
+          "median": 0.428403,
+          "p95": 0.43002819999999997,
+          "max": 0.432178
+        },
+        "pub_format_dtoh_wall_ms": {
+          "mean": 0.16960179912663756,
+          "median": 0.169799,
+          "p95": 0.1734848,
+          "max": 0.175625
+        },
+        "pub_message_prepare_wall_ms": {
+          "mean": 0.04273144104803493,
+          "median": 0.0415,
+          "p95": 0.053579999999999996,
+          "max": 0.0821
+        },
+        "pub_message_copy_host_wall_ms": {
+          "mean": 8.116865065502184,
+          "median": 8.3361,
+          "p95": 10.22524,
+          "max": 12.4982
+        },
+        "pub_message_copy_cupti_wall_ms": {
+          "mean": 8.07601310043668,
+          "median": 8.3026,
+          "p95": 10.180439999999999,
+          "max": 12.4554
+        },
+        "pub_message_copy_after_format_transfer_wall_ms": {
+          "mean": 0.24321441484716158,
+          "median": 0.214521,
+          "p95": 0.4003707999999997,
+          "max": 1.211205
+        },
+        "pub_cuda_stream_wait_wall_ms": {
+          "mean": 0.04013668122270742,
+          "median": 0.0376,
+          "p95": 0.05533999999999999,
+          "max": 0.2527
+        },
+        "pub_ros2_call_wall_ms": {
+          "mean": 1.5446786026200874,
+          "median": 1.5165,
+          "p95": 1.96324,
+          "max": 2.2667
+        },
+        "pub_ros2_call_sum_ms": {
+          "mean": 1.5990943231441048,
+          "median": 1.5587,
+          "p95": 2.01648,
+          "max": 2.8629
+        },
+        "pub_yield_dtoh_wall_ms": {
+          "mean": 0.07994033187772925,
+          "median": 0.079714,
+          "p95": 0.0825824,
+          "max": 0.085185
+        },
+        "pub_host_node_cpu_wait_wall_ms": {
+          "mean": 22.649536681222706,
+          "median": 22.314,
+          "p95": 26.08862,
+          "max": 35.6034
+        },
+        "pub_host_cuda_event_wait_wall_ms": {
+          "mean": 0.19250829694323143,
+          "median": 0.1434,
+          "p95": 0.5337399999999999,
+          "max": 1.2101
+        },
+        "pub_uncovered_wait_ms": {
+          "mean": 10.902358877729258,
+          "median": 10.851099,
+          "p95": 13.8568948,
+          "max": 21.639811
+        },
+        "pub_after_last_ros2_call_to_last_fence_ms": {
+          "mean": 0.09900648034934498,
+          "median": 0.088602,
+          "p95": 0.1614796,
+          "max": 0.4947
+        },
+        "pub_service_unlinked_kernel_ms": {
+          "mean": 0.2959874104803493,
+          "median": 0.296235,
+          "p95": 0.2974522,
+          "max": 0.297966
+        },
+        "pub_fence_unlinked_kernel_ms": {
+          "mean": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "pub_service_unlinked_memcpy_ms": {
+          "mean": 0.17400065938864628,
+          "median": 0.173096,
+          "p95": 0.1804164,
+          "max": 0.191976
+        },
+        "pub_fence_unlinked_memcpy_ms": {
+          "mean": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "center_query_ms": {
+          "mean": 6.686601458515284,
+          "median": 6.398298,
+          "p95": 8.418360199999999,
+          "max": 10.1487
+        },
+        "mesh_candidates_ms": {
+          "mean": 9.807881519650655,
+          "median": 9.870097,
+          "p95": 10.8254184,
+          "max": 12.564897
+        },
+        "return_selection_ms": {
+          "mean": 8.56172237117904,
+          "median": 7.368098,
+          "p95": 14.220040000000001,
+          "max": 19.1788
+        },
+        "CPU_hitpoint_and_distance_noise_ms": {
+          "mean": 2.8471297641921396,
+          "median": 2.785199,
+          "p95": 3.4629616,
+          "max": 3.759202
+        },
+        "publish_service_ms": {
+          "mean": 29.315981183406112,
+          "median": 29.075701,
+          "p95": 33.1506598,
+          "max": 42.469502
+        },
+        "ready_before_GT_consume_ms": {
+          "mean": 9.95837993886463,
+          "median": 9.779297,
+          "p95": 11.9300594,
+          "max": 12.872599
+        }
+      },
+      "observedDeviceActivity": {
+        "memcpy": 27984,
+        "kernel": 6996
+      },
+      "unlinkedDeviceActivity": {
+        "memcpy": 8900,
+        "kernel": 3180
+      },
+      "linked": {
+        "query.node_enqueue.memcpy": 458,
+        "query.memcpy_bytes": 832535640,
+        "query.memcpy_direction_1": 229,
+        "query.node_enqueue.memcpy_direction_1": 229,
+        "query.memcpy_direction_8": 229,
+        "query.node_enqueue.memcpy_direction_8": 229,
+        "query.node_enqueue.kernel": 229,
+        "query.yield_xyz_copy.memcpy": 229,
+        "query.memcpy_direction_2": 1832,
+        "query.yield_xyz_copy.memcpy_direction_2": 229,
+        "query.result_device_copy.memcpy": 1603,
+        "query.result_device_copy.memcpy_direction_2": 1603,
+        "publish.format.memcpy": 2290,
+        "publish.memcpy_bytes": 159527720,
+        "publish.memcpy_direction_1": 2290,
+        "publish.format.memcpy_direction_1": 2290,
+        "publish.format.kernel": 2290,
+        "publish.format_device_copy.memcpy": 2290,
+        "publish.memcpy_direction_2": 4580,
+        "publish.format_device_copy.memcpy_direction_2": 2290,
+        "publish.message_copy.memcpy": 2290,
+        "publish.memcpy_direction_9": 2290,
+        "publish.message_copy.memcpy_direction_9": 2290,
+        "publish.yield_xyz_copy.memcpy": 2290,
+        "publish.yield_xyz_copy.memcpy_direction_2": 2290
+      },
+      "world": "72846EB3449F36D5A2340A913CEF8015",
+      "worst": {
+        "sequence": 322,
+        "world": "72846EB3449F36D5A2340A913CEF8015",
+        "latency_ms": 118.593101,
+        "timings_ms": {
+          "supp_wait_ms": 16.570803,
+          "supp_readback_ms": 2.372797,
+          "supp_kernel_wait_overlap_ms": 1.176145,
+          "supp_transfer_wait_overlap_ms": 0.300269,
+          "supp_memset_wait_overlap_ms": 0.0,
+          "supp_wait_uncovered_ms": 15.094389000000001,
+          "supp_cpu_wait_ms": 11.4629,
+          "supp_cuda_event_wait_ms": 5.0998,
+          "supp_submit_return_to_first_kernel_ms": 15.017366,
+          "supp_field_device_copy_ms": 1.878414,
+          "supp_field_host_copy_ms": 0.1753,
+          "supp_field_copy_sync_ms": 1.9462,
+          "supp_wait_unlinked_kernel_ms": 0.0,
+          "supp_wait_unlinked_memcpy_ms": 0.0,
+          "supp_host_enqueue_RaytraceNode_ms": 8.7277,
+          "supp_host_enqueue_FromMat3x4fRaysNode_ms": 0.0172,
+          "supp_host_enqueue_YieldPointsNode_ms": 0.0486,
+          "supp_host_enqueue_SetRangeRaysNode_ms": 0.0008,
+          "supp_host_enqueue_SetRingIdsRaysNode_ms": 0.0012,
+          "pub_wait_ms": 31.939702999999998,
+          "pub_format_submit_wall_ms": 4.6332,
+          "pub_format_gpu_wall_ms": 0.428401,
+          "pub_format_dtoh_wall_ms": 0.167429,
+          "pub_message_prepare_wall_ms": 0.0707,
+          "pub_message_copy_host_wall_ms": 11.6839,
+          "pub_message_copy_cupti_wall_ms": 11.6158,
+          "pub_message_copy_after_format_transfer_wall_ms": 0.513433,
+          "pub_cuda_stream_wait_wall_ms": 0.0863,
+          "pub_ros2_call_wall_ms": 2.1669,
+          "pub_ros2_call_sum_ms": 2.1669,
+          "pub_yield_dtoh_wall_ms": 0.081156,
+          "pub_host_node_cpu_wait_wall_ms": 31.3906,
+          "pub_host_cuda_event_wait_wall_ms": 0.4788,
+          "pub_uncovered_wait_ms": 14.979958,
+          "pub_after_last_ros2_call_to_last_fence_ms": 0.192101,
+          "pub_service_unlinked_kernel_ms": 0.297164,
+          "pub_fence_unlinked_kernel_ms": 0.0,
+          "pub_service_unlinked_memcpy_ms": 0.171625,
+          "pub_fence_unlinked_memcpy_ms": 0.0,
+          "center_query_ms": 6.270401,
+          "mesh_candidates_ms": 9.057298,
+          "return_selection_ms": 10.4299,
+          "CPU_hitpoint_and_distance_noise_ms": 3.223996,
+          "publish_service_ms": 41.117198,
+          "ready_before_GT_consume_ms": 10.868199
+        },
+        "sensors": [
+          {
+            "sensor": 11,
+            "points": 1154,
+            "wait_ms": 5.016499,
+            "since_submit_ms": 5.344302,
+            "wait_finish": 28006016813800,
+            "submit_to_first_node_ms": 3.578802,
+            "format_kernel_ms": 0.042882,
+            "format_transfer_ms": 0.018337,
+            "message_copy_host_ms": 0.76,
+            "message_copy_cupti_ms": 0.7527,
+            "message_copy_after_format_transfer_ms": 0.057507,
+            "stream_wait_ms": 0.0105,
+            "ros2_publish_ms": 0.2311,
+            "after_publish_to_fence_ms": 0.1301,
+            "yield_transfer_ms": 0.010048
+          },
+          {
+            "sensor": 12,
+            "points": 1172,
+            "wait_ms": 11.250302,
+            "since_submit_ms": 16.557,
+            "wait_finish": 28006028064601,
+            "submit_to_first_node_ms": 12.000399,
+            "format_kernel_ms": 0.042498,
+            "format_transfer_ms": 0.016288,
+            "message_copy_host_ms": 3.7123,
+            "message_copy_cupti_ms": 3.7073,
+            "message_copy_after_format_transfer_ms": 0.040789,
+            "stream_wait_ms": 0.0056,
+            "ros2_publish_ms": 0.2046,
+            "after_publish_to_fence_ms": 0.406201,
+            "yield_transfer_ms": 0.007712
+          },
+          {
+            "sensor": 13,
+            "points": 1154,
+            "wait_ms": 0.013899,
+            "since_submit_ms": 16.534399,
+            "wait_finish": 28006028078899,
+            "submit_to_first_node_ms": 6.3709,
+            "format_kernel_ms": 0.042946,
+            "format_transfer_ms": 0.018432,
+            "message_copy_host_ms": 1.1968,
+            "message_copy_cupti_ms": 1.1894,
+            "message_copy_after_format_transfer_ms": 0.026314,
+            "stream_wait_ms": 0.0098,
+            "ros2_publish_ms": 0.2257,
+            "after_publish_to_fence_ms": 8.487599,
+            "yield_transfer_ms": 0.009857
+          },
+          {
+            "sensor": 14,
+            "points": 1163,
+            "wait_ms": 2.413902,
+            "since_submit_ms": 18.915102,
+            "wait_finish": 28006030492801,
+            "submit_to_first_node_ms": 17.932401,
+            "format_kernel_ms": 0.042625,
+            "format_transfer_ms": 0.016225,
+            "message_copy_host_ms": 0.4017,
+            "message_copy_cupti_ms": 0.3962,
+            "message_copy_after_format_transfer_ms": 0.022803,
+            "stream_wait_ms": 0.0076,
+            "ros2_publish_ms": 0.1965,
+            "after_publish_to_fence_ms": 0.107201,
+            "yield_transfer_ms": 0.007616
+          },
+          {
+            "sensor": 15,
+            "points": 1156,
+            "wait_ms": 7.380701,
+            "since_submit_ms": 26.265502,
+            "wait_finish": 28006037873901,
+            "submit_to_first_node_ms": 24.576201,
+            "format_kernel_ms": 0.04317,
+            "format_transfer_ms": 0.015937,
+            "message_copy_host_ms": 0.6934,
+            "message_copy_cupti_ms": 0.6863,
+            "message_copy_after_format_transfer_ms": 0.025121,
+            "stream_wait_ms": 0.0093,
+            "ros2_publish_ms": 0.2006,
+            "after_publish_to_fence_ms": 0.154901,
+            "yield_transfer_ms": 0.007617
+          },
+          {
+            "sensor": 16,
+            "points": 1156,
+            "wait_ms": 0.013798,
+            "since_submit_ms": 26.248399,
+            "wait_finish": 28006037888199,
+            "submit_to_first_node_ms": 20.9365,
+            "format_kernel_ms": 0.042593,
+            "format_transfer_ms": 0.016064,
+            "message_copy_host_ms": 0.6828,
+            "message_copy_cupti_ms": 0.6766,
+            "message_copy_after_format_transfer_ms": 0.020587,
+            "stream_wait_ms": 0.0084,
+            "ros2_publish_ms": 0.2333,
+            "after_publish_to_fence_ms": 3.775899,
+            "yield_transfer_ms": 0.007712
+          },
+          {
+            "sensor": 17,
+            "points": 1168,
+            "wait_ms": 5.807702,
+            "since_submit_ms": 32.019701,
+            "wait_finish": 28006043695901,
+            "submit_to_first_node_ms": 30.2146,
+            "format_kernel_ms": 0.042657,
+            "format_transfer_ms": 0.016161,
+            "message_copy_host_ms": 1.1832,
+            "message_copy_cupti_ms": 1.176,
+            "message_copy_after_format_transfer_ms": 0.026655,
+            "stream_wait_ms": 0.009,
+            "ros2_publish_ms": 0.1681,
+            "after_publish_to_fence_ms": 0.148501,
+            "yield_transfer_ms": 0.007745
+          },
+          {
+            "sensor": 18,
+            "points": 1139,
+            "wait_ms": 0.0134,
+            "since_submit_ms": 31.994201,
+            "wait_finish": 28006043709900,
+            "submit_to_first_node_ms": 8.960201,
+            "format_kernel_ms": 0.042914,
+            "format_transfer_ms": 0.017729,
+            "message_copy_host_ms": 1.6321,
+            "message_copy_cupti_ms": 1.6238,
+            "message_copy_after_format_transfer_ms": 0.068608,
+            "stream_wait_ms": 0.0123,
+            "ros2_publish_ms": 0.2237,
+            "after_publish_to_fence_ms": 20.8456,
+            "yield_transfer_ms": 0.007585
+          },
+          {
+            "sensor": 19,
+            "points": 1161,
+            "wait_ms": 0.024099,
+            "since_submit_ms": 31.978398,
+            "wait_finish": 28006043733999,
+            "submit_to_first_node_ms": 14.152699,
+            "format_kernel_ms": 0.043458,
+            "format_transfer_ms": 0.016096,
+            "message_copy_host_ms": 0.5563,
+            "message_copy_cupti_ms": 0.5508,
+            "message_copy_after_format_transfer_ms": 0.071287,
+            "stream_wait_ms": 0.0035,
+            "ros2_publish_ms": 0.1179,
+            "after_publish_to_fence_ms": 15.505599,
+            "yield_transfer_ms": 0.00768
+          },
+          {
+            "sensor": 20,
+            "points": 1166,
+            "wait_ms": 0.005401,
+            "since_submit_ms": 31.9423,
+            "wait_finish": 28006043739501,
+            "submit_to_first_node_ms": 27.298499,
+            "format_kernel_ms": 0.042658,
+            "format_transfer_ms": 0.01616,
+            "message_copy_host_ms": 0.8653,
+            "message_copy_cupti_ms": 0.8567,
+            "message_copy_after_format_transfer_ms": 0.153762,
+            "stream_wait_ms": 0.0103,
+            "ros2_publish_ms": 0.3654,
+            "after_publish_to_fence_ms": 2.932401,
+            "yield_transfer_ms": 0.007584
+          }
+        ],
+        "request": 28005925146900,
+        "ready": 28006043740001,
+        "deltaVsRunMedian_ms": {
+          "supp_wait_ms": -0.5534959999999991,
+          "supp_readback_ms": -0.26930200000000015,
+          "supp_kernel_wait_overlap_ms": -0.04588900000000007,
+          "supp_transfer_wait_overlap_ms": -0.0021760000000000113,
+          "supp_memset_wait_overlap_ms": 0.0,
+          "supp_wait_uncovered_ms": -0.47962199999999733,
+          "supp_cpu_wait_ms": -0.3266000000000009,
+          "supp_cuda_event_wait_ms": -0.07000000000000028,
+          "supp_submit_return_to_first_kernel_ms": -0.4403259999999989,
+          "supp_field_device_copy_ms": -0.01052799999999987,
+          "supp_field_host_copy_ms": -0.2121,
+          "supp_field_copy_sync_ms": -0.028200000000000003,
+          "supp_wait_unlinked_kernel_ms": 0.0,
+          "supp_wait_unlinked_memcpy_ms": 0.0,
+          "supp_host_enqueue_RaytraceNode_ms": -0.07599999999999874,
+          "supp_host_enqueue_FromMat3x4fRaysNode_ms": 0.0017999999999999995,
+          "supp_host_enqueue_YieldPointsNode_ms": -0.005400000000000002,
+          "supp_host_enqueue_SetRangeRaysNode_ms": 0.0,
+          "supp_host_enqueue_SetRingIdsRaysNode_ms": 0.0,
+          "pub_wait_ms": 9.315508999999999,
+          "pub_format_submit_wall_ms": 1.5633000000000004,
+          "pub_format_gpu_wall_ms": -2.000000000002e-06,
+          "pub_format_dtoh_wall_ms": -0.002370000000000011,
+          "pub_message_prepare_wall_ms": 0.029199999999999997,
+          "pub_message_copy_host_wall_ms": 3.3477999999999994,
+          "pub_message_copy_cupti_wall_ms": 3.3132,
+          "pub_message_copy_after_format_transfer_wall_ms": 0.29891200000000007,
+          "pub_cuda_stream_wait_wall_ms": 0.0487,
+          "pub_ros2_call_wall_ms": 0.6504000000000001,
+          "pub_ros2_call_sum_ms": 0.6082000000000001,
+          "pub_yield_dtoh_wall_ms": 0.0014420000000000127,
+          "pub_host_node_cpu_wait_wall_ms": 9.0766,
+          "pub_host_cuda_event_wait_wall_ms": 0.33540000000000003,
+          "pub_uncovered_wait_ms": 4.128859,
+          "pub_after_last_ros2_call_to_last_fence_ms": 0.103499,
+          "pub_service_unlinked_kernel_ms": 0.0009289999999999576,
+          "pub_fence_unlinked_kernel_ms": 0.0,
+          "pub_service_unlinked_memcpy_ms": -0.001471,
+          "pub_fence_unlinked_memcpy_ms": 0.0,
+          "center_query_ms": -0.12789699999999993,
+          "mesh_candidates_ms": -0.812799,
+          "return_selection_ms": 3.061802,
+          "CPU_hitpoint_and_distance_noise_ms": 0.4387970000000001,
+          "publish_service_ms": 12.041497000000003,
+          "ready_before_GT_consume_ms": 1.088902000000001
+        }
+      }
+    },
+    {
+      "run": "dvg-cone-native-service-261115-r3",
+      "gate": false,
+      "completed": 223,
+      "issued": 300,
+      "nominal": 300,
+      "unissued": 0,
+      "busy": 77,
+      "latency_ms": {
+        "mean": 101.54364222869955,
+        "median": 101.0063,
+        "p95": 112.23055359999998,
+        "max": 126.8081
+      },
+      "over100": 132,
+      "dropsAfterPriorAtMost100": 20,
+      "dropsBeforePriorReady": 76,
+      "dropRequestGapMedian_ms": 71.991902,
+      "dropStages": {
+        "CPU hitpoint and distance noise": 72,
+        "publish service": 3,
+        "unclassified": 1,
+        "ready before GT consume": 1
+      },
+      "rosTopics": 10,
+      "binaries": {
+        "editor": "BEEE64C1DE6261D0AA86EEFAB9E563B526D0F23F785C149D0CBD87FF9FDCCFCD",
+        "native": "68B403F9A6722F273CF475942D969FBA37E27841192308F91D939867606DC7E0"
+      },
+      "measuredSystem": {
+        "cpuPercent": {
+          "mean": 27.735714285714284,
+          "median": 25.2,
+          "p95": 48.11999999999999,
+          "max": 52.3
+        },
+        "gpuPercent": {
+          "mean": 20.821428571428573,
+          "median": 23.5,
+          "p95": 26.0,
+          "max": 26.0
+        }
+      },
+      "startIdle": {
+        "id": "relaxed-v2",
+        "aggregation": "mean",
+        "samples": 10,
+        "cpuLimitPercent": 30,
+        "gpuLimitPercent": 10,
+        "meanCPU": 23.09,
+        "meanGPU": 0.0,
+        "maxCPU": 61.6,
+        "maxGPU": 0.0
+      },
+      "metrics": {
+        "supp_wait_ms": {
+          "mean": 17.463034739910313,
+          "median": 17.117101,
+          "p95": 19.6473229,
+          "max": 31.917401
+        },
+        "supp_readback_ms": {
+          "mean": 2.6300604573991033,
+          "median": 2.594098,
+          "p95": 3.1181506,
+          "max": 3.9104
+        },
+        "supp_kernel_wait_overlap_ms": {
+          "mean": 1.2267842825112107,
+          "median": 1.230899,
+          "p95": 1.2895858,
+          "max": 1.332663
+        },
+        "supp_transfer_wait_overlap_ms": {
+          "mean": 0.3029272511210762,
+          "median": 0.302893,
+          "p95": 0.3084908,
+          "max": 0.312301
+        },
+        "supp_memset_wait_overlap_ms": {
+          "mean": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "supp_wait_uncovered_ms": {
+          "mean": 15.933323206278027,
+          "median": 15.590425,
+          "p95": 18.1319431,
+          "max": 30.416923
+        },
+        "supp_cpu_wait_ms": {
+          "mean": 12.15319730941704,
+          "median": 11.8301,
+          "p95": 13.670819999999997,
+          "max": 26.715
+        },
+        "supp_cuda_event_wait_ms": {
+          "mean": 5.301325112107623,
+          "median": 5.1548,
+          "p95": 6.20067,
+          "max": 8.6374
+        },
+        "supp_submit_return_to_first_kernel_ms": {
+          "mean": 15.831359905829597,
+          "median": 15.466656,
+          "p95": 18.0551404,
+          "max": 30.27935
+        },
+        "supp_field_device_copy_ms": {
+          "mean": 1.890475533632287,
+          "median": 1.889389,
+          "p95": 1.9258356,
+          "max": 1.961137
+        },
+        "supp_field_host_copy_ms": {
+          "mean": 0.34489551569506727,
+          "median": 0.3408,
+          "p95": 0.6600399999999998,
+          "max": 1.1046
+        },
+        "supp_field_copy_sync_ms": {
+          "mean": 2.007965470852018,
+          "median": 1.973,
+          "p95": 2.17052,
+          "max": 3.3029
+        },
+        "supp_wait_unlinked_kernel_ms": {
+          "mean": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "supp_wait_unlinked_memcpy_ms": {
+          "mean": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "supp_host_enqueue_RaytraceNode_ms": {
+          "mean": 9.033179820627803,
+          "median": 8.8183,
+          "p95": 9.532910000000001,
+          "max": 22.4843
+        },
+        "supp_host_enqueue_FromMat3x4fRaysNode_ms": {
+          "mean": 0.01867309417040359,
+          "median": 0.0171,
+          "p95": 0.028789999999999996,
+          "max": 0.1089
+        },
+        "supp_host_enqueue_YieldPointsNode_ms": {
+          "mean": 0.05902107623318386,
+          "median": 0.0577,
+          "p95": 0.08219,
+          "max": 0.1235
+        },
+        "supp_host_enqueue_SetRangeRaysNode_ms": {
+          "mean": 0.0009829596412556053,
+          "median": 0.0008,
+          "p95": 0.0016,
+          "max": 0.0199
+        },
+        "supp_host_enqueue_SetRingIdsRaysNode_ms": {
+          "mean": 0.0015865470852017938,
+          "median": 0.0012,
+          "p95": 0.0024,
+          "max": 0.0106
+        },
+        "pub_wait_ms": {
+          "mean": 24.04105692825112,
+          "median": 23.358305,
+          "p95": 29.50187579999999,
+          "max": 49.054398000000006
+        },
+        "pub_format_submit_wall_ms": {
+          "mean": 3.117993721973094,
+          "median": 3.03,
+          "p95": 4.53229,
+          "max": 5.1078
+        },
+        "pub_format_gpu_wall_ms": {
+          "mean": 0.42707121076233184,
+          "median": 0.428882,
+          "p95": 0.4303859,
+          "max": 0.433588
+        },
+        "pub_format_dtoh_wall_ms": {
+          "mean": 0.16681945291479822,
+          "median": 0.166535,
+          "p95": 0.1704946,
+          "max": 0.183911
+        },
+        "pub_message_prepare_wall_ms": {
+          "mean": 0.05456367713004484,
+          "median": 0.0514,
+          "p95": 0.07097999999999999,
+          "max": 0.3361
+        },
+        "pub_message_copy_host_wall_ms": {
+          "mean": 8.123956053811659,
+          "median": 8.2167,
+          "p95": 10.40295,
+          "max": 13.4983
+        },
+        "pub_message_copy_cupti_wall_ms": {
+          "mean": 8.080086098654709,
+          "median": 8.1765,
+          "p95": 10.34377,
+          "max": 13.447
+        },
+        "pub_message_copy_after_format_transfer_wall_ms": {
+          "mean": 0.24302569506726457,
+          "median": 0.230342,
+          "p95": 0.35155079999999994,
+          "max": 0.747205
+        },
+        "pub_cuda_stream_wait_wall_ms": {
+          "mean": 0.042247085201793724,
+          "median": 0.0375,
+          "p95": 0.06564999999999999,
+          "max": 0.1234
+        },
+        "pub_ros2_call_wall_ms": {
+          "mean": 1.6432780269058296,
+          "median": 1.5926,
+          "p95": 2.1429,
+          "max": 2.6799
+        },
+        "pub_ros2_call_sum_ms": {
+          "mean": 1.6928430493273543,
+          "median": 1.6468,
+          "p95": 2.2212399999999994,
+          "max": 2.6799
+        },
+        "pub_yield_dtoh_wall_ms": {
+          "mean": 0.08156462331838565,
+          "median": 0.081442,
+          "p95": 0.0848888,
+          "max": 0.086883
+        },
+        "pub_host_node_cpu_wait_wall_ms": {
+          "mean": 23.806245291479822,
+          "median": 23.0361,
+          "p95": 29.084669999999996,
+          "max": 48.9672
+        },
+        "pub_host_cuda_event_wait_wall_ms": {
+          "mean": 0.18678699551569505,
+          "median": 0.1403,
+          "p95": 0.555779999999999,
+          "max": 0.8378
+        },
+        "pub_uncovered_wait_ms": {
+          "mean": 11.846197834080717,
+          "median": 11.571471,
+          "p95": 15.571832499999992,
+          "max": 34.430452
+        },
+        "pub_after_last_ros2_call_to_last_fence_ms": {
+          "mean": 0.10493725560538117,
+          "median": 0.0932,
+          "p95": 0.17735089999999995,
+          "max": 0.4694
+        },
+        "pub_service_unlinked_kernel_ms": {
+          "mean": 0.29621748878923765,
+          "median": 0.296269,
+          "p95": 0.2975767,
+          "max": 0.2987
+        },
+        "pub_fence_unlinked_kernel_ms": {
+          "mean": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "pub_service_unlinked_memcpy_ms": {
+          "mean": 0.17440603587443945,
+          "median": 0.173605,
+          "p95": 0.1809103,
+          "max": 0.194565
+        },
+        "pub_fence_unlinked_memcpy_ms": {
+          "mean": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "center_query_ms": {
+          "mean": 6.703945573991032,
+          "median": 6.434001,
+          "p95": 8.8430109,
+          "max": 10.133099
+        },
+        "mesh_candidates_ms": {
+          "mean": 9.975209744394618,
+          "median": 9.885699,
+          "p95": 11.245309099999998,
+          "max": 13.983599
+        },
+        "return_selection_ms": {
+          "mean": 8.373216623318386,
+          "median": 7.415298,
+          "p95": 13.784000799999998,
+          "max": 17.525401
+        },
+        "CPU_hitpoint_and_distance_noise_ms": {
+          "mean": 2.810976251121076,
+          "median": 2.766102,
+          "p95": 3.2934883999999993,
+          "max": 4.0113
+        },
+        "publish_service_ms": {
+          "mean": 30.334615721973094,
+          "median": 29.485401,
+          "p95": 36.4916992,
+          "max": 55.482302
+        },
+        "ready_before_GT_consume_ms": {
+          "mean": 10.197825192825112,
+          "median": 9.9032,
+          "p95": 13.047561899999998,
+          "max": 14.7744
+        }
+      },
+      "observedDeviceActivity": {
+        "memcpy": 27808,
+        "kernel": 6952
+      },
+      "unlinkedDeviceActivity": {
+        "memcpy": 8844,
+        "kernel": 3160
+      },
+      "linked": {
+        "query.node_enqueue.memcpy": 446,
+        "query.memcpy_bytes": 811088196,
+        "query.memcpy_direction_1": 223,
+        "query.node_enqueue.memcpy_direction_1": 223,
+        "query.memcpy_direction_8": 223,
+        "query.node_enqueue.memcpy_direction_8": 223,
+        "query.node_enqueue.kernel": 223,
+        "query.yield_xyz_copy.memcpy": 223,
+        "query.memcpy_direction_2": 1784,
+        "query.yield_xyz_copy.memcpy_direction_2": 223,
+        "query.result_device_copy.memcpy": 1561,
+        "query.result_device_copy.memcpy_direction_2": 1561,
+        "publish.format.memcpy": 2230,
+        "publish.memcpy_bytes": 155358200,
+        "publish.memcpy_direction_1": 2230,
+        "publish.format.memcpy_direction_1": 2230,
+        "publish.format.kernel": 2230,
+        "publish.format_device_copy.memcpy": 2230,
+        "publish.memcpy_direction_2": 4460,
+        "publish.format_device_copy.memcpy_direction_2": 2230,
+        "publish.message_copy.memcpy": 2230,
+        "publish.memcpy_direction_9": 2230,
+        "publish.message_copy.memcpy_direction_9": 2230,
+        "publish.yield_xyz_copy.memcpy": 2230,
+        "publish.yield_xyz_copy.memcpy_direction_2": 2230
+      },
+      "world": "73CFD6E547E7F5DDEB2B9DB0CB0BA7C0",
+      "worst": {
+        "sequence": 378,
+        "world": "73CFD6E547E7F5DDEB2B9DB0CB0BA7C0",
+        "latency_ms": 126.8081,
+        "timings_ms": {
+          "supp_wait_ms": 17.028902,
+          "supp_readback_ms": 2.814699,
+          "supp_kernel_wait_overlap_ms": 1.191505,
+          "supp_transfer_wait_overlap_ms": 0.299756,
+          "supp_memset_wait_overlap_ms": 0.0,
+          "supp_wait_uncovered_ms": 15.537640999999999,
+          "supp_cpu_wait_ms": 11.5884,
+          "supp_cuda_event_wait_ms": 5.4333,
+          "supp_submit_return_to_first_kernel_ms": 15.406191,
+          "supp_field_device_copy_ms": 1.873869,
+          "supp_field_host_copy_ms": 0.6246,
+          "supp_field_copy_sync_ms": 1.9435,
+          "supp_wait_unlinked_kernel_ms": 0.0,
+          "supp_wait_unlinked_memcpy_ms": 0.0,
+          "supp_host_enqueue_RaytraceNode_ms": 8.7864,
+          "supp_host_enqueue_FromMat3x4fRaysNode_ms": 0.0233,
+          "supp_host_enqueue_YieldPointsNode_ms": 0.0514,
+          "supp_host_enqueue_SetRangeRaysNode_ms": 0.0009,
+          "supp_host_enqueue_SetRingIdsRaysNode_ms": 0.0095,
+          "pub_wait_ms": 49.054398000000006,
+          "pub_format_submit_wall_ms": 3.7396,
+          "pub_format_gpu_wall_ms": 0.42824,
+          "pub_format_dtoh_wall_ms": 0.168745,
+          "pub_message_prepare_wall_ms": 0.0623,
+          "pub_message_copy_host_wall_ms": 8.6816,
+          "pub_message_copy_cupti_wall_ms": 8.6205,
+          "pub_message_copy_after_format_transfer_wall_ms": 0.325102,
+          "pub_cuda_stream_wait_wall_ms": 0.0845,
+          "pub_ros2_call_wall_ms": 2.2241,
+          "pub_ros2_call_sum_ms": 2.2241,
+          "pub_yield_dtoh_wall_ms": 0.080323,
+          "pub_host_node_cpu_wait_wall_ms": 48.9672,
+          "pub_host_cuda_event_wait_wall_ms": 0.0552,
+          "pub_uncovered_wait_ms": 34.430452,
+          "pub_after_last_ros2_call_to_last_fence_ms": 0.1292,
+          "pub_service_unlinked_kernel_ms": 0.296043,
+          "pub_fence_unlinked_kernel_ms": 0.0,
+          "pub_service_unlinked_memcpy_ms": 0.171463,
+          "pub_fence_unlinked_memcpy_ms": 0.0,
+          "center_query_ms": 6.283399,
+          "mesh_candidates_ms": 12.093097,
+          "return_selection_ms": 7.875,
+          "CPU_hitpoint_and_distance_noise_ms": 2.620403,
+          "publish_service_ms": 55.482302,
+          "ready_before_GT_consume_ms": 14.397703
+        },
+        "sensors": [
+          {
+            "sensor": 11,
+            "points": 1155,
+            "wait_ms": 17.466001,
+            "since_submit_ms": 17.851799,
+            "wait_finish": 28096789274599,
+            "submit_to_first_node_ms": 16.2007,
+            "format_kernel_ms": 0.042497,
+            "format_transfer_ms": 0.018592,
+            "message_copy_host_ms": 0.7247,
+            "message_copy_cupti_ms": 0.7196,
+            "message_copy_after_format_transfer_ms": 0.019969,
+            "stream_wait_ms": 0.0067,
+            "ros2_publish_ms": 0.2323,
+            "after_publish_to_fence_ms": 0.091699,
+            "yield_transfer_ms": 0.007616
+          },
+          {
+            "sensor": 12,
+            "points": 1169,
+            "wait_ms": 0.011597,
+            "since_submit_ms": 17.812498,
+            "wait_finish": 28096789286599,
+            "submit_to_first_node_ms": 11.069599,
+            "format_kernel_ms": 0.042849,
+            "format_transfer_ms": 0.016193,
+            "message_copy_host_ms": 0.6855,
+            "message_copy_cupti_ms": 0.6806,
+            "message_copy_after_format_transfer_ms": 0.022014,
+            "stream_wait_ms": 0.0058,
+            "ros2_publish_ms": 0.2114,
+            "after_publish_to_fence_ms": 5.607399,
+            "yield_transfer_ms": 0.007648
+          },
+          {
+            "sensor": 13,
+            "points": 1163,
+            "wait_ms": 0.0059,
+            "since_submit_ms": 17.774,
+            "wait_finish": 28096789292499,
+            "submit_to_first_node_ms": 8.389001,
+            "format_kernel_ms": 0.042498,
+            "format_transfer_ms": 0.016737,
+            "message_copy_host_ms": 0.7045,
+            "message_copy_cupti_ms": 0.6982,
+            "message_copy_after_format_transfer_ms": 0.023897,
+            "stream_wait_ms": 0.0069,
+            "ros2_publish_ms": 0.2354,
+            "after_publish_to_fence_ms": 7.884899,
+            "yield_transfer_ms": 0.009952
+          },
+          {
+            "sensor": 14,
+            "points": 1155,
+            "wait_ms": 0.0063,
+            "since_submit_ms": 17.742198,
+            "wait_finish": 28096789298799,
+            "submit_to_first_node_ms": 5.729499,
+            "format_kernel_ms": 0.042977,
+            "format_transfer_ms": 0.018497,
+            "message_copy_host_ms": 0.6916,
+            "message_copy_cupti_ms": 0.6871,
+            "message_copy_after_format_transfer_ms": 0.018534,
+            "stream_wait_ms": 0.0037,
+            "ros2_publish_ms": 0.1751,
+            "after_publish_to_fence_ms": 10.893499,
+            "yield_transfer_ms": 0.007712
+          },
+          {
+            "sensor": 15,
+            "points": 1151,
+            "wait_ms": 0.005901,
+            "since_submit_ms": 17.711599,
+            "wait_finish": 28096789304700,
+            "submit_to_first_node_ms": 2.787199,
+            "format_kernel_ms": 0.04333,
+            "format_transfer_ms": 0.018209,
+            "message_copy_host_ms": 0.7472,
+            "message_copy_cupti_ms": 0.7424,
+            "message_copy_after_format_transfer_ms": 0.042371,
+            "stream_wait_ms": 0.0074,
+            "ros2_publish_ms": 0.2351,
+            "after_publish_to_fence_ms": 13.5541,
+            "yield_transfer_ms": 0.009344
+          },
+          {
+            "sensor": 16,
+            "points": 1141,
+            "wait_ms": 31.5274,
+            "since_submit_ms": 49.194899,
+            "wait_finish": 28096820832100,
+            "submit_to_first_node_ms": 47.802899,
+            "format_kernel_ms": 0.042977,
+            "format_transfer_ms": 0.015681,
+            "message_copy_host_ms": 0.7364,
+            "message_copy_cupti_ms": 0.7322,
+            "message_copy_after_format_transfer_ms": 0.019225,
+            "stream_wait_ms": 0.0039,
+            "ros2_publish_ms": 0.2429,
+            "after_publish_to_fence_ms": 0.0972,
+            "yield_transfer_ms": 0.007489
+          },
+          {
+            "sensor": 17,
+            "points": 1177,
+            "wait_ms": 0.013001,
+            "since_submit_ms": 49.1665,
+            "wait_finish": 28096820845600,
+            "submit_to_first_node_ms": 24.6464,
+            "format_kernel_ms": 0.042754,
+            "format_transfer_ms": 0.016417,
+            "message_copy_host_ms": 2.0208,
+            "message_copy_cupti_ms": 2.0108,
+            "message_copy_after_format_transfer_ms": 0.098404,
+            "stream_wait_ms": 0.024,
+            "ros2_publish_ms": 0.2952,
+            "after_publish_to_fence_ms": 21.2873,
+            "yield_transfer_ms": 0.007777
+          },
+          {
+            "sensor": 18,
+            "points": 1165,
+            "wait_ms": 0.006299,
+            "since_submit_ms": 49.132701,
+            "wait_finish": 28096820852000,
+            "submit_to_first_node_ms": 30.644801,
+            "format_kernel_ms": 0.04285,
+            "format_transfer_ms": 0.016289,
+            "message_copy_host_ms": 1.0925,
+            "message_copy_cupti_ms": 1.0851,
+            "message_copy_after_format_transfer_ms": 0.036617,
+            "stream_wait_ms": 0.0117,
+            "ros2_publish_ms": 0.2424,
+            "after_publish_to_fence_ms": 16.8902,
+            "yield_transfer_ms": 0.007712
+          },
+          {
+            "sensor": 19,
+            "points": 1146,
+            "wait_ms": 0.0058,
+            "since_submit_ms": 49.091402,
+            "wait_finish": 28096820857901,
+            "submit_to_first_node_ms": 27.616901,
+            "format_kernel_ms": 0.042754,
+            "format_transfer_ms": 0.016001,
+            "message_copy_host_ms": 0.5889,
+            "message_copy_cupti_ms": 0.5807,
+            "message_copy_after_format_transfer_ms": 0.022028,
+            "stream_wait_ms": 0.0084,
+            "ros2_publish_ms": 0.1659,
+            "after_publish_to_fence_ms": 20.258001,
+            "yield_transfer_ms": 0.007488
+          },
+          {
+            "sensor": 20,
+            "points": 1160,
+            "wait_ms": 0.006199,
+            "since_submit_ms": 49.055502,
+            "wait_finish": 28096820864100,
+            "submit_to_first_node_ms": 33.695702,
+            "format_kernel_ms": 0.042754,
+            "format_transfer_ms": 0.016129,
+            "message_copy_host_ms": 0.6895,
+            "message_copy_cupti_ms": 0.6838,
+            "message_copy_after_format_transfer_ms": 0.022043,
+            "stream_wait_ms": 0.006,
+            "ros2_publish_ms": 0.1884,
+            "after_publish_to_fence_ms": 13.9129,
+            "yield_transfer_ms": 0.007585
+          }
+        ],
+        "request": 28096694056399,
+        "ready": 28096820864499,
+        "deltaVsRunMedian_ms": {
+          "supp_wait_ms": -0.08819900000000302,
+          "supp_readback_ms": 0.22060100000000027,
+          "supp_kernel_wait_overlap_ms": -0.03939399999999993,
+          "supp_transfer_wait_overlap_ms": -0.003137000000000001,
+          "supp_memset_wait_overlap_ms": 0.0,
+          "supp_wait_uncovered_ms": -0.05278400000000083,
+          "supp_cpu_wait_ms": -0.2416999999999998,
+          "supp_cuda_event_wait_ms": 0.2785000000000002,
+          "supp_submit_return_to_first_kernel_ms": -0.06046500000000066,
+          "supp_field_device_copy_ms": -0.015519999999999978,
+          "supp_field_host_copy_ms": 0.28380000000000005,
+          "supp_field_copy_sync_ms": -0.02950000000000008,
+          "supp_wait_unlinked_kernel_ms": 0.0,
+          "supp_wait_unlinked_memcpy_ms": 0.0,
+          "supp_host_enqueue_RaytraceNode_ms": -0.03190000000000026,
+          "supp_host_enqueue_FromMat3x4fRaysNode_ms": 0.006200000000000001,
+          "supp_host_enqueue_YieldPointsNode_ms": -0.0063,
+          "supp_host_enqueue_SetRangeRaysNode_ms": 9.999999999999994e-05,
+          "supp_host_enqueue_SetRingIdsRaysNode_ms": 0.0083,
+          "pub_wait_ms": 25.696093000000005,
+          "pub_format_submit_wall_ms": 0.7096,
+          "pub_format_gpu_wall_ms": -0.0006419999999999759,
+          "pub_format_dtoh_wall_ms": 0.0022100000000000175,
+          "pub_message_prepare_wall_ms": 0.0109,
+          "pub_message_copy_host_wall_ms": 0.4649000000000001,
+          "pub_message_copy_cupti_wall_ms": 0.44399999999999906,
+          "pub_message_copy_after_format_transfer_wall_ms": 0.09476000000000001,
+          "pub_cuda_stream_wait_wall_ms": 0.04700000000000001,
+          "pub_ros2_call_wall_ms": 0.6315,
+          "pub_ros2_call_sum_ms": 0.5772999999999999,
+          "pub_yield_dtoh_wall_ms": -0.001118999999999995,
+          "pub_host_node_cpu_wait_wall_ms": 25.931099999999997,
+          "pub_host_cuda_event_wait_wall_ms": -0.08510000000000001,
+          "pub_uncovered_wait_ms": 22.858981,
+          "pub_after_last_ros2_call_to_last_fence_ms": 0.036000000000000004,
+          "pub_service_unlinked_kernel_ms": -0.00022600000000000398,
+          "pub_fence_unlinked_kernel_ms": 0.0,
+          "pub_service_unlinked_memcpy_ms": -0.002142000000000005,
+          "pub_fence_unlinked_memcpy_ms": 0.0,
+          "center_query_ms": -0.15060200000000012,
+          "mesh_candidates_ms": 2.2073979999999995,
+          "return_selection_ms": 0.45970200000000006,
+          "CPU_hitpoint_and_distance_noise_ms": -0.14569900000000002,
+          "publish_service_ms": 25.996900999999998,
+          "ready_before_GT_consume_ms": 4.494503
+        }
+      }
+    }
+  ],
+  "longestSupplementalWait": {
+    "sequence": 250,
+    "world": "12F9FB364B28353BD7BD3CB66B5C6944",
+    "latency_ms": 116.370499,
+    "timings_ms": {
+      "supp_wait_ms": 38.992002,
+      "supp_readback_ms": 2.5003,
+      "supp_kernel_wait_overlap_ms": 1.129262,
+      "supp_transfer_wait_overlap_ms": 0.297836,
+      "supp_memset_wait_overlap_ms": 0.0,
+      "supp_wait_uncovered_ms": 37.564904,
+      "supp_cpu_wait_ms": 33.9306,
+      "supp_cuda_event_wait_ms": 5.0561,
+      "supp_submit_return_to_first_kernel_ms": 37.48088,
+      "supp_field_device_copy_ms": 1.847629,
+      "supp_field_host_copy_ms": 0.3567,
+      "supp_field_copy_sync_ms": 1.9813,
+      "supp_wait_unlinked_kernel_ms": 0.0,
+      "supp_wait_unlinked_memcpy_ms": 0.0,
+      "supp_host_enqueue_RaytraceNode_ms": 30.554,
+      "supp_host_enqueue_FromMat3x4fRaysNode_ms": 0.0262,
+      "supp_host_enqueue_YieldPointsNode_ms": 0.0363,
+      "supp_host_enqueue_SetRangeRaysNode_ms": 0.0007,
+      "supp_host_enqueue_SetRingIdsRaysNode_ms": 0.0013,
+      "pub_wait_ms": 23.917386,
+      "pub_format_submit_wall_ms": 2.3112,
+      "pub_format_gpu_wall_ms": 0.428689,
+      "pub_format_dtoh_wall_ms": 0.175494,
+      "pub_message_prepare_wall_ms": 0.0488,
+      "pub_message_copy_host_wall_ms": 5.9065,
+      "pub_message_copy_cupti_wall_ms": 5.8642,
+      "pub_message_copy_after_format_transfer_wall_ms": 0.245217,
+      "pub_cuda_stream_wait_wall_ms": 0.0399,
+      "pub_ros2_call_wall_ms": 1.9016,
+      "pub_ros2_call_sum_ms": 1.9016,
+      "pub_yield_dtoh_wall_ms": 0.079875,
+      "pub_host_node_cpu_wait_wall_ms": 23.7709,
+      "pub_host_cuda_event_wait_wall_ms": 0.085,
+      "pub_uncovered_wait_ms": 13.597455,
+      "pub_after_last_ros2_call_to_last_fence_ms": 0.091098,
+      "pub_service_unlinked_kernel_ms": 0.295312,
+      "pub_fence_unlinked_kernel_ms": 0.0,
+      "pub_service_unlinked_memcpy_ms": 0.172038,
+      "pub_fence_unlinked_memcpy_ms": 0.0,
+      "center_query_ms": 6.531999,
+      "mesh_candidates_ms": 9.704601,
+      "return_selection_ms": 5.952399,
+      "CPU_hitpoint_and_distance_noise_ms": 3.043301,
+      "publish_service_ms": 29.359401,
+      "ready_before_GT_consume_ms": 8.638401
+    },
+    "sensors": [
+      {
+        "sensor": 11,
+        "points": 1158,
+        "wait_ms": 9.246099,
+        "since_submit_ms": 9.5728,
+        "wait_finish": 27913501606598,
+        "submit_to_first_node_ms": 9.070402,
+        "format_kernel_ms": 0.042978,
+        "format_transfer_ms": 0.018177,
+        "message_copy_host_ms": 0.1192,
+        "message_copy_cupti_ms": 0.116,
+        "message_copy_after_format_transfer_ms": 0.021217,
+        "stream_wait_ms": 0.0022,
+        "ros2_publish_ms": 0.1144,
+        "after_publish_to_fence_ms": 0.090898,
+        "yield_transfer_ms": 0.007937
+      },
+      {
+        "sensor": 12,
+        "points": 1170,
+        "wait_ms": 0.010401,
+        "since_submit_ms": 9.536899,
+        "wait_finish": 27913501617800,
+        "submit_to_first_node_ms": 7.018799,
+        "format_kernel_ms": 0.042561,
+        "format_transfer_ms": 0.018496,
+        "message_copy_host_ms": 0.7548,
+        "message_copy_cupti_ms": 0.7522,
+        "message_copy_after_format_transfer_ms": 0.019774,
+        "stream_wait_ms": 0.0023,
+        "ros2_publish_ms": 0.1537,
+        "after_publish_to_fence_ms": 1.4376,
+        "yield_transfer_ms": 0.010145
+      },
+      {
+        "sensor": 13,
+        "points": 1164,
+        "wait_ms": 0.015799,
+        "since_submit_ms": 9.513099,
+        "wait_finish": 27913501633700,
+        "submit_to_first_node_ms": 4.329299,
+        "format_kernel_ms": 0.042434,
+        "format_transfer_ms": 0.018145,
+        "message_copy_host_ms": 0.78,
+        "message_copy_cupti_ms": 0.7765,
+        "message_copy_after_format_transfer_ms": 0.014033,
+        "stream_wait_ms": 0.0036,
+        "ros2_publish_ms": 0.1294,
+        "after_publish_to_fence_ms": 4.085,
+        "yield_transfer_ms": 0.007776
+      },
+      {
+        "sensor": 14,
+        "points": 1172,
+        "wait_ms": 3.409199,
+        "since_submit_ms": 12.889698,
+        "wait_finish": 27913505042899,
+        "submit_to_first_node_ms": 11.421499,
+        "format_kernel_ms": 0.043009,
+        "format_transfer_ms": 0.018817,
+        "message_copy_host_ms": 0.719,
+        "message_copy_cupti_ms": 0.7147,
+        "message_copy_after_format_transfer_ms": 0.06031,
+        "stream_wait_ms": 0.003,
+        "ros2_publish_ms": 0.2859,
+        "after_publish_to_fence_ms": 0.136099,
+        "yield_transfer_ms": 0.00784
+      },
+      {
+        "sensor": 15,
+        "points": 1125,
+        "wait_ms": 0.016097,
+        "since_submit_ms": 12.873497,
+        "wait_finish": 27913505059399,
+        "submit_to_first_node_ms": 2.353898,
+        "format_kernel_ms": 0.043361,
+        "format_transfer_ms": 0.017921,
+        "message_copy_host_ms": 0.9914,
+        "message_copy_cupti_ms": 0.9866,
+        "message_copy_after_format_transfer_ms": 0.033025,
+        "stream_wait_ms": 0.0082,
+        "ros2_publish_ms": 0.2514,
+        "after_publish_to_fence_ms": 9.020499,
+        "yield_transfer_ms": 0.007552
+      },
+      {
+        "sensor": 16,
+        "points": 1157,
+        "wait_ms": 5.128797,
+        "since_submit_ms": 17.965399,
+        "wait_finish": 27913510188598,
+        "submit_to_first_node_ms": 16.274801,
+        "format_kernel_ms": 0.042754,
+        "format_transfer_ms": 0.018945,
+        "message_copy_host_ms": 0.7356,
+        "message_copy_cupti_ms": 0.731,
+        "message_copy_after_format_transfer_ms": 0.022825,
+        "stream_wait_ms": 0.0031,
+        "ros2_publish_ms": 0.3301,
+        "after_publish_to_fence_ms": 0.105898,
+        "yield_transfer_ms": 0.007872
+      },
+      {
+        "sensor": 17,
+        "points": 1176,
+        "wait_ms": 0.014599,
+        "since_submit_ms": 17.938603,
+        "wait_finish": 27913510203801,
+        "submit_to_first_node_ms": 13.890502,
+        "format_kernel_ms": 0.04317,
+        "format_transfer_ms": 0.016608,
+        "message_copy_host_ms": 0.4158,
+        "message_copy_cupti_ms": 0.4109,
+        "message_copy_after_format_transfer_ms": 0.023539,
+        "stream_wait_ms": 0.0037,
+        "ros2_publish_ms": 0.2107,
+        "after_publish_to_fence_ms": 3.197701,
+        "yield_transfer_ms": 0.007968
+      },
+      {
+        "sensor": 18,
+        "points": 1163,
+        "wait_ms": 6.061997,
+        "since_submit_ms": 23.966197,
+        "wait_finish": 27913516265798,
+        "submit_to_first_node_ms": 22.891899,
+        "format_kernel_ms": 0.04269,
+        "format_transfer_ms": 0.016385,
+        "message_copy_host_ms": 0.685,
+        "message_copy_cupti_ms": 0.6817,
+        "message_copy_after_format_transfer_ms": 0.015945,
+        "stream_wait_ms": 0.0031,
+        "ros2_publish_ms": 0.133,
+        "after_publish_to_fence_ms": 0.076398,
+        "yield_transfer_ms": 0.007616
+      },
+      {
+        "sensor": 19,
+        "points": 1173,
+        "wait_ms": 0.007901,
+        "since_submit_ms": 23.944601,
+        "wait_finish": 27913516274001,
+        "submit_to_first_node_ms": 21.0075,
+        "format_kernel_ms": 0.043074,
+        "format_transfer_ms": 0.016128,
+        "message_copy_host_ms": 0.0223,
+        "message_copy_cupti_ms": 0.0141,
+        "message_copy_after_format_transfer_ms": 0.0223,
+        "stream_wait_ms": 0.0089,
+        "ros2_publish_ms": 0.1648,
+        "after_publish_to_fence_ms": 1.643401,
+        "yield_transfer_ms": 0.007681
+      },
+      {
+        "sensor": 20,
+        "points": 1147,
+        "wait_ms": 0.006497,
+        "since_submit_ms": 23.919999,
+        "wait_finish": 27913516280498,
+        "submit_to_first_node_ms": 19.212201,
+        "format_kernel_ms": 0.042658,
+        "format_transfer_ms": 0.015872,
+        "message_copy_host_ms": 0.6834,
+        "message_copy_cupti_ms": 0.6805,
+        "message_copy_after_format_transfer_ms": 0.012249,
+        "stream_wait_ms": 0.0018,
+        "ros2_publish_ms": 0.1282,
+        "after_publish_to_fence_ms": 3.401498,
+        "yield_transfer_ms": 0.007488
+      }
+    ],
+    "request": 27913399910301,
+    "ready": 27913516280800,
+    "deltaVsRunMedian_ms": {
+      "supp_wait_ms": 21.917453000000002,
+      "supp_readback_ms": -0.03195099999999984,
+      "supp_kernel_wait_overlap_ms": -0.09293250000000008,
+      "supp_transfer_wait_overlap_ms": -0.0048960000000000115,
+      "supp_memset_wait_overlap_ms": 0.0,
+      "supp_wait_uncovered_ms": 22.017729,
+      "supp_cpu_wait_ms": 22.1586,
+      "supp_cuda_event_wait_ms": -0.11019999999999985,
+      "supp_submit_return_to_first_kernel_ms": 22.0406405,
+      "supp_field_device_copy_ms": -0.04369600000000018,
+      "supp_field_host_copy_ms": 0.01760000000000006,
+      "supp_field_copy_sync_ms": 0.0019499999999998963,
+      "supp_wait_unlinked_kernel_ms": 0.0,
+      "supp_wait_unlinked_memcpy_ms": 0.0,
+      "supp_host_enqueue_RaytraceNode_ms": 21.738349999999997,
+      "supp_host_enqueue_FromMat3x4fRaysNode_ms": 0.00935,
+      "supp_host_enqueue_YieldPointsNode_ms": -0.016100000000000003,
+      "supp_host_enqueue_SetRangeRaysNode_ms": -0.00010000000000000005,
+      "supp_host_enqueue_SetRingIdsRaysNode_ms": 0.0,
+      "pub_wait_ms": 0.5980309999999989,
+      "pub_format_submit_wall_ms": -0.5303499999999999,
+      "pub_format_gpu_wall_ms": -0.0001935000000000131,
+      "pub_format_dtoh_wall_ms": 0.004928000000000016,
+      "pub_message_prepare_wall_ms": 0.004550000000000005,
+      "pub_message_copy_host_wall_ms": -1.6556499999999996,
+      "pub_message_copy_cupti_wall_ms": -1.6497499999999992,
+      "pub_message_copy_after_format_transfer_wall_ms": 0.021286500000000014,
+      "pub_cuda_stream_wait_wall_ms": 0.0007999999999999952,
+      "pub_ros2_call_wall_ms": 0.31190000000000007,
+      "pub_ros2_call_sum_ms": 0.2761500000000001,
+      "pub_yield_dtoh_wall_ms": 0.0006079999999999974,
+      "pub_host_node_cpu_wait_wall_ms": 0.7149000000000001,
+      "pub_host_cuda_event_wait_wall_ms": -0.06844999999999997,
+      "pub_uncovered_wait_ms": 1.980577499999999,
+      "pub_after_last_ros2_call_to_last_fence_ms": -0.0011530000000000012,
+      "pub_service_unlinked_kernel_ms": -0.0010040000000000049,
+      "pub_fence_unlinked_kernel_ms": 0.0,
+      "pub_service_unlinked_memcpy_ms": -0.0012164999999999815,
+      "pub_fence_unlinked_memcpy_ms": 0.0,
+      "center_query_ms": 0.1778474999999995,
+      "mesh_candidates_ms": 0.08040100000000017,
+      "return_selection_ms": -1.205851,
+      "CPU_hitpoint_and_distance_noise_ms": 0.2861499999999997,
+      "publish_service_ms": -0.22009900000000115,
+      "ready_before_GT_consume_ms": -1.3989984999999994
+    }
+  }
+}

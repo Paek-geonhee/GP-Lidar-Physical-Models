@@ -1,0 +1,54 @@
+test_bundle_is_self_contained_and_does_not_include_private_or_binary_files (test_gp_harness_bundle.HarnessBundleTests.test_bundle_is_self_contained_and_does_not_include_private_or_binary_files) ... ok
+test_embedded_data_cannot_close_the_script_element (test_gp_harness_bundle.HarnessBundleTests.test_embedded_data_cannot_close_the_script_element) ... ok
+test_payload_uses_current_sources_and_preserves_stage_records (test_gp_harness_bundle.HarnessBundleTests.test_payload_uses_current_sources_and_preserves_stage_records) ... ok
+test_failed_atomic_replace_preserves_previous_file (test_gp_harness_live.HarnessLiveTests.test_failed_atomic_replace_preserves_previous_file) ... ok
+test_manual_refresh_does_not_invent_gate_result_and_writes_local_js (test_gp_harness_live.HarnessLiveTests.test_manual_refresh_does_not_invent_gate_result_and_writes_local_js) ... FAIL
+test_real_hooks_publish_pass_denial_and_bypass_without_false_evidence (test_gp_harness_live.HarnessLiveTests.test_real_hooks_publish_pass_denial_and_bypass_without_false_evidence) ... FAIL
+test_viewer_failure_preserves_original_gate_exit_code (test_gp_harness_live.HarnessLiveTests.test_viewer_failure_preserves_original_gate_exit_code) ... ok
+test_loaded_model_contains_merged_module_plans_and_worktrees (test_gp_harness_visualizer.HarnessVisualizerModelTests.test_loaded_model_contains_merged_module_plans_and_worktrees) ... ok
+test_plan_helpers_extract_state_headings_and_stage_ids (test_gp_harness_visualizer.HarnessVisualizerModelTests.test_plan_helpers_extract_state_headings_and_stage_ids) ... ok
+test_worktree_porcelain_parser_preserves_branch_and_head (test_gp_harness_visualizer.HarnessVisualizerModelTests.test_worktree_porcelain_parser_preserves_branch_and_head) ... ok
+test_absolute_owned_path_has_same_policy_result (test_gp_tactics_harness_hook.HarnessTargetParsingTests.test_absolute_owned_path_has_same_policy_result) ... ok
+test_commit_command_detection_handles_worktree_selector (test_gp_tactics_harness_hook.HarnessTargetParsingTests.test_commit_command_detection_handles_worktree_selector) ... ok
+test_copy_checks_destination_not_payload_source (test_gp_tactics_harness_hook.HarnessTargetParsingTests.test_copy_checks_destination_not_payload_source) ... ok
+test_direct_power_shell_target_is_checked (test_gp_tactics_harness_hook.HarnessTargetParsingTests.test_direct_power_shell_target_is_checked) ... ok
+test_git_destructive_target_remains_protected (test_gp_tactics_harness_hook.HarnessTargetParsingTests.test_git_destructive_target_remains_protected) ... ok
+test_payload_words_are_not_targets (test_gp_tactics_harness_hook.HarnessTargetParsingTests.test_payload_words_are_not_targets) ... ok
+test_protected_and_cross_module_targets_are_blocked (test_gp_tactics_harness_hook.HarnessTargetParsingTests.test_protected_and_cross_module_targets_are_blocked) ... ok
+test_python_literal_write_target_is_checked (test_gp_tactics_harness_hook.HarnessTargetParsingTests.test_python_literal_write_target_is_checked) ... ok
+test_stage_commit_gate_requires_progress_file_for_module_source (test_gp_tactics_harness_hook.HarnessTargetParsingTests.test_stage_commit_gate_requires_progress_file_for_module_source) ... ok
+test_stage_commit_gate_requires_progress_update_and_passed_tests (test_gp_tactics_harness_hook.HarnessTargetParsingTests.test_stage_commit_gate_requires_progress_update_and_passed_tests) ... ok
+test_structured_deny_keeps_permission_envelope (test_gp_tactics_harness_hook.HarnessTargetParsingTests.test_structured_deny_keeps_permission_envelope) ... ok
+
+======================================================================
+FAIL: test_manual_refresh_does_not_invent_gate_result_and_writes_local_js (test_gp_harness_live.HarnessLiveTests.test_manual_refresh_does_not_invent_gate_result_and_writes_local_js)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\user\Desktop\GP\Scripts\test_gp_harness_live.py", line 93, in test_manual_refresh_does_not_invent_gate_result_and_writes_local_js
+    self.fixture(root)
+  File "C:\Users\user\Desktop\GP\Scripts\test_gp_harness_live.py", line 39, in fixture
+    self.git(root, "init", "-b", "main")
+  File "C:\Users\user\Desktop\GP\Scripts\test_gp_harness_live.py", line 30, in git
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+AssertionError: 128 != 0 : error: could not write config file C:/Users/user/AppData/Local/Packages/sandbox.{a36689ea-1af4-4829-81b8-3398921fb04d}/AC/Temp/tmp7hrgfikc/.git/config: Permission denied
+fatal: could not set 'core.repositoryformatversion' to '0'
+
+
+======================================================================
+FAIL: test_real_hooks_publish_pass_denial_and_bypass_without_false_evidence (test_gp_harness_live.HarnessLiveTests.test_real_hooks_publish_pass_denial_and_bypass_without_false_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\user\Desktop\GP\Scripts\test_gp_harness_live.py", line 53, in test_real_hooks_publish_pass_denial_and_bypass_without_false_evidence
+    self.fixture(root)
+  File "C:\Users\user\Desktop\GP\Scripts\test_gp_harness_live.py", line 39, in fixture
+    self.git(root, "init", "-b", "main")
+  File "C:\Users\user\Desktop\GP\Scripts\test_gp_harness_live.py", line 30, in git
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+AssertionError: 128 != 0 : error: could not write config file C:/Users/user/AppData/Local/Packages/sandbox.{a36689ea-1af4-4829-81b8-3398921fb04d}/AC/Temp/tmp4_ws3g3l/���� ������Ʈ/.git/config: Permission denied
+fatal: could not set 'core.repositoryformatversion' to '0'
+
+
+----------------------------------------------------------------------
+Ran 21 tests in 4.492s
+
+FAILED (failures=2)

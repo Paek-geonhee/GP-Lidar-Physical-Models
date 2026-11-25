@@ -45,7 +45,7 @@
 
 ### Noise 및 공통 runtime 소스 (19개)
 
-19개. N-02가 [구현]이고 N-UT-02가 not_run이다. N-AR-03 등에도 미완료 시험이 있다. 연결된 공통 manager/capture 소스도 분리해 먼저 커밋하지 않는다.
+19개. N-02가 [구현]이고 N-UT-02가 blocked다. N-AR-03 등에도 미완료 시험이 있다. 연결된 공통 manager/capture 소스도 분리해 먼저 커밋하지 않는다. (2026-10-31 점검에서 잘못 적힌 not_run을 실제 progress.json 상태로 정정.)
 
 - `Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLCaptureRuntime.cpp`
 - `Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLNoisePreprocessor.cpp`
