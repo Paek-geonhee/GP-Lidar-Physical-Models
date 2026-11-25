@@ -1,8 +1,22 @@
 # Noise 물리 모듈 자료조사·초기 계획 [계획]
 
+[검증] CPU 발산과 native 결과 노이즈를 결합하는 경로는 독립 native 프로필을 기준으로 대조한다. 4센서는 결정적 편향과 Off를, 10센서는 비영 분산과 호출 단위 통합을 검사한다. 위치·거리·제출 검증 기록 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/NATIVE_POST_NOISE_BATCH_2026-11-22.md`)
+
 **[공통 시각화 규약 — 2026-10-27, 신규 실행별 적용]** 무렌더링 실제 PIE에서 개별 RGL·통합 RGL·통합 전처리 3케이스×4센서의 유효성을 먼저 확인하고, 같은 profile을 10센서 실제 씬으로 확대해 시각 자료를 확보한다. live ROS 2 수신 확인 후 RViz2를 직접 구독하며 replay하지 않는다. [공통 규약 §10](../../PARALLEL_DEVELOPMENT_CONVENTION.md#10-물리-특성-시각화-검증-규약)과 [실험 프로토콜 §3.5](../../EXPERIMENT_PROTOCOL.md#35-공통-시각화-검증-4센서에서-10센서로-확대-계획-규약-확정-실행별-검증-필요)의 실행/산출물·게이트를 따르며 기존 stage/test 상태는 이 문서 추가로 변경하지 않는다.
 
 > 이 문서는 설계·구현의 입력인 초기 계획이다. 구현 완료, 통계 검증, 실센서 Sim-to-Real 검증 또는 성능 측정을 의미하지 않는다. 세부 개념·계약은 [`02_noise_core-concepts.md`](02_noise_core-concepts.md)를 함께 참조한다.
+
+## 2026-10-31 최종 native 호환성 요구 [계획: 사용자 방향 반영, 미검증]
+
+Noise CPU 전·후처리는 최종적으로 native RGL 발산·raytrace·return 선택 및 intensity/reflectivity 처리와 함께 동작해야 한다. 다른 물리 기능을 0으로 고정한 Noise 단독 시험은 선행 근거이며 최종 호환성 완료를 대신하지 않는다. 기본 경계는 `CPU Angular-ray → native 발산·교차·리턴 선택 → compact/readback → CPU Angular-hitpoint·Distance → 기존 native 출력 보존/발행`이다. 다른 특성의 API 설정은 유지하고, CPU가 담당하는 동일 Noise 효과만 native에서 중립화한다.
+
+여기서 감쇠 호환성은 프로젝트에서 실제 사용하는 native intensity/reflectivity 경로와의 입력·출력 보존을 우선 뜻한다. 고정 헤더의 default intensity·reflectivity alpha를 프로젝트 별도 역제곱 거리 모델과 동일시하지 않는다. native 출력은 측정 오차가 생긴 거리로 다시 보정하거나 Strongest를 재선택하지 않는다. 향후 별도 CPU Intensity 평가에는 Noise 전 물리 거리·입사각을 전달할 계약이 필요하다.
+
+현재 통합 후처리는 FIRST 전용이고 실제 return/sample provenance와 독립 후처리가 미완료다. native 발산이 비영인 조합·복수 return·native intensity 보존을 직접 검증하기 전 최종 호환으로 표시하지 않는다. 세부 불변식은 [02 문서](02_noise_core-concepts.md), 구현 완료 조건은 [04 문서](04_noise_integrated-implementation-plan.md), 비교·판정은 [공통 실험 규약](../../EXPERIMENT_PROTOCOL.md)의 native 호환성 절을 함께 따른다. 이번 요구 추가로 기존 stage/test 상태를 승격하지 않는다.
+
+### FIRST 결합 부분 검증 (2026-10-31)
+
+[검증] `native-compat-functional-20261031-05`: 비영 native 발산0.5°/intensity100/alpha0.1을 유지한 full Noise의 N10/C10/U1 기능·의도성·관련 회귀9개 및 원본ROS60phase를 통과했다. 405개 분포 cell×10000고유 key에서 기존 mean/std gate를 통과했고, U1 독립 참조 최대XYZ0.030711mm/distance0, Native/CPU mean-only 최대XYZ0.794156mm/distance0.799179mm였다. 난수 실현의 동일성을 뜻하지 않는다. native FIRST_LAST는 실행되지만 CPU는 거부한다. 성능·live gate는 별도이며 최종 전정책 호환성은 미완료다. [N-NATIVE-FIRST 기록](stage-records/N-NATIVE-FIRST.md)의 실행·현재 상태·제한을 따른다.
 
 ## 2026-10-25 Angular-ray 프로토타입 반영
 
@@ -194,3 +208,43 @@ AR sigma .1/3/10deg와 post4조건의 실제4/10센서 통합 출력은 같은 k
 ## 2026-10-30 공통 hash 캐싱·중복 기하 제거 [측정: FIRST/10센서]
 
 N-OPT-HASH 뒤 N-OPT-GEOMETRY를 구현했다. capture별 불변36byte prefix를 저장해 v1 suffix/RNG 순서를 유지하며, HP direction의 중복 정규화와 Worker 초기 방향 계산을 제거했다. scalar 각360000케이스와 실제4674328점에서 난수/XYZ/signed distance bit 동일, C direction 오차 최대4.44e-16, 원본ROS192phase/기존회귀7개 및 Editor/Game 빌드를 통과했다. 같은 바이너리의 A/B/C를 새로 측정했다. 순수 계산4.9366→3.4573→3.1795ms로 합산35.60% 감소(95%구간32.32–38.72%). 실제 postprocess는 keep3.5402→2.9444→2.6039ms, recreate3.9810→2.9909→2.6428ms로 감소했다. 정상54000요청 completed54000/drop0, source58파일/World/key 감사 passed. 전체지연은 keep50.5167→54.1833→53.0500ms, recreate56.5833→53.0167→53.3000ms이며 감소율 구간이0을 포함해 개선을 입증하지 못했다. 수치는 반복별 median 평균이며 paired 감소율은 별도log-ratio로 계산했다. [hash](stage-records/N-OPT-HASH.md), [geometry](stage-records/N-OPT-GEOMETRY.md). native API/고밀도/전체 Noise/Sim-to-Real 완료는 아니다.
+
+### FIRST 결합 측정·whole live 결과 (2026-10-31)
+
+[측정] N10/C10/U1의 두World×3반복18조건과 원본각9phase·raw 감사를 완료했다. U1 p95는 native 대비42.17%/42.56% 감소하고 drop0이었으나 평균지연 개선은95%구간으로 입증되지 않았다. 동일10graph CPU/native의 World유지 +10% 상한·drop gate는 충족하지 못했다. 새4→10센서3케이스 whole RViz48frame/PNG/GIF/MP4와 갱신/디코딩QA는 통과했지만 그룹별분리PNG는 없다. N-NATIVE-FIRST stage는 `[구현]`으로 유지한다. 최종 조건·근거·한계 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/NOISE_NATIVE_COMPATIBILITY_2026-10-31.md`).
+
+
+## N-AR-PREFETCH-01 — 발행과 다음 Angular-ray 준비 중첩 [계획·구현 중]
+
+사용자 요청(2026-11-08)에 따라 현재 capture 발행 시작 시 다음 sequence용 sensor-local noisy pose를 값 전용 Worker에서 준비한다. 이 추측은 관리자의 Request/Accept/Drop/Finish를 호출하거나 번호를 예약하지 않는다. 다음 실제 요청은 기존 DropNewest depth1 판정 뒤 GUID·World·관리ID·sequence·seed·Angular 설정·패턴·최적화 수준이 모두 일치하는 완료 캐시만 소비하고 현재 Body transform으로 월드 pose를 만든다. 준비 미완료·키 불일치는 대기 없이 원래 Build로 fallback한다. 요청 횟수와 sequence 공백은 유지한다. 모드·센서 수명 변경 및 World 종료는 capture drain 후 native lock 밖에서 준비 task를 정리한다. 캐시는 기본 OFF, SetAngularNoisePrefetch 또는 RGLAngularNoisePrefetch=0/1로 선택한다. 기존 계산·난수 키·native 경로는 유지한다.
+
+기능 검증은 scalar bit exact(최적화3종·zero/off·변경pose), 키/설정/패턴/World 불일치, busy-drop 번호 소모 및 관리자 요청 수, 실제 async PIE와 teardown을 먼저 수행한다. 이후 동일 바이너리에서 기존 FrustumMask110·Noise ON·FIRST·보조예산57을 고정하고 cache OFF/ON의4센서 원본ROS 게이트 후10센서 World 재생성 각3회(예열10초·측정30초), ON종료 후OFF 순으로 비교한다. relaxed-v2 유휴(10초 평균CPU≤30%,GPU≤10%)를 통과해야 성능 측정을 시작하며 중간GPU부하 차이는 성능 판정에서 구분한다. 준비/lookup/hit/miss와 실제 발행·준비 task 중첩, request→ready·p95·최대·100ms 이상·busy-drop·미발급을 기록한다. 원시는 고유 run ID에 보존한다.
+
+
+## 2026-11-08 Angular-ray 선계산 캐시 [구현·검증·측정]
+
+2026-11-15 후속으로 현재 capture를 비동기 RGL Worker에 넘긴 직후, World당 하나의 전용 스레드에서 다음 sequence의 Angular-ray를 준비하는 모드를 추가한다. 메인 스레드의 누락 없는 현재 pose 결합과 준비 실패 시 fallback을 유지한다. 새 모드의 검증은 준비가 Native 실행 진입보다 먼저 끝날 수 있는지, 같은 입력에서 ray가 bit 단위로 일치하는지, busy-drop과 원본 발행이 기존 계약을 지키는지 확인한다.
+
+[N-AR-PREFETCH-01](stage-records/N-AR-PREFETCH-01.md)의 FRGLAngularRayPrefetchCache를 main 공통 통합 경로에 연결했다. DropNewest depth1·관리자 Request/sequence 발급·busy-drop 공백은 그대로이며, 발행 중 예상 다음 sequence의 local noisy pose를 값 전용 Worker로 준비한다. 현재 요청의 World/관리ID/GUID/seed/sequence/Angular 설정/원 패턴/최적화 수준이 모두 맞고 준비가 끝난 경우 한 번 소비해 현재 Body pose를 적용한다. 불일치·미완료는 future를 기다리지 않고 원래 Build로 돌아간다. Native Angular·replay 경로는 캐시를 사용하지 않는다. 기본OFF이며 -RGLAngularNoisePrefetch=1 또는 SetAngularNoisePrefetch(true)로 선택한다.
+
+Editor/Game 및 관련 기능26/26·4센서 원본ROS 게이트·10센서 원본수신/회계가 통과했다. 동일 코드로 Noise ON 새World 각3회 A/B를 두 세트 수집했다. 두 번째 세트의 GT Angular 준비 평균은1.670→0.765ms, 전체GT준비6.104→5.225ms, 적중률80.29%였으며751개 정상완료batch 모두에서 평균1.593ms의 실제 발행 중첩을 관측했다. 첫 세트 적중률은98.99%다. busy-drop으로 예상 번호가 소모되면 적중률이 낮아지지만 다른 번호의 값을 재사용하지 않는다. 전체 지연도 ON에서 낮게 관측됐으나 두 세트 모두 OFF의 시스템GPU사용률이 높아 순수한 전체지연 개선 폭은 확정하지 않는다. 기본OFF·전체Noise/발산 완료 미승격을 유지한다. 조건·반복별 수치·한계 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/ANGULAR_NOISE_PREFETCH_2026-11-08.md`).
+
+
+### 2026-11-08 Angular cache 교차 실행 재측정 [계획]
+
+사용자 요청에 따라 같은 Noise ON·FrustumMask110·10센서×1224ray·FIRST·보조57·전각0.5° 조건에서 ON→OFF / OFF→ON / ON→OFF로 총6조건을 직렬 실행한다. 각 조건마다 Editor 재시작과 새World·10초예열·30초계측을 적용하고 반복별 seed104729/130363/155921을 쌍 안에서 동일하게 사용한다. 단일 반복 index를 하네스의 명시적 옵션으로 전달하되 센서계산코드·DropNewest·capture키는 바꾸지 않는다. 기존 cache ON/OFF4센서원본 게이트를 새 측정 바이너리로 다시 통과한 뒤 진행한다. 매 조건 시작10초 평균CPU≤30%·GPU≤10%를 요구하며 유휴 미달은 계측하지 않는다. 계측중 시스템GPU·clock·전력·Windows프로세스별GPU엔진을 원본기록하고 자원불균형을 숨기지 않는다. 전체 latency·p95·최대·≥100ms batch·busy-drop·미발급·완료율과GT준비/캐시적중/발행중첩을 반복별로 비교한다. 원시자료는 새실행ID별 보존하고 기존 세트와 합치지 않는다.
+
+
+## 2026-11-08 Angular cache 교차 재측정 [측정]
+
+[N-AR-PREFETCH-CROSS-01](stage-records/N-AR-PREFETCH-CROSS-01.md)에서ON→OFF/OFF→ON/ON→OFF의3쌍을새Editor·World·같은반복seed·10초예열/30초계측으로실행했다. 전체평균은OFF86.25/ON86.29ms, p95 95.21/97.70ms, 최대110.93/141.53ms, ≥100ms11/33batch, busy-drop25/40batch였다. 전체평균과busy-drop 개선을확인하지못했다. GT준비약0.98ms감소는Worker약1.10ms증가로상쇄됐고paired평균차이95%구간은[-0.770,+0.875]ms다. GPU이슈를무시하라는사용자진단허용을기록했지만실제6시작은모두유휴통과였고runtime NVIDIA평균5.21–6.90%, clock1605MHz였다. 기본OFF유지,전체모듈미승격이다. 전체표·순서·원시자료 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/ANGULAR_NOISE_PREFETCH_CROSS_2026-11-08.md`).
+
+
+### 2026-11-08 Unreal Insights 스레드 계측 [계획]
+
+사용자 요청으로 CPU/task/frame/bookmark/contextswitch trace와 RGL 준비·Worker·mesh chunk·선계산·query·발행 구간을 계측한다. Noise ON·FrustumMask110·10센서·같은seed104729의cacheOFF/ON을각1회새Editor/World·10초예열/30초진단으로직렬수집한다. 이미허용된GPU부하진단을유지하고원본ROS와회계도검사한다. .utrace와Unreal Insights의threads/timers/events CSV를보존한다. trace구간의관측스레드·최대중첩과OS실제동시실행·GPU커널스레드를구분하고,trace오버헤드가있는결과를기존성능A/B에합치지않는다. DLL내부가UE trace를발행하지않거나contextswitch권한이없으면그범위는미확인으로남긴다.
+
+
+### Unreal Insights 수집 결과 [측정]
+
+N-AR-INSIGHTS-01에서 실제 PIE의 cache OFF/ON을 각각 새 World·10초예열/30초진단으로 수집했다. Game Thread는1개, capture 동시작업은1개였고 메쉬 chunk scope의 중첩 스레드는 최대13/12개였다. 준비·capture·메쉬·선계산에 참여한 누적 합집합은14/13개다. 풀을 공유하므로 역할별 수를 더하지 않는다. ON의 Angular 선계산291회는 모두 발행 scope와 겹쳤다. ContextSwitch는 Windows 권한 부족으로 비활성화되어 실제 OS on-CPU 동시 실행과 native DLL 내부 스레드는 미확인이다. Editor/Game 빌드·회귀26개·원본 ROS·capture당192 chunk 계수 검사는 통과했다. 추적1회 진단을 정식 성능 A/B에 합치지 않고 기본cacheOFF를 유지한다. 결과와 raw ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/RGL_THREAD_INSIGHTS_2026-11-08.md`).

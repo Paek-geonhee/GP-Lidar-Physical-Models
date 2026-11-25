@@ -1,7 +1,7 @@
 # DVG-MESH-OPT-01 메쉬 발산 순차 최적화
 
 - 작업공간 `main`, 2026-11-06 (Asia/Seoul). UE 5.8 Win64, Ryzen 7 8845HS, RTX 4070 Laptop GPU(596.36), 프로젝트 고정 RGL 0.21.0, ROS 2 Jazzy.
-- 실험은 같은 바이너리에서 변경 하나만 켜고 끈다. 채택 근거는 출력 보존과 측정 결과를 구분한다. [설계 및 검증 순서](../../../Reports/DIVERGENCE_MESH_OPTIMIZATION_RESEARCH_2026-11-06.md).
+- 실험은 같은 바이너리에서 변경 하나만 켜고 끈다. 채택 근거는 출력 보존과 측정 결과를 구분한다. 설계 및 검증 순서 ([Git 보존](../../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_MESH_OPTIMIZATION_RESEARCH_2026-11-06.md`).
 
 ## 핵심 개념과 설계
 
@@ -133,18 +133,18 @@ FrustumMask 최적화군의 재생성 3회 범위는 배치 평균 88.73–95.23
 
 ### FrustumMask 최대 지연 후속 재집계
 
-World 재생성 최적화군의 완료 배치 874개 중 100개가 100 ms 이상이었다. 같은 반복의 100 ms 미만 배치와 비교했을 때 Worker 잔차와 Native 발행 서비스가 평균 +4.18 / +4.09 ms 늘었다. 최대 배치 131.63 ms에서는 후보 구성 증가 +12.28 ms가 가장 컸다. [배치별 근거와 추가 최적화 우선순위](../../../Reports/DIVERGENCE_FRUSTUM_TAIL_LATENCY_2026-11-06.md).
+World 재생성 최적화군의 완료 배치 874개 중 100개가 100 ms 이상이었다. 같은 반복의 100 ms 미만 배치와 비교했을 때 Worker 잔차와 Native 발행 서비스가 평균 +4.18 / +4.09 ms 늘었다. 최대 배치 131.63 ms에서는 후보 구성 증가 +12.28 ms가 가장 컸다. 배치별 근거와 추가 최적화 우선순위 ([Git 보존](../../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_FRUSTUM_TAIL_LATENCY_2026-11-06.md`).
 
 ### 2026-11-14 타원 원뿔 0↔14 교차 재검증 [측정]
 
 기존 부분 측정은 보존했다. 확정 비교는 원뿔 전용 마스크 0을 고정하고 공통 마스크 0↔14를 0→14 / 14→0 / 0→14 순으로 실행했다. 두 마스크의 26개 회귀, 실제 RGL CSV 4개, 고정 4센서 선택 리턴 4,637행과 ROS 2 네 토픽 layout·payload 일치를 확인했다. 첫 기능 시도는 원뿔 전용 all=7을 요구하는 별도 품질 시험을 포함해 그 시험만 실패했다. 해당 시험을 분리하고 같은 원뿔 기준 모드에서 전용 회귀 범위를 새 실행 ID로 재실행했다. 4센서의 기능 결과를 성능 표에 합치지 않았다.
 
-새 Editor·World 6회 모두 시작 유휴·원본 구독·요청 및 capture 회계를 통과했다. 전체 평균/p95/최대는 184.85/208.00/226.52 → 81.93/91.99/105.58 ms였다. 100 ms 이상 완료 배치는 460→10, busy-drop은 20→1, 미발급 슬롯은 420→2였다. 세 쌍에서 개선이 재현됐고 14의 최대 100 ms 기준은 세 번째 반복에서 미달했다. [실행과 숫자](../../../Reports/DivergenceConePrerequisite_2026-11-14/README.md)
+새 Editor·World 6회 모두 시작 유휴·원본 구독·요청 및 capture 회계를 통과했다. 전체 평균/p95/최대는 184.85/208.00/226.52 → 81.93/91.99/105.58 ms였다. 100 ms 이상 완료 배치는 460→10, busy-drop은 20→1, 미발급 슬롯은 420→2였다. 세 쌍에서 개선이 재현됐고 14의 최대 100 ms 기준은 세 번째 반복에서 미달했다. 실행과 숫자 ([Git 보존](../../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DivergenceConePrerequisite_2026-11-14/README.md`)
 
 ## 커밋 확정 근거
 
 기본 마스크는 `0`이다. `-RGLDvgOptimization=14`로 조합을 선택할 수 있고, runner는 `-MeshOptimization 14`를 사용한다. World 유지·재생성의 FrustumMask 내부 최적화 A/B를 측정했다. 타원 원뿔의 재생성 교차 A/B는 2026-11-14에 완료했다. 전체 물리·시각 검증과 Native 대비 합격 판정은 별도로 유지한다.
 
-메쉬 기하 분류와 공통 최적화 비트는 메쉬 계산 소스에 포함한다. 원 광선 묶음 병렬 처리와 발행 완료 회수는 공통 운영 런타임에 연결된다. [공통 소스 빌드·회귀](../../../Reports/DivergenceConePrerequisite_2026-11-14/geometry-verification.json)
+메쉬 기하 분류와 공통 최적화 비트는 메쉬 계산 소스에 포함한다. 원 광선 묶음 병렬 처리와 발행 완료 회수는 공통 운영 런타임에 연결된다. 공통 소스 빌드·회귀 ([Git 보존](../../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DivergenceConePrerequisite_2026-11-14/geometry-verification.json`)
 
-2026-11-14 [검증] 공통 capture·Scene·통합 운영 소스에 연결했다. 분리한 소스에서 Editor·Game 빌드, RGL 기능 회귀 및 ROS 2 원본 수신을 검증했다. [운영 단계와 재검증 근거](../../../Reports/DivergenceRuntime_2026-11-14/README.md)
+2026-11-14 [검증] 공통 capture·Scene·통합 운영 소스에 연결했다. 분리한 소스에서 Editor·Game 빌드, RGL 기능 회귀 및 ROS 2 원본 수신을 검증했다. 운영 단계와 재검증 근거 ([Git 보존](../../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DivergenceRuntime_2026-11-14/README.md`)

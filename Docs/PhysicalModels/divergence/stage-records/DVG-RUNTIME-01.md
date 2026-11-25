@@ -23,7 +23,7 @@
 - 독립 소스의 UE 5.8 Win64 Development `GPEditor`, `GP` 빌드 성공.
 - `Automation RunTests RGL.Divergence.NativeReference.+RGL.Divergence.MeshGuided.+RGL.Divergence.Main.+RGL.Divergence.SpacingAdaptive.+RGL.Scene.+RGL.Sensor.` 26건 통과. 공통 원 광선·sidecar 계약, 각 발산 계산, Scene 등록, 센서 실행 모드와 리턴을 포함한다.
 - `Automation RunTests GP.Experiments.DivergenceReturnQualityCross` 통과. 비대칭 빔과 부분 가림, FIRST/LAST, 후보 예산 1·8·57의 실제 RGL 결과 144행을 남겼다.
-- `Run-RGLDivergence.ps1`의 4센서 이동 5회와 `Run-RGLDivergenceRetest.ps1`의 고정 4센서 메쉬 게이트 2회에서 ROS 2 원본 PointCloud2 수신 및 대응 원시 결과를 검증했다. 구체 실행 ID와 옵션, 수치, 사용한 소스·바이너리의 SHA-256은 [운영 검증 보고서](../../../Reports/DivergenceRuntime_2026-11-14/README.md)에 기록했다.
+- `Run-RGLDivergence.ps1`의 4센서 이동 5회와 `Run-RGLDivergenceRetest.ps1`의 고정 4센서 메쉬 게이트 2회에서 ROS 2 원본 PointCloud2 수신 및 대응 원시 결과를 검증했다. 구체 실행 ID와 옵션, 수치, 사용한 소스·바이너리의 SHA-256은 운영 검증 보고서 ([Git 보존](../../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DivergenceRuntime_2026-11-14/README.md`)에 기록했다.
 
 ## 커밋 확정 근거
 

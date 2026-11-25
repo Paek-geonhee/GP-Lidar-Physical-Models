@@ -28,7 +28,7 @@ I-N/I-C 성능 gate는 두 World 조건6회 모두 passed. 유지 반복별 Δme
 
 최종 기능 회귀 `runtime-accuracy-regression-20261025-10`:9passed/경고0,180cells/1,982,880각, 최대std오차2.355342%, 평균.0225862σ,324,523대응hit XYZ/distance0m, 외부10topic passed. 별도 actual DDS `receipt-clock-20261025-04`도 새 World 초기화 허용/동일 World 역행 거부를 통과했다.
 
-보고서는 [PDF](../../../../output/pdf/GP_AngularRay_Runtime_Report_2026-10-25.pdf)15쪽, [PPT 초안](../../../../output/pptx/GP_AngularRay_Runtime_Draft_2026-10-25_v2.pptx)16장이다. 전체 페이지/슬라이드 렌더링·시각 QA, PPT 내장8table/3chart와 원본2image·내장workbook·font/layout/import 검사를 통과했다. `Artifacts/Reports/NoiseRuntime-20261025/report-qa.json`, `pptx-validation-v2.json`을 따른다. native PowerPoint 앱 열기 검사는 수행하지 않았다.
+당시 PDF 보고서는 15쪽, PPT 초안은 16장이었다. 전체 페이지/슬라이드 렌더링·시각 QA, PPT 내장8table/3chart와 원본2image·내장workbook·font/layout/import 검사를 통과했다. `Artifacts/Reports/NoiseRuntime-20261025/report-qa.json`, `pptx-validation-v2.json`을 따른다. native PowerPoint 앱 열기 검사는 수행하지 않았다.
 
 실제 실행 명령: `Scripts/Run-RGLNoiseRuntime.ps1 -RunId runtime-perf-keep-20261025-clean-02 -Mode keep -MonitorGpu` 및 `-RunId runtime-perf-recreate-20261025-clean-01 -Mode recreate -MonitorGpu`. 분석은 `python Scripts/Analyze-RGLNoiseRuntime.py performance Artifacts/NoiseRuntime/<run-id>`다.
 

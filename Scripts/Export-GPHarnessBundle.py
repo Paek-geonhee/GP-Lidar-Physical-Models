@@ -27,7 +27,7 @@ CORE_FILES = (
     "Config/DefaultRGLUnified.ini", "Plugins/RGLUnreal/README.md",
 )
 CORE_DOCS = (
-    "README.md", "PROJECT_STATUS.md", "PROJECT_ROADMAP.md",
+    "README.md", "MATERIAL_ARCHIVE.md", "PROJECT_STATUS.md", "PROJECT_ROADMAP.md",
     "SENSOR_MODEL_IMPLEMENTATION_PLAN.md", "EXPERIMENT_PROTOCOL.md",
     "PARALLEL_DEVELOPMENT_CONVENTION.md", "PROJECT_TACTICS_SOURCE.md",
     "GJC_HARNESS_HOOK_VALIDATION.md", "HARNESS_SHARE_GUIDE.md", "ROS2_RVIZ2_ENVIRONMENT.md",
@@ -65,6 +65,7 @@ def collect_files(root: Path) -> list[Path]:
     paths = {root / name for name in CORE_FILES}
     paths.update(root / "Docs" / name for name in CORE_DOCS)
     paths.add(root / "Docs/Reports/WORKTREE_INTEGRATION_2026-10-18.md")
+    paths.add(root / "Docs/Reports/BEAM_DIVERGENCE_CHECKPOINT_2026-11-22.md")
     for directory, extensions in (
         (".codex/skills", {".md", ".yaml", ".yml"}),
         ("Docs/PhysicalModels", {".md", ".json", ".py", ".html"}),

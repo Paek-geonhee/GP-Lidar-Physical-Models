@@ -36,14 +36,14 @@
 
 Legacy 대비 FrustumMask의 후보 구성은 74.70%, 배치 평균은 61.87% 줄었다. EllipticalCone은 각각 73.77%, 59.68% 줄었다. 두 경로 모두 BVH 탐색 구간 자체는 길어졌고, 삼각형 검사 진입이 약 64% 줄어 clipping/교차 구간이 335.60 ms에서 61.03/64.76 ms로 줄었다. RGL 요청~회수 구간은 10.77/9.92/10.72 ms였고, 실제 ray 제출량은 비슷했다. 두 새 경로의 차이는 이 단일 반복에서 11.23 ms였으며, 직접 Native도 FrustumMask 실행의 50.66 ms에서 EllipticalCone 실행의 70.73 ms로 달라져 두 새 경로의 작은 차이에 대한 인과 판정은 보류한다. 목표 10 Hz 중 미발급 슬롯은 240/152/166개였으며 실제 발급 후의 busy-drop과 분리했다.
 
-동일 원시 계측에서 준비·대기, 중심·보조 query, 후보 구성의 세부 단계, 선택·발행, Worker 잔차를 배치당 한 번씩 재집계했다. [파이프라인 단계별 시간](../../../Reports/DIVERGENCE_MESH_PIPELINE_TIMING_2026-11-06.md).
+동일 원시 계측에서 준비·대기, 중심·보조 query, 후보 구성의 세부 단계, 선택·발행, Worker 잔차를 배치당 한 번씩 재집계했다. 파이프라인 단계별 시간 ([Git 보존](../../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_MESH_PIPELINE_TIMING_2026-11-06.md`).
 
 ### 2026-11-14 통합 A/B 재검증
 
-2026-11-14 [측정] StreetCanyon 10센서의 Legacy·FrustumMask·EllipticalCone을 World 유지·재생성에서 각 3회 비교했다. 원본 ROS 2 수신·capture 회계·World 식별과 기하 fixture를 확인했다. Legacy 대비 검사 삼각형과 전체 평균이 줄었고, Native 대비 성능과 중심 miss의 coverage 목표는 남았다. 54개 정상 구간의 원본 수신, 10센서 capture·배치 회계, 동일 소스·바이너리와 World 식별을 확인했다. 독립 스냅샷의 Editor·Game Win64 Development 빌드와 기준·최적화 모드별 순수 기하 및 관련 회귀를 통과했다. [빌드·회귀 근거](../../../Reports/DivergenceConePrerequisite_2026-11-14/geometry-verification.json) [통합 A/B 판정](../../../Reports/DivergenceConePrerequisite_2026-11-14/UNIFIED_AB.md)
+2026-11-14 [측정] StreetCanyon 10센서의 Legacy·FrustumMask·EllipticalCone을 World 유지·재생성에서 각 3회 비교했다. 원본 ROS 2 수신·capture 회계·World 식별과 기하 fixture를 확인했다. Legacy 대비 검사 삼각형과 전체 평균이 줄었고, Native 대비 성능과 중심 miss의 coverage 목표는 남았다. 54개 정상 구간의 원본 수신, 10센서 capture·배치 회계, 동일 소스·바이너리와 World 식별을 확인했다. 독립 스냅샷의 Editor·Game Win64 Development 빌드와 기준·최적화 모드별 순수 기하 및 관련 회귀를 통과했다. 빌드·회귀 근거 ([Git 보존](../../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DivergenceConePrerequisite_2026-11-14/geometry-verification.json`) 통합 A/B 판정 ([Git 보존](../../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DivergenceConePrerequisite_2026-11-14/UNIFIED_AB.md`)
 
 ## 커밋 확정 근거
 
-메쉬 기하·조준점 계산 및 그 순수 자동화의 독립 소스 경계를 사용한다. 새 경로의 후보 비용과 전체 지연은 Legacy보다 낮았으며, 같은 예산의 고정 표적을 실제 RGL 교차로 확인했다. Native 성능 목표·중심 miss coverage와 공통 운영 런타임의 독립 통합은 후속 범위다. 코드의 기본 메쉬 경로는 Legacy다. [통합 A/B 판정](../../../Reports/DivergenceConePrerequisite_2026-11-14/UNIFIED_AB.md)
+메쉬 기하·조준점 계산 및 그 순수 자동화의 독립 소스 경계를 사용한다. 새 경로의 후보 비용과 전체 지연은 Legacy보다 낮았으며, 같은 예산의 고정 표적을 실제 RGL 교차로 확인했다. Native 성능 목표·중심 miss coverage와 공통 운영 런타임의 독립 통합은 후속 범위다. 코드의 기본 메쉬 경로는 Legacy다. 통합 A/B 판정 ([Git 보존](../../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DivergenceConePrerequisite_2026-11-14/UNIFIED_AB.md`)
 
-2026-11-14 [검증] 공통 capture·Scene·통합 운영 소스에 연결했다. 분리한 소스에서 Editor·Game 빌드, RGL 기능 회귀 및 ROS 2 원본 수신을 검증했다. [운영 단계와 재검증 근거](../../../Reports/DivergenceRuntime_2026-11-14/README.md)
+2026-11-14 [검증] 공통 capture·Scene·통합 운영 소스에 연결했다. 분리한 소스에서 Editor·Game 빌드, RGL 기능 회귀 및 ROS 2 원본 수신을 검증했다. 운영 단계와 재검증 근거 ([Git 보존](../../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DivergenceRuntime_2026-11-14/README.md`)

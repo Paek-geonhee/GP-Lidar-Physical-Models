@@ -1,14 +1,102 @@
 # Divergence 통합 구현 계획
 
+**DVG-BEAM-SKIP-CENTER**는 CPU 각도 전처리 이후 pose가 확정된 전체 빔 경로에서 공유 확인 교차만 제출하는 단계다. 기존 두 단계와 같은 바이너리에서 고정·변형 4센서의 FIRST/LAST 물리 정답, 원본 4토픽 및 오류·종료를 확인하고, StreetCanyon 10센서의 세 seed 교차에서 채택을 판정한다. Native 각도 노이즈가 필요한 경우 기존 실제 pose 회수를 따른다. [실험 조건](../../EXPERIMENT_PROTOCOL.md#2026-11-24-전체-빔-선행-중심-교차-생략)
+
+**DVG-QUERY-PATH-MOVE**는 빠른 LAST·마스크 17을 양쪽에 두고 중심·보조 결과 복원의 비용을 분해한다. 경로 문자열의 복사와 요청 버퍼 소유권 이전을 같은 바이너리로 비교한다. 세부 계측은 별도 실행에 두며, 실제 선택 키·경로와 원본 토픽, 가시 표면, 제출 횟수, 10센서 지연·완료율로 판정한다. [실행 기록](stage-records/DVG-QUERY-PATH-MOVE.md)
+
+DVG-BUFFER-REUSE는 스냅샷, 두 교차의 배열과 그래프, 빔 후보, 선택 그룹, 발행 포장을 개별 비교하고 전체 조합을 동일 seed의 인접 기준과 비교한다. 측정 조건과 원시 근거 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/BUFFER_REUSE_CROSS_2026-11-22.md`)
+
+**DVG-BEAM-STABLE-100**은 전체 빔 CPU 경로의 100 ms 안정화 단계다. 고정 4센서 기하·가시선·공유 제출·원본 토픽과 오류·종료를 확인하고, 10센서에서 독립 선별한 후보를 세 seed로 교차 검증한다. 각 seed의 p95, 100 ms 이상 건수, 최대, 누락된 요청과 원본 수신을 함께 판정한다. 실험 이력 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/BEAM_100MS_STABILITY_2026-11-22.md`)
+
+**DVG-BEAM-BATCH-CERT-01**은 CPU 참조 경로에서 탐색·그림자 차집합·조준을 독립적으로 줄이고 캡처 전체의 GPU 후보 분류를 비교하는 단계다. 기본 경로 채택은 고정 장면과 동일 캡처 정답 대조를 통과한 뒤 새 World에서 전체 배치 지연·누락·수신으로 판정한다. [단계 기록](stage-records/DVG-BEAM-BATCH-CERT-01.md)
+
+후속 변경은 첫 가시 표면 검사와 4측면 BVH를 통과한 조합을 기준으로 삼는다. 물리적으로 다른 표면 ID, 오류·종료 회귀, 센서별 추가 Raytrace 제출은 기각한다. 전체 운영 지연 달성과 최적화의 상대 개선은 별도로 판정한다. 6차 최종 판정과 재현 명령 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/BEAM_BATCH_OPTIMIZATION_2026-11-22.md`)
+
+장면 BVH와 삼각형 그림자를 이용한 CPU 참조는 고정 4센서에서 FIRST/LAST 표면과 단계별 공유 제출 검사를 통과했다. 엄격한 원뿔 경계 포함은 후속 판정 대상으로 남는다. [DVG-BEAM-VISIBILITY-CPU-01](stage-records/DVG-BEAM-VISIBILITY-CPU-01.md)
+
+**DVG-MESH-CONE-PHYSICAL-01.** 활성 EC의 앞면·가림·실제 XYZ를 먼저 확인한 뒤 같은 메시의 경계 조준을 개선한다. FIRST/LAST와 Native 비교, 보류 표적, 회귀 및 원본 발행은 각각 기록한다. [단계 기록](stage-records/DVG-MESH-CONE-PHYSICAL-01.md)
+
+**2026-11-21 단계 종결.** DVG-MESH-SURFACE-PROFILE-01부터 DVG-MESH-SEARCH-REUSE-01까지의 후속 최적화·계측을 복원 전 이력으로 보존한다. 이 단계들의 채택 판정은 실패이며 추가 구현·교차 실험은 종료했다. 복원 기준과 근거 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/VISIBLE_SURFACE_OPTIMIZATION_CLOSEOUT_2026-11-21.md`)
+
+## DVG-MESH-SEARCH-REUSE-01 — 빔 간 후보 공유·표면 경계 재사용 [측정]
+
+초기 검색은 같은 캡처의 최대 4개 빔이 원래 BVH를 함께 방문하고 빔별 프러스텀 마스크·leaf 순서를 유지한다. 가림 뒤 재조준은 불변 메시 세대의 표면별 노드·삼각형을 원래 순서로 재사용한다. 두 안 모두 4센서 기능 게이트를 통과했다. 10센서 전체 평균 5% 개선의 교차 진입 조건에 미달해 두 옵션은 기본 OFF를 유지한다. [단계 기록](stage-records/DVG-MESH-SEARCH-REUSE-01.md) · 실행 결과 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/VISIBLE_SURFACE_SEARCH_REUSE_2026-11-21.md`)
+
+## DVG-MESH-BOUNDS-BLOCKER-01 — 거리 경계 기각과 블로커 광선 계수 [측정]
+
+기존 VisibleSurface를 기준으로 실제 중심 리턴보다 개선될 수 없는 초기 후보 BVH 경계를 기각하는 안과 최근접 블로커의 광선별 계수를 재사용하는 안을 독립 비교한다. 심하게 얇은 삼각형·불안정한 변환·중심 miss에는 거리 기각을 적용하지 않는다. 기존 근거리·원거리 리턴 정책, 보조 한도 1, 단계별 공유 그래프와 발행을 유지한다. 기하·4센서·오류·종료·10센서 선별을 순서대로 실행하고 선별 통과 조건만 3쌍 교차한다. 이전 계측과 우선순위 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/VISIBLE_SURFACE_CANDIDATE_COST_2026-11-21.md`)
+
+두 안 모두 기능 게이트를 통과했다. 10센서 선별을 통과한 안이 없어 두 플래그의 기본 적용은 보류한다. [단계 기록](stage-records/DVG-MESH-BOUNDS-BLOCKER-01.md) · 실험 결과 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/VISIBLE_SURFACE_BOUNDS_BLOCKER_2026-11-21.md`)
+
+## DVG-MESH-CANDIDATE-COST-01 — 후보 준비 분해와 중복 작업 제거 [측정]
+
+같은 캡처에서 탐색, 최근접 블로커 교차, 재조준, 병렬 묶음 경과와 결과 조립을 분리한다. 탐색 누적과 각 묶음의 배치 벽시계를 별도 단위로 해석한다. 독립 비교는 기존 방문 순서 OFF의 VisibleSurface를 기준으로 프러스텀 평면 재사용, 재조준의 표면별 BVH 가지치기를 각각 켠다. 출력 보존 시험 이후 짧은 선별 측정을 하고, 이득이 재현된 안만 3쌍 교차 및 결합 비교로 승격한다. 기존 10센서 원본·오류·종료 게이트를 적용한다. 작업 계획 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/VISIBLE_SURFACE_CANDIDATE_PLAN.md`)
+
+새 10센서 상세 진단에서 후보 준비 132.44 ms 중 병렬 구간이 130.07 ms였다. 두 변경은 출력과 수명 게이트를 통과했다. 지연 선별을 통과한 안이 없어 기본 적용은 보류한다. [단계 기록](stage-records/DVG-MESH-CANDIDATE-COST-01.md) · 다음 실험 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/VISIBLE_SURFACE_CANDIDATE_COST_2026-11-21.md`)
+
+## DVG-MESH-VISIBILITY-ORDER-01 — 가림 BVH 방문 순서 [측정]
+
+가림 검사에서 같은 보수적 slab 판정의 진입 거리를 얻어 가까운 자식을 먼저 방문한다. 가장 가까운 실제 blocker와 거리 동률의 entity/triangle 순위는 기존 식을 사용한다. 기본 OFF인 `-RGLDvgVisibleNearFirst`로 같은 바이너리에서 비교한다. 탐색 후보·보조 광선·가림 검사 상한과 CPU Noise·발행 경계를 보존한다. 기하·고정 4센서 원본·오류·종료 이후 새 World VisibleSurface OFF/ON 각 3회를 측정한다.
+
+독립 CPU 12그룹, 실제 기하 32조건·원본 152개 동등성, 오류·종료·관련 RGL 28개를 통과했다. 3쌍 평균/p95는 188.46/207.64→174.42/182.76 ms, 관측 최대는 254.15→298.94 ms였다. 추가 역순 1쌍은 분리해 보존했다. 기본 적용은 보류한다. [단계 기록](stage-records/DVG-MESH-VISIBILITY-ORDER-01.md)
+
+## DVG-MESH-SURFACE-PROFILE-01 — 가시 표면 비용 계측과 교차 비교 [측정]
+
+main에 검증용 캡처/발행 회계·오류 주입을 연결하고, entity BVH 구축과 가림 검사·병렬 묶음 wall time·시작 지연을 CSV로 전달한다. 시작 지연에는 앞선 묶음 실행이 포함되며 순수 OS queue wait로 해석하지 않는다. 실제 교차·고정 4센서 출력·오류·종료 및 Editor/Game 빌드 이후 새 World 10센서의 Cone 57 대 VisibleSurface 1을 각 3회 비교한다. 사전 계획 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_NEXT_OPTIMIZATION_PLAN_2026-11-20.md`)
+
+교차 3쌍에서 전체 평균은 Cone 74.73 ms, VisibleSurface 179.90 ms였다. 완료는 900/448배치, busy-drop은 0/449건, 미발급은 0/3건이었다. 완료 배치 원본 수신·단계별 공통 query 2회·통합 발행 1회를 확인했다. [단계 기록](stage-records/DVG-MESH-SURFACE-PROFILE-01.md)
+
+## DVG-MESH-SURFACE-01 — 가시 표면 선택과 보조 광선 0~1개 [구현]
+
+외접 FrustumMask로 여러 entity와 삼각형을 좁히고 EllipticalCone으로 조준점을 계산한다. CPU의 가림 확인에서 선택된 한 방향만 기존 RGL 교차 배치에 연결한다. 독립 C++·실제 RGL 교차·4센서 원본 ROS 2 기능 시험을 통과했다. 10센서 교차 성능과 전체 시각 검증이 남아 있다. [단계 기록](stage-records/DVG-MESH-SURFACE-01.md)
+
+## DVG-NATIVE-REQUEST-H2D-01 — Native raytrace 요청 컨텍스트 업로드 [측정]
+
+상주 워커 OFF에서 한 개의 pinned `RaytraceRequestContext`만 기존 복사 또는 같은 graph stream의 비동기 H2D로 보낸다. 오류·종료와 고정 4센서 원본 출력 확인 후 새 World의 이동 10센서 비교를 각 조건 3회 교차한다. 호스트 업로드와 Yield 대기, 실제 첫 CUDA 커널의 시작 시각을 구분한다. [단계 기록](stage-records/DVG-NATIVE-REQUEST-H2D-01.md)
+
+## DVG-NATIVE-WORKER-01 — Native GraphRunCtx 상주 워커 [측정]
+
+격리된 DLL에서 graph 단위 워커 재사용을 비교한다. 오류 재조회·복구·종료와 고정 4센서 원본 출력을 검증한 뒤, 같은 DLL에서 ON/OFF의 이동 10센서 새 World를 조건별 3회 교차한다. 첫 노드, 보조 첫 CUDA 커널, 전체 완료 지연과 원본 ROS 2 수신을 판정한다. 요청 컨텍스트 전송 실험은 별도다. [단계 기록](stage-records/DVG-NATIVE-WORKER-01.md)
+
+## DVG-MESH-PUBLISH-01 — EllipticalCone LAST 발행 직접 대기 [측정]
+
+LAST 단일 순회에서 완료 대기가 36.04 ms였던 배치를 센서별로 분석했다. 완료용 Yield와 publisher 직접 대기에서 고정 4센서의 원본 ROS 2 바이트를 비교한 뒤 CPU 노이즈 3종·선계산 OFF의 이동 10센서 World 재생성을 각 3회 교차했다. [단계 기록](stage-records/DVG-MESH-PUBLISH-01.md)
+
+## DVG-MESH-LAST-01 — EllipticalCone 단일 순회 LAST [측정]
+
+고정 4센서에서 거리 동률과 원본 ROS 2 출력의 일치를 확인한 뒤 CPU 노이즈 3종 ON·선계산 OFF, 10센서 World 재생성에서 기존 정렬과 단일 순회를 각 3회 교차했다. 선택 시간, 전체 p95·최대·100 ms 초과·busy-drop을 기록했다. [단계 기록](stage-records/DVG-MESH-LAST-01.md)
+
 ## DVG-RUNTIME-01 — 공통 capture·Scene과 발산 운영 통합 [검증]
 
 메쉬 및 비교 후보는 공통 World 캡처, immutable Scene·mesh와 기존 Native Noise에 연결한다. 이름·스케줄·원 ray sidecar와 원본 ROS 2 필드 계약을 검증한다. [단계 기록](stage-records/DVG-RUNTIME-01.md)
 
+## DVG-MESH-CROSS-01 — 원뿔·평면 마스크 교차 비교 [측정]
+
+공통 마스크 110의 두 경로를 World 재생성 조건에서 세 쌍으로 교차했다. 별도 실제 RGL fixture에서 비대칭 각도와 부분 가림의 FIRST/LAST를 동일 보조 광선 한도에 맞춰 비교했다. [반복 및 품질 기록](stage-records/DVG-MESH-CROSS-01.md)
+
+## DVG-MESH-CONE-MODES-01 — EllipticalCone 최적화 모드 [측정]
+
+동일 바이너리에서 기존 타원 원뿔과 삼각형 외접 평면 기각, 깊이 범위 분류, 내부 모서리 교차 풀이 생략을 각각 선택하거나 조합할 수 있다. 공통 최적화 마스크와 별도로 선택하며 실행 기록과 4센서 게이트에 모드가 연결된다. Editor·Game 빌드와 모드별 회귀·원본 출력·10센서 성능 측정을 완료했다. [모드와 실행 기록](stage-records/DVG-MESH-CONE-MODES-01.md)
+
+## DVG-MESH-YIELD-01 — FrustumMask 발행 완료와 Worker 세부 계측
+
+기존 FrustumMask `14`와 발행 완료용 Intensity Yield를 켠 `30`을 비교한다. 발행 format과 실제 ROS 2 메시지 필드, 샘플·리턴 계약은 두 조건이 공유한다. Worker 잔차에서 Scene 시간 설정, 원 ray 검증, 중심 요청 구성과 결과 인덱스, 선택 결과 복사, 발행 전 잠금 대기를 개별 구간으로 기록한다. 출력 일치의 고정 pose 게이트와 이동 10센서 최대 지연 반복 계측을 분리한다. [실험 프로토콜](../../EXPERIMENT_PROTOCOL.md), 병목 근거 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_FRUSTUM_TAIL_LATENCY_2026-11-06.md`).
+
+## DVG-MESH-OPT-01 — 메쉬 발산 순차 A/B
+
+순서는 간격 적응형 전용 자료구조 생략, 두 조준 경로의 조기 판정, 원 ray 묶음 CPU 병렬화, 센서별 발행 제출·완료 분리다. 각 단계는 직전 조건과 동일 바이너리에서 비교하고 원 ray·sample 키, 조준점, 실제 RGL 결과와 선택 리턴을 대조한다. 병렬 CPU 작업에는 capture 불변 데이터만 넘기고 결과는 원래 순서로 합친다. 발행 실험은 모든 제출 결과를 회수하고 동일 topic·frame·stamp·payload의 원본 수신을 검증한다. 보조 ray 예산과 공면 패치 변경은 출력 차이가 생길 수 있어 이 순서의 결과 보존형 비교와 분리한다. 최적화 조사 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_MESH_OPTIMIZATION_RESEARCH_2026-11-06.md`).
+
+구현별 활성 비트, 기능 판정, 기준·변경의 실행 ID와 계측은 [DVG-MESH-OPT-01 단계 기록](stage-records/DVG-MESH-OPT-01.md)에서 관리한다.
+
 ## DVG-MESH-CONE-01 — 타원 빔 교차와 조준점 선택 [측정]
 
-World 유지·재생성의 Legacy/FrustumMask/EllipticalCone 각 3회와 RGL 고정 표적을 검증했다. 메쉬 계산과 기하 회귀의 독립 소스 반영 상태, Native 대비 목표 미달 및 실제 가림의 한계는 [단계 기록](stage-records/DVG-MESH-CONE-01.md)을 따른다.
+2026-11-14 [측정] StreetCanyon 10센서의 Legacy·FrustumMask·EllipticalCone을 World 유지·재생성에서 각 3회 비교했다. 원본 ROS 2 수신·capture 회계·World 식별과 기하 fixture를 확인했다. Legacy 대비 검사 삼각형과 전체 평균이 줄었고, Native 대비 성능과 중심 miss의 coverage 목표는 남았다. [단계 기록](stage-records/DVG-MESH-CONE-01.md)
 
-목표는 센서별 빔 영역을 삼각형 메쉬와 직접 대조하고, 소수의 조준점으로도 리턴 정책에 필요한 표면을 얼마나 잘 발견하는지 확인하는 것이다. 기존 2번의 캐시된 mesh-local BVH, capture snapshot, RGL 보조 광선 배치, 리턴 선택과 원 ray 추적 경계를 활용한다. [현재 2번 구현과 문헌 비교](03_divergence_literature-summary.md), [기존 병목과 검증 기록](../../Reports/DIVERGENCE_RETEST_12_2026-11-01.md).
+2026-11-06 사용자 결정에 따라 A와 B의 구현·검증을 `main`에서 순서대로 수행한다. 기존 2번 메쉬 기반 조준점 채팅의 소스와 인계 자료는 main 대조 기록으로 연결한다. 메쉬 기반 조준점 main 인계 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/PhysicalModels/divergence/variants/mesh-guided/MAIN_CONTINUATION.md`).
+
+두 논문 로직을 각각 `FRGLMeshFrustumMask`, `FRGLEllipticalConeIntersection`으로 분리했다. `EMeshGuidedPath`의 `Legacy`, `FrustumMask`, `EllipticalCone`으로 capture의 내부 계산을 선택한다. 기본 경로는 Legacy이며 EllipticalCone은 외접 마스크를 공통 검색으로 사용한다. UE Editor/Game 빌드와 기능 회귀 13/13을 확인했다. 정식 성능과 coverage 판정은 아래 검증 범위를 따른다. [구현 및 실행 기록](stage-records/DVG-MESH-CONE-01.md).
+
+목표는 센서별 빔 영역을 삼각형 메쉬와 직접 대조하고, 소수의 조준점으로도 리턴 정책에 필요한 표면을 얼마나 잘 발견하는지 확인하는 것이다. 기존 2번의 캐시된 mesh-local BVH, capture snapshot, RGL 보조 광선 배치, 리턴 선택과 원 ray 추적 경계를 활용한다. [현재 2번 구현과 문헌 비교](03_divergence_literature-summary.md), 기존 병목과 검증 기록 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_RETEST_12_2026-11-01.md`).
 
 | 채택 범위 | 논문에서 가져올 부분 | GP에서 구현할 단위 |
 | --- | --- | --- |
@@ -36,13 +124,13 @@ World 유지·재생성의 Legacy/FrustumMask/EllipticalCone 각 3회와 RGL 고
 [측정·한정 검증] [단계 기록](stage-records/DVG-NATIVE-OPT-01.md)과 progress로 capture-local 각도 pattern 재사용·고정 링의 adaptive 인덱스 생략을 추적한다. Native bit/기하 계약·빌드/회귀 후 동일 조건 단일 반복을 수행하고 원래 성능·coverage gate를 유지한다.
 
 
-기능14/14·4센서 readiness 후 두 World의 유효1회를 측정했다. [전후 수치·검증·남은 한계](../../Reports/DIVERGENCE_NATIVE_OPT_2026-11-01.md).
+기능14/14·4센서 readiness 후 두 World의 유효1회를 측정했다. 전후 수치·검증·남은 한계 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_NATIVE_OPT_2026-11-01.md`).
 
 ## DVG-SERVICE-TIMING — 사용자 정의 GPU 서비스 계측
 
 [측정·한정 검증] 기존 알고리즘을 유지하고 main 공통 계측·CSV·분할 회계 검증을 확장한다. [단계 기록](stage-records/DVG-SERVICE-TIMING.md)과 progress의 같은 ID로 Editor/Game, 회귀, 1→2 직렬·두 World 각1회 상세 측정과 원본 ROS를 추적한다. 정식3반복 gate·전체 모듈 완료와 구분한다.
 
-[새 단일 반복 결과·계측 경계·원시 자료](../../Reports/DIVERGENCE_SERVICE_TIMING_2026-11-01.md). 이전 성능·coverage 미달 및 전체 모듈 미완료는 유지한다.
+새 단일 반복 결과·계측 경계·원시 자료 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_SERVICE_TIMING_2026-11-01.md`). 이전 성능·coverage 미달 및 전체 모듈 미완료는 유지한다.
 
 ## DVG-COLOCATED-04의 한정 범위 — 2026-11-01
 
@@ -172,7 +260,7 @@ flowchart TD
 | S5 unified adapter/publisher / main | S0-S4 handoff 승인, Noise/Intensity interface와 ordering 고정 | 특성별 FeaturePath 단일값과 선택 플래그, PointCloud raw fields와 ROS2 fields, sensor/topic/frame 분리; 결과: 통합 adapter와 cross-module tests | main 통합 source/config/tests만 |
 | S6 정확도·성능 / main + module owners | S5 기능 회귀 통과, scene/conditions/tolerance frozen | I-N/native, I-C, U-Z, U-C와 조합 시험; sequential GPU complete/readback/CPU times; 결과: 새 run ID별 raw + manifest + 판정 | Docs/Reports run-ID 경로와 실험 raw output만, 덮어쓰기 금지 |
 
-S1의 순수 참조 샘플 시험은 Private/Tests/RGLDivergence/Reference/에 둔다. MeshGuided/의 기하·조준과 통합 시험은 해당 메쉬 단계의 검증 범위다.
+S1의 순수 참조 샘플 테스트는 `Private/Tests/RGLDivergence/Reference/`에 둔다. `MeshGuided/`의 기하·조준 테스트와 통합 fixture는 해당 구현 단계에서 검증한다.
 
 DVG-S0 계약은 사용자 결정에 따라 [구현] 상태의 문서 산출물로 기록한다. 이는 C++/adapter 구현이나 기능 검증 완료를 뜻하지 않는다. DVG-S0 review test는 자동화되지 않았으며 `not_run`이다. S1의 참조 타입/설정 선언은 확인되지만 대응 private `.cpp`와 전용 자동화 test는 확인되지 않았다. S1 순수 계산 완료를 주장하지 않으며 S2-S6는 [계획]/[보류]다. 단계와 test 상태는 서로 독립적으로 progress 자료에 기록한다.
 
@@ -247,4 +335,19 @@ PROJECT_STATUS는 Divergence 보조 ray/candidate/remap을 미검증으로 기�
 
 `DVG-MAIN-01` [구현]: 세 variant를 main 공통 snapshot/실제 query/sidecar/선택/publish 경로에 연결하고 단계별 검증한다. [구현 기록](stage-records/DVG-MAIN-01.md)의 제한과 실행 결과를 기준으로 삼는다. 기존 S1–S6 완료를 대체하지 않으며 테스트 순서는 1→2→3이다.
 
-`DVG-RETEST-12` [측정·부분 검증]: 방안1·2의 Noise OFF 전체 성능과 direct Native RGL 발산을 비교했다. 두 World×3반복의 기록·수신은 통과했고 성능/coverage 목표는 미달했다. [조건·수치·한계](../../Reports/DIVERGENCE_RETEST_12_2026-11-01.md)를 따른다. Noise 결합은 사용자 요청으로 생략했으며 전체 모듈 완료는 아니다. [새 비교 경로·담당 지시](stage-records/DVG-RETEST-12.md)를 따르며, 이 재시험은 1→2 직렬이고 3번은 제외한다. 이전1→2→3은 완료된 기능 세션 이력으로 보존한다.
+`DVG-RETEST-12` [측정·부분 검증]: 방안1·2의 Noise OFF 전체 성능과 direct Native RGL 발산을 비교했다. 두 World×3반복의 기록·수신은 통과했고 성능/coverage 목표는 미달했다. 조건·수치·한계 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_RETEST_12_2026-11-01.md`)를 따른다. Noise 결합은 사용자 요청으로 생략했으며 전체 모듈 완료는 아니다. [새 비교 경로·담당 지시](stage-records/DVG-RETEST-12.md)를 따르며, 이 재시험은 1→2 직렬이고 3번은 제외한다. 이전1→2→3은 완료된 기능 세션 이력으로 보존한다.
+
+
+## 2026-11-08 FrustumMask 순차 개선 [계획]
+
+문자열 원 ray 키를 GUID·uint64 capture·local ray 구조체 키로 대체(비트 32), FIRST 선택의 불필요한 정렬 생략, query 배열 예약·결과 이동 순으로 하나씩 구현·검증한다. 각 단계는 직전 채택 마스크와 같은 바이너리로 고정 pose 4센서의 선택 리턴 및 원본 ROS 2 payload exact 비교를 먼저 통과해야 한다. 이어 후보 B 3회 종료 후 기준 A 3회, 매회 World 재생성·10초 예열·30초 측정, Noise OFF·FIRST·10센서×1,224ray·H/V 전각 0.15°·보조 한도 57·FrustumMask·NullRHI PIE를 유지한다. 처음 기준은 XYZ 발행 마스크 14다. 각 단계 최대·p95·100 ms 이상 배치, 완료·누락·Worker 세부 시계를 기록한 후 다음 변경에 착수한다. Sample 식별자·중복/유효성 검사·동률 우선순위·실제 교차·좌표·native 동기화 계약은 유지한다. 원시 자료는 Artifacts/DivergenceRuntime/frustum-followup-20261108-01 및 고유 실행 ID에 보존하며 실센서·모듈 전체 완료를 판정하지 않는다.
+
+
+### 2026-11-08 RGL range 경계의 float 반올림 [구현·검증]
+
+이동 재생성 진단에서 RGL float hit를 double로 검증한 anchor가 100 m 상한보다 0.091 mm 큰 입력을 재현했다. Propose의 probe 범위 검사에만 `16 * float epsilon * max(1 cm, max range cm, abs(origin cm), abs(hit cm))`의 변환 오차 예산을 둔다. 기존 0.1 cm 공선성 검사는 유지한다. 실제 BVH/clipping 범위·query range·hit XYZ·거리·리턴은 확장하거나 clamp하지 않는다. 세 메쉬 경로의 경계 허용·실제 범위 초과 거부·범위 밖 삼각형 제외를 회귀 검사한다. 실패 실행 key/keydiag 원시는 보존하고 성능 집계에서 제외한다.
+
+
+### 2026-11-08 순차 검증 결과 [측정·일부 보류]
+
+[DVG-MESH-KEY-01](stage-records/DVG-MESH-KEY-01.md)과 [DVG-MESH-FIRST-01](stage-records/DVG-MESH-FIRST-01.md)은 각3회 World 재생성·exact fixture와 원본 ROS 검증을 통과했다. 비트32는 GUID·uint64 capture·local ray 중복 키를 구조체로 저장하고 관리 ID가 다른 중복도 거부한다. 비트64는 비 Native 호환 FIRST에서 사용하지 않는 정렬을 생략하지만 모든 후보 유효성·중복·중심·거리 동률 sample 우선순위는 유지한다. [DVG-MESH-STORAGE-01](stage-records/DVG-MESH-STORAGE-01.md)의 비트128은 query·중심 요청·raw 후보의 배열 용량 예약과 임시 hit/return 이동이며 실제 교차·miss·메쉬 참조를 보존한다. 출력 검증은 통과했으나 기준GPU 부하와 재시도 유휴 실패로 성능 비교는 보류했다. 사용자 지시로 현재 결과를 정리하고 추가 계측을 종료했다. 비교권장110, 보류238, 기본0이며 실행 runner는0..255 마스크를 수용한다. 경계 검증의 float 허용오차는 probe에만 적용하고 query/clipping 범위·출력은 유지한다. 반복별 수치·실패·재현 명령 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_FRUSTUM_FOLLOWUP_2026-11-08.md`).

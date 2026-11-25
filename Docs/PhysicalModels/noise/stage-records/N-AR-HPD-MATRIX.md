@@ -44,7 +44,7 @@ CPU angular-ray는 GT Prepare, HP→D는 worker Postprocess다. 같은 특성의
 
 명령: `Scripts/Run-RGLHitpointRuntime.ps1 -RunId <위 ID> -Mode keep|recreate -RayMatrix`. 분석: `python Scripts/Analyze-RGLNoiseRayMatrix.py --raw Artifacts/NoiseRuntime/noise-ray-matrix-keep-20261030-09 Artifacts/NoiseRuntime/noise-ray-matrix-recreate-20261030-02 --output Artifacts/NoiseRuntime/noise-ray-matrix-20261030-final/analysis`.
 
-[분석 JSON](../../../../Artifacts/NoiseRuntime/noise-ray-matrix-20261030-final/analysis/analysis.json), [비교 그림](../../../../Artifacts/NoiseRuntime/noise-ray-matrix-20261030-final/analysis/comparison.png), [최종 감사](../../../../Artifacts/NoiseRuntime/noise-ray-matrix-20261030-final/final-audit.json).
+[분석 JSON](../../../../Artifacts/NoiseRuntime/noise-ray-matrix-20261030-final/analysis/analysis.json), 비교 그림 (당시 자료 · `Artifacts/NoiseRuntime/noise-ray-matrix-20261030-final/analysis/comparison.png`), [최종 감사](../../../../Artifacts/NoiseRuntime/noise-ray-matrix-20261030-final/final-audit.json).
 
 ### 모든 Noise CPU 활성의 paired 효과와 한계
 
@@ -57,4 +57,4 @@ CPU angular-ray는 GT Prepare, HP→D는 worker Postprocess다. 같은 특성의
 
 이 stage의 실제8조건/두 World CPU 증분 비용과 모든 Noise CPU 활성 조건을 측정했다. native API 동등 입력 성능, 운영 independent CPU 후처리, non-FIRST return/sample, 고밀도 ray/센서 수 sweep, 실센서 Sim-to-Real 판정은 포함하지 않는다. 기존 N-02/N-05/N-AR-03/N-HPD-PROTOTYPE의 미검증 항목을 이 결과로 통과시키지 않는다. 구현 커밋은 기존 단계 게이트를 별도로 만족해야 한다.
 
-버전 관리용 요약·환경·원시 hash는 [측정 요약 CSV](../../../Reports/NoiseRayMatrix_2026-10-30/summary.csv), [분석 JSON](../../../Reports/NoiseRayMatrix_2026-10-30/analysis.json), [비교 그림](../../../Reports/NoiseRayMatrix_2026-10-30/comparison.png)에 복사했다. 원본 raw는 실행 ID별 Artifacts에 그대로 보존한다.
+버전 관리용 요약·환경·원시 hash는 측정 요약 CSV ([Git 보존](../../../MATERIAL_ARCHIVE.md) · `Docs/Reports/NoiseRayMatrix_2026-10-30/summary.csv`), 분석 JSON ([Git 보존](../../../MATERIAL_ARCHIVE.md) · `Docs/Reports/NoiseRayMatrix_2026-10-30/analysis.json`), 비교 그림 (당시 자료 · `Docs/Reports/NoiseRayMatrix_2026-10-30/comparison.png`)에 복사했다. 원본 raw는 실행 ID별 Artifacts에 그대로 보존한다.

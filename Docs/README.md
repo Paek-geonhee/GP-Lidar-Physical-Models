@@ -1,8 +1,16 @@
 # GP LiDAR 연구 문서
 
+발산 구현의 인계 문서는 [빔 발산 구현 회고와 11월 22일 체크포인트](Reports/BEAM_DIVERGENCE_CHECKPOINT_2026-11-22.md)다. Frustum Mask와 레거시 EC의 첫 비교부터 VisibleSurface 롤백, 전체 빔 가시 표면의 정답 검증, 10센서 발행 워커 분리까지 각 시도의 채택·탈락 근거를 날짜순으로 정리했다.
+
 이 디렉터리는 RGL 기반 다중 LiDAR의 구현 현황, 설계 계약, 실험 판정 기준과 근거 자료를 관리한다.
 
+## 연구 기록과 대표 시각 자료
+
+[Git 보존본 및 복원 방법](MATERIAL_ARCHIVE.md)에서 이전 연구 기록과 로컬 대표 시각 자료의 위치를 확인할 수 있다.
+
 ## 문서 읽기 순서
+
+11월 21일의 레거시 EC 판정과 새 표면 탐색 기술 선정 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/BEAM_VOLUME_SURFACE_SELECTION_2026-11-21.md`), VisibleSurface 종결과 기준선 복원 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/VISIBLE_SURFACE_OPTIMIZATION_CLOSEOUT_2026-11-21.md`), 헤드리스 PIE·RViz2 시각화 기록 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/VISIBLE_SURFACE_REVALIDATION_2026-11-21.md`)도 보존한다.
 
 1. [PROJECT_STATUS.md](PROJECT_STATUS.md) — 현재 소스에서 확인한 구현·검증·미검증 범위
 2. [PROJECT_ROADMAP.md](PROJECT_ROADMAP.md) — 단계별 목표와 완료 조건
@@ -20,7 +28,7 @@
 | 모듈 | 계획서 | 진척 보기 | 실행 프로그램 |
 |---|---|---|---|
 | Noise | [통합 계획](PhysicalModels/noise/04_noise_integrated-implementation-plan.md) | [HTML/SVG](PhysicalModels/noise/tools/noise-progress.html) | [Python](PhysicalModels/noise/tools/progress_visualizer.py) |
-| Divergence | [통합 계획](PhysicalModels/divergence/04_divergence_integrated-implementation-plan.md) | [HTML/SVG](PhysicalModels/divergence/divergence-progress.html) | [Python](PhysicalModels/divergence/tools/divergence_progress.py) |
+| Divergence | [방향 요약](PhysicalModels/divergence/00_divergence_direction-summary.md) · 구현·최적화 정리 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_OPTIMIZATION_SUMMARY_2026-11-08.md`) · [통합 계획](PhysicalModels/divergence/04_divergence_integrated-implementation-plan.md) | [HTML/SVG](PhysicalModels/divergence/divergence-progress.html) | [Python](PhysicalModels/divergence/tools/divergence_progress.py) |
 | Intensity | [통합 계획](PhysicalModels/intensity/04_intensity_integrated-implementation-plan.md) | [HTML/SVG](PhysicalModels/intensity/tools/intensity-progress.html) | [Python](PhysicalModels/intensity/tools/intensity_progress.py) |
 
 [2026-10-18 커밋·병합 및 검증 기록](Reports/WORKTREE_INTEGRATION_2026-10-18.md)

@@ -1,5 +1,7 @@
 # Divergence 문헌 요약
 
+2026-11-21 재조사에서는 Emre 등의 타원 원뿔–삼각형 교차와 Heckbert·Hanrahan의 투영 가시 영역 분할을 조합하는 근거를 검토했다. NVIDIA의 BVH 배치 순회와 OptiX 7 ray 입력 자료는 후보 계산과 최종 교차의 구현 경계를 판단하는 데 사용했다. 원문·식별자 및 적용 한계 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/BEAM_VOLUME_SURFACE_SELECTION_2026-11-21.md`)
+
 > 원문 보관: [Divergence 논문 목록](../../References/Papers/divergence/README.md). 공개 PDF 확보 여부와 서지 카드는 목록에서 구분한다. 2026-10-18 보관 작업은 아래 최초 조사일·열람 범위 및 `[계획]` 상태를 변경하지 않는다.
 
 - 상태: **[계획]**
@@ -7,13 +9,19 @@
 - 상호참조: [`01_divergence_research-plan.md`](01_divergence_research-plan.md), [`02_divergence_core-concepts.md`](02_divergence_core-concepts.md)
 - 접근일: §0은 2026-11-06, 기존 §1 자료는 2026-10-17에 확인했다 (Asia/Seoul).
 
+## 2026-11-20 후속 최적화 자료 확인 [계획]
+
+PBRT 4판 §7.3의 BVH 구축·배치·하위 트리 기각, Emre 등(2025, DOI `10.1111/cgf.70230`)의 빔 폭별 순회/정밀 교차 비용을 재확인했다. GP에는 entity BVH 구축·후보 탐색·가림/재조준을 분리해 측정하는 근거로 반영한다. [PBRT 저자 공개본](https://www.pbr-book.org/4ed/Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies) · [타원 원뿔 저자 원문](https://ssteinberg.xyz/2025elliptical_cones/2025_elliptical_cone_tracing.pdf)
+
+NVIDIA Nsight Systems 공식 User Guide의 Focused Profiling, Marking and Labeling Regions 및 계측 오버헤드 권고를 확인했다. CPU/CUDA timeline 연결은 상세 진단 실행으로 준비하며 본측정의 지연과 별도로 다룬다. 설치 버전의 Windows 지원과 실제 옵션 확인은 실행 시점에 수행한다. 접근일은 세 자료 모두 2026-11-20이며, GP의 추가 성능 효과는 미측정이다. [공식 문서](https://docs.nvidia.com/nsight-systems/UserGuide/index.html) · 조건·적용 한계·실행 계획 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_NEXT_OPTIMIZATION_PLAN_2026-11-20.md`)
+
 ## 0. 2번안 후속 조사 — 빔 안의 표면과 조준점 선택
 
 ### 0.1 현재 구현에서 풀 문제
 
 GP의 2번안은 중심 광선이 맞힌 entity의 캐시된 mesh-local BVH를 조회한다. 빔 전체를 감싼 AABB와 겹치는 leaf의 삼각형을 모아 인덱스 순으로 검사한다. 내접 16각형 빔과 앞뒤 거리 평면으로 자른 다각형의 **정점 평균**을 목표점으로 삼고, 보조 광선 한도에 도달하면 중단한다. 이후 RGL로 실제 교차를 확인하고 리턴을 선택한다. 중심 miss에는 표적을 만들지 않으며, 다른 entity를 의도적으로 조준하는 검색 경로는 없다. 같은 평면의 삼각형 분할이나 인덱스 순서가 바뀌면 한도 안에 드는 목표점도 달라질 수 있다. [표적 생성 소스](../../../Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/MeshGuided/RGLMeshGuided.cpp), [호출과 실제 교차](../../../Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergenceRuntime.cpp).
 
-기존 10센서 Noise OFF 상세 실행은 capture당 평균 503,209건의 삼각형 검사를 기록했다. 그중 약 94.3%는 표적 생성으로 이어지지 않았다. 후보 생성 평균 285.16 ms 중 clipping 계측 구간이 238.42 ms였으며, 그 구간에는 좌표 변환과 버퍼 처리도 포함된다. 이는 **비싼 검사에 들어가는 삼각형 수를 줄일** 근거다. 개별 최적화의 효과는 아직 측정하지 않았다. [상세 실행과 조건](../../Reports/DIVERGENCE_RETEST_12_2026-11-01.md).
+기존 10센서 Noise OFF 상세 실행은 capture당 평균 503,209건의 삼각형 검사를 기록했다. 그중 약 94.3%는 표적 생성으로 이어지지 않았다. 후보 생성 평균 285.16 ms 중 clipping 계측 구간이 238.42 ms였으며, 그 구간에는 좌표 변환과 버퍼 처리도 포함된다. 이는 **비싼 검사에 들어가는 삼각형 수를 줄일** 근거다. 개별 최적화의 효과는 아직 측정하지 않았다. 상세 실행과 조건 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_RETEST_12_2026-11-01.md`).
 
 ### 0.2 공개 1차 자료와 활용 범위
 
@@ -52,6 +60,8 @@ LAST의 부분 가림은 다음 조건으로 먼저 확인할 수 있다. 중심
 - **검색 비용 분리.** 기존 2번과 같은 16각형·대표점·예산으로 보수적 BVH 기각을 비교한다. node 방문 수, leaf 삼각형 수, clipping 진입 수, 표적 생성 시간과 표적 일치를 확인한다. 고정 링 1번은 과거 비교 자료로 보존한다.
 - **조준점 품질 분리.** 동일 입력에서 기존 대표점, 타원 원뿔 교차점, 중심성 후보를 비교한다. 중심 miss의 가는 판, 가림이 없는 두 깊이, 후면 완전·부분 가림, 같은 표면의 다른 삼각분할 및 인덱스 순서, `H≠V`, 경사면·공유 모서리·거리 경계를 사용한다. 제안 성공률, 실제 교차율, 의도한 표면 적중률, 최종 FIRST/LAST 표면과 거리 오차를 구분한다.
 - **통합 성능.** 통과한 후보만 4→10센서로 확대한다. 기존 2번, zero, 직접 RGL Native를 구분해 같은 조건에서 총 명시 ray 수, query 배치 수, 전체 지연·처리량·drop을 측정한다. 목표점 예산과 전환 판단 기준은 실행 전에 고정한다. 신규 구현·실행 ID·성능 판정은 이번 문헌 조사에서 생성하지 않았다. [실험 프로토콜](../../EXPERIMENT_PROTOCOL.md).
+
+논문 기반 두 경로의 10센서 진단 이후에는 leaf 조기 기각, CPU 후보 구성 병렬화, 센서별 ROS 2 발행 대기를 우선 검토한다. 추가 최적화 조사 및 검증 순서 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_MESH_OPTIMIZATION_RESEARCH_2026-11-06.md`).
 
 ## 1. 확인한 자료
 

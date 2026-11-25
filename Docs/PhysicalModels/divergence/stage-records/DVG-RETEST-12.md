@@ -87,7 +87,7 @@ main에서 canonical 소스를 통합했다. `FRGLCaptureTiming`에 snapshot/wor
 
 ## 최종 자동화 테스트 결과와 측정 (2026-11-01)
 
-[전체 보고서](../../../Reports/DIVERGENCE_RETEST_12_2026-11-01.md)와 `Artifacts/DivergenceRuntime/dvg-retest12-zero-results-20261101-01/`의 통계·원시 hash·mesh 진단을 따른다. 1번 Native 계약10/10,2번 계약6/6(7fixture×9정책과 generation/empty 경계),2번 이종/공통 각4→10센서의3경로 기능·원본ROS, 최종 공통회귀6/6을 통과했다. 정식4run×9phase의capture 실패0,회계/원본수신 통과이며 raw는 새`-02`로 보존했다. Noise OFF/H=V전각0.15°의World 유지/재생성 각각 CPU1 평균520.38/517.29ms, CPU2 320.30/340.20ms로 Native 기준보다 크게 느렸고, 요청 미발급·추가busy-drop도 관측되어 성능 목표는 미달이다. 2번 상세run은별도380.43ms이고 후보 생성285.16ms 중clipping238.42ms였다. NativeOnly450key/공통hit거리median2.08cm·p9527.47cm(10센서공통profile), center-miss검출손실,다른entity LAST12m대10m,동일평면triangle2→128시proposal2→6을 진단했다. 이 차이는 Native를 물리 정답으로 둔 오차가 아니며, 물리 정확도 향상을 확인한 결과도 아니다.
+전체 보고서 ([Git 보존](../../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_RETEST_12_2026-11-01.md`)와 `Artifacts/DivergenceRuntime/dvg-retest12-zero-results-20261101-01/`의 통계·원시 hash·mesh 진단을 따른다. 1번 Native 계약10/10,2번 계약6/6(7fixture×9정책과 generation/empty 경계),2번 이종/공통 각4→10센서의3경로 기능·원본ROS, 최종 공통회귀6/6을 통과했다. 정식4run×9phase의capture 실패0,회계/원본수신 통과이며 raw는 새`-02`로 보존했다. Noise OFF/H=V전각0.15°의World 유지/재생성 각각 CPU1 평균520.38/517.29ms, CPU2 320.30/340.20ms로 Native 기준보다 크게 느렸고, 요청 미발급·추가busy-drop도 관측되어 성능 목표는 미달이다. 2번 상세run은별도380.43ms이고 후보 생성285.16ms 중clipping238.42ms였다. NativeOnly450key/공통hit거리median2.08cm·p9527.47cm(10센서공통profile), center-miss검출손실,다른entity LAST12m대10m,동일평면triangle2→128시proposal2→6을 진단했다. 이 차이는 Native를 물리 정답으로 둔 오차가 아니며, 물리 정확도 향상을 확인한 결과도 아니다.
 
 ## 커밋 확정 근거 — 최종 판정
 

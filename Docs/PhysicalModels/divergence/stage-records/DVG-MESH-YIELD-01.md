@@ -6,7 +6,7 @@
 
 기준 마스크 `14`는 ROS 2 발행 그래프의 마지막 Yield에서 XYZ 크기를 확인한다. 마스크 `30`은 동일한 FrustumMask 통합 CPU·센서별 배치 발행에서 완료용 Yield에 `RGL_FIELD_INTENSITY_F32`만 전달하고 해당 필드의 크기를 확인한다. 고정 RGL에서 `rgl_graph_get_result_size`는 노드 완료를 기다리고, `YieldPointsNode`는 XYZ가 요청되면 별도로 호스트 캐시를 채운다. 완료용 노드는 여전히 ROS 2 publisher 뒤에 있다. 발행 format과 메시지 필드, timestamp, 센서별 topic, Native 잠금과 그래프 정리는 두 조건이 공유한다. [고정 RGL 결과 API](https://github.com/RobotecAI/RobotecGPULidar/blob/d615cd52fcf34bbe14a300375296d55fc9455c1e/src/api/apiCore.cpp), [Yield 구현](https://github.com/RobotecAI/RobotecGPULidar/blob/d615cd52fcf34bbe14a300375296d55fc9455c1e/src/graph/YieldPointsNode.cpp).
 
-두 조건에서 Worker 잔차를 Scene 시간 설정, 원 ray와 설정 검증, 중심 query 요청 생성, 중심 hit 인덱스 생성, 선택 리턴 배열 복사, 발행 전 Native 재잠금 대기로 분리한다. 분리 시계는 Worker 경과 시간의 부분집합이고 기존 발행·query·선택 시계와 겹치지 않는다. 소계 외에는 잔차로 보존한다. [기존 병목과 측정 경계](../../../Reports/DIVERGENCE_FRUSTUM_TAIL_LATENCY_2026-11-06.md).
+두 조건에서 Worker 잔차를 Scene 시간 설정, 원 ray와 설정 검증, 중심 query 요청 생성, 중심 hit 인덱스 생성, 선택 리턴 배열 복사, 발행 전 Native 재잠금 대기로 분리한다. 분리 시계는 Worker 경과 시간의 부분집합이고 기존 발행·query·선택 시계와 겹치지 않는다. 소계 외에는 잔차로 보존한다. 기존 병목과 측정 경계 ([Git 보존](../../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_FRUSTUM_TAIL_LATENCY_2026-11-06.md`).
 
 ## 트러블슈팅
 
@@ -52,6 +52,6 @@ StreetCanyon, 10센서×1,224 ray, FIRST, Noise OFF, H/V 전각 0.15°, 보조 �
 
 출력과 반복 측정의 회계를 검증했다. 후속 성능 비교의 기준은 XYZ `14`이며 Intensity `30`은 실험 마스크로 재현할 수 있다. 두 조건 모두 최대 100 ms 미만 목표에 미달했다. 다음 우선순위는 원 ray 검증과 첫 Scene 시간 설정의 내부 비용을 더 좁히는 것이다.
 
-공통 마스크 열거의 완료용 Yield 비트를 메쉬 기하 코드와 함께 보존한다. 발행 graph와 Worker 계측은 운영 런타임의 별도 반영 범위다. [공통 소스 빌드·회귀](../../../Reports/DivergenceConePrerequisite_2026-11-14/geometry-verification.json)
+공통 마스크 열거의 완료용 Yield 비트를 메쉬 기하 코드와 함께 보존한다. 발행 graph와 Worker 계측은 운영 런타임의 별도 반영 범위다. 공통 소스 빌드·회귀 ([Git 보존](../../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DivergenceConePrerequisite_2026-11-14/geometry-verification.json`)
 
-2026-11-14 [검증] 공통 capture·Scene·통합 운영 소스에 연결했다. 분리한 소스에서 Editor·Game 빌드, RGL 기능 회귀 및 ROS 2 원본 수신을 검증했다. [운영 단계와 재검증 근거](../../../Reports/DivergenceRuntime_2026-11-14/README.md)
+2026-11-14 [검증] 공통 capture·Scene·통합 운영 소스에 연결했다. 분리한 소스에서 Editor·Game 빌드, RGL 기능 회귀 및 ROS 2 원본 수신을 검증했다. 운영 단계와 재검증 근거 ([Git 보존](../../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DivergenceRuntime_2026-11-14/README.md`)

@@ -1,10 +1,38 @@
 # 실험 및 판정 프로토콜
 
+## 2026-11-24 전체 빔 선행 중심 교차 생략
+
+같은 Editor 바이너리에서 마스크 17·전용 발행 워커·전체 빔 안정화 프리셋을 양쪽에 적용하고 `-RGLBeamSkipCenter`만 전환한다. 4센서 고정·변형 장면에서는 FIRST/LAST의 정답 엔티티와 거리 1 mm, 기존 1 μm 빔 경계 여유, 실제 RGL XYZ와 센서별 원 ray 귀속을 확인한다. 변형 장면에서도 중심축 정답, 발산 OFF·영각·보조 예산 0, 일부 또는 전체 무리턴의 실제 제출 수를 확인한다. Native 각도 노이즈는 별도로 실제 중심 pose 회수와 후속 공유 교차를 확인한다. StreetCanyon 고정 4센서에서 CPU Noise 3종·LAST와 원본 4토픽을 확인하고, 발행 실패·복구와 pending World 종료를 회귀 시험한다.
+
+StreetCanyon 10센서 각 1,224광선, 보조 예산 57, 공통 마스크 238, CPU Noise 3종, LAST, 10 Hz, UDPv4, 상주 그래프 워커·비동기 H2D·Angular-ray 선계산 OFF로 새 World별 10초 예열·30초 측정이다. seed 104729는 기존→생략, 130363은 생략→기존, 155921은 기존→생략 순서로 실행한다. 다른 PIE가 종료될 때까지 기다리고 strict-v1(CPU 최대 15%, GPU 최대 5%, 연속 10표본)을 통과한 실행만 사용한다. 실행 중 다른 Editor 감시를 계속한다.
+
+각 실행에서 실제 RGL 제출, 원본 토픽별 stamp·point count·field 오류, 예정 슬롯 기준 완료율·busy-drop·미발급·실패, 완료 배치의 전체 평균·p95·최대와 100 ms 이상 건수를 기록한다. 고정·변형 장면 및 수명 게이트를 통과하고, 세 seed 중 둘 이상에서 p95가 개선되며 합산 완료율과 100 ms 이상 비율이 악화되지 않을 때 채택 후보로 본다. 최대·미발급·원본 누락도 함께 검토한다. 11월 22일 비교 기준 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/BEAM_100MS_STABILITY_2026-11-22.md`) · 발행 워커 기준 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/PUBLICATION_WORKER_HANDOFF_2026-11-22.md`)
+
+교차 결과 복원 A/B는 빠른 LAST·마스크 17·전용 발행 워커를 양쪽에 두고 요청 경로의 복사/이동만 전환한다. ray별 시계가 들어가는 비용 분해 실행은 성능 집계에서 분리한다. 원본 토픽 및 메시 경로·sample·실제 XYZ의 회귀와 함께 복원 지연, 요청→ready, 예정 슬롯 대비 완료·≥100 ms·busy-drop·미발급을 seed별로 판정한다. [조건과 원시 자료](PhysicalModels/divergence/stage-records/DVG-QUERY-PATH-MOVE.md)
+
+비동기 통합 발행에서는 요청 판정, 수확 완료, busy 해제·인계, 발행 워커 시작, 발행 native 잠금 획득, 발행 종료, worker ready, Game Thread 결과 회수를 같은 단조 시계로 기록한다. 새 측정의 완료 배치마다 시각 순서와 계산/발행 스레드 ID를 검증한다. 이전 배치 발행 중 수락된 다음 요청은 busy 해제 이후인지 확인한다. busy-drop·미발급은 예정 슬롯 기준, 전체 지연은 완료 배치 기준으로 판정한다. 필드·검증 조건 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/PUBLICATION_WORKER_HANDOFF_2026-11-22.md`)
+
+버퍼 재사용 효과는 같은 빌드에서 스냅샷·교차 CPU 배열·후보 면·선택 그룹·발행 포장·교차 그래프를 한 번에 하나씩 켜고, 여섯 가지를 함께 켠 조건도 측정한다. 세 seed에서 단독 조건은 같은 seed의 두 기준 평균, 전체 조합은 순서를 바꾼 인접 기준과 대조한다. 원본 4토픽은 장면 시각을 캡처 번호로 역매핑해 동일 번호의 레이아웃·payload 해시를 확인한다. 비교 행렬 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/BUFFER_REUSE_CROSS_2026-11-22.md`)
+
+CPU 발산·native 후처리 회귀는 4센서에서 각도/거리/둘 다/Off 프로필에 결정적 편향을 주고 같은 장면 시각의 원본 PointCloud2를 대조한다. 10센서는 표준편차를 활성화해 3/3/3/1로 실행한다. 매 capture에서 실제 `rgl_graph_run`의 단계·센서·sequence·점 수를 검사한다. 유효 native 입력이 있으면 후처리 1회, 없으면 0회다. 중복·추가 제출과 누락을 실패 처리한다. 예열 포함 제출 횟수와 측정 창의 요청→전체 ready 지연·외부 원본 수신을 각각 기록한다. 실행 조건 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/NATIVE_POST_NOISE_BATCH_2026-11-22.md`)
+
+통합 발산 성능 실행에서는 예열부터 종료까지 완료·busy-drop를 검사한다. 10센서 StreetCanyon에서 실제 그래프 제출의 장면 시각, 단계, 센서 ID·capture sequence·입력 광선 수를 원시 캡처와 대조한다. 중심은 참여 광선 전체 1회, 보조는 후보가 있으면 공유 1회, 통합 발행은 유효 결과가 있으면 1회다. Off 또는 후보 없는 센서는 보조 제출의 입력에 없을 수 있다. 센서별 추가 연산·발행과 중복 단계는 오류로 기록하여 성능 채택에서 제외한다. 과거 집계값만 있는 실행과 실제 호출 위치를 기록한 실행을 구분한다. [제출 검사](../Scripts/Check-RGLUnifiedGraphSubmissions.py)
+
+2026-11-22 전체 빔 CPU 안정화 실험. 60 ms 평균·약 80 ms 최대는 이상 목표다. 이번 실험에서 100 ms 미만 안정화는 세 seed 각각의 전체 배치 p95 < 100 ms를 기준으로 판정하며, 100 ms 이상 건수·비율, p99·최대, 예정 900슬롯의 완료/busy-drop/미발급과 원본 수신을 함께 공개한다. 모든 관측 배치가 100 ms 미만인지도 별도로 판정한다. 정확성·제출·토픽 회귀를 통과한 안 중 지연 초과율이 낮고 처리량을 보존한 안을 비교한다. 첫 seed 선별 뒤 동일 빌드·새 World로 세 쌍 교차하고 계측 실행은 분리한다.
+
+**활성 EllipticalCone의 표면 판정.** Noise OFF에서 실제 센서 원점과 각 반환 XYZ를 잇는 선분을 유한 표면과 독립적으로 교차시킨다. 가장 가까운 불투명 교차의 앞면·깊이·엔티티·반환 거리 일치와 선택 샘플의 실제 XYZ 보존을 요구한다. 뒷면, 완전 가림, 빈 장면도 검사한다. 반환점의 유효성, 올바른 무리턴, FIRST/LAST 최적 표면 검출을 각각 집계한다. 직접 Native의 정책 정답은 선택 엔티티와 거리로 비교한다. 고정 배치와 조준 보정 후 최초 평가한 보류 배치의 분모를 분리한다. 시험 조건·허용오차·원시 기록 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/ELLIPTICAL_CONE_PHYSICAL_SURFACE_2026-11-21.md`)
+
 - 상태: [계획]
 - 목적: 독립·통합 LiDAR 실행의 정확도, 특성 보존과 처리비용을 같은 조건에서 비교한다.
 - 현재 결과: 이 문서는 측정값을 포함하지 않는다. 실행 ID와 원시 데이터가 없는 수치는 결과로 기록하지 않는다.
 
 ## 1. 고정 조건
+
+2026-11-06 메쉬 발산 최적화 순차 A/B의 1차 진단은 동일 소스·Editor 바이너리·map·Native DLL에서 최적화 비트만 바꾼다. StreetCanyon, 실제 PIE NullRHI, FIRST, Noise OFF, H/V 전각 0.15°, 보조 ray 한도 57, 원본 ROS 2를 고정한다. 수준별 4센서 원본 수신·회계 통과 후 10센서에서 10초 예열과 30초 측정의 단일 반복으로 국소 비용과 전체 지연·누락을 점검한다. 유휴 기준을 넘은 4센서 실행은 기능만 판정한다. [순차 A/B 설계](PhysicalModels/divergence/04_divergence_integrated-implementation-plan.md#dvg-mesh-opt-01--메쉬-발산-순차-ab).
+
+후보 조합과 원래 메쉬 경로의 반복 A/B는 통합 CPU만 실행하며, 각 조건에서 10초 예열·30초 계측을 3회 수행한다. World 유지 실행은 조건 내 반복 간 동일 World를, 재생성 실행은 반복마다 새 World를 검증한다. A/B 조건 사이에는 Editor를 재시작한다. 조건 순서는 유지에서 A→B, 재생성에서 B→A다. 이 비교로 최적화 효과를 판정한다. Native와 CPU 간 전환, 전체 물리 정확도, §7의 모듈 합격 판정은 별도다.
+
+2026-11-07 FrustumMask 발행 완료 A/B는 기준 마스크 `14`와 Intensity 완료용 Yield를 더한 `30`을 동일 계측 바이너리에서 비교한다. 두 마스크의 고정 pose 4센서 기능 게이트에서 선택 리턴 CSV와 실제 ROS 2 메시지의 layout·payload를 비교한다. 메시지의 capture stamp는 수신 순서와 topic 공통성으로 별도 검사한다. 이어 이동 10센서 World 재생성에서 `30` 3회 종료 뒤 `14` 3회를 실행한다. 완료 배치의 최대·p95·100 ms 이상 배치 수와 미발급·busy-drop을 보존하고 Worker 세부 구간을 동일 방식으로 집계한다.
 
 각 비교군은 다음을 동일하게 유지한다.
 
@@ -25,7 +53,7 @@
 ### 2.1 실행 구조
 
 - `I`: 센서별 독립 graph
-- `U`: 하나의 통합 graph
+- `U`: 교차 단계마다 참여 센서의 광선을 하나의 통합 graph로 제출한다. 중심·보조처럼 결과 의존성이 있는 교차 단계는 순차 실행할 수 있다. 발행 그래프 제출은 교차 제출과 구분해 집계한다.
 - `Z`: zero/noise identity 기준선
 - `N`: 공통 RGL native 특성 기준선
 - `C`: 센서별 CPU 특성 후보
@@ -256,6 +284,8 @@ GIF/MP4는 디코딩 frame 수·순서·실제 재생·GIF loop/duration·MP4 du
 - 이번 변경은 문서 규약 추가이며 새 4/10센서 실행·시각 자료 생성·물리/성능 검증을 수행했다는 뜻이 아니다. 시각화 gate는 모듈 전체 통계·A/B·성능·외부 수신·실센서 검증 완료를 대신하지 않는다.
 
 ## 4. 성능 측정
+
+2026-11-01 사용자 요청의 `DVG-SERVICE-TIMING`은 기존 발산 Noise OFF 조건에서 두 World·3경로 각각 예열10초+30초를1회만 진단 측정한다. GPU 서비스 시간은 `rgl_graph_run` 직전부터 마지막 결과 field 회수 완료까지이며 host API 처리·대기·복사를 포함한다. CPU 분할은 이 구간 밖 경과 시간이며 OS thread CPU 시간이 아니다. 발행 요청→native completion은 ROS/native CPU도 포함하므로 별도 발행 서비스로 명시한다. 상세 계측 ON·새 바이너리·새 실행 ID를 보존하고 이전 coarse3반복과 합치거나1회로 통계 성능 판정을 대체하지 않는다.
 
 다음 시간을 분리한다.
 
@@ -587,3 +617,155 @@ A=기존 scalar 경로, B=공통 FNV-1a prefix 캐싱, C=B+중복 기하 계산 
 실질적인 통합 경로 개선은 정확도 통과, 시간 감소율95% 구간 하한>0, paired 반복의 관측 busy-drop율 증가 없음이 함께 확인될 때 주장한다. 순수 계산 개선은 GPU/native 발행·전체 지연 개선과 별도로 판단한다.
 
 최적화 성능 준비 검사 -01/-02는 monitor 시작 직후 CPU20.8/22.0% 뒤5–11%로 안정된 표본 때문에 UE를 시작하지 못했다. 이후 모든 A/B/C 성능 실행은 monitor 시작 대기12초를 별도 기록하고 다음 신선한10초 구간(CPU2초×5, GPU1초×10)의 동일한 최대15%/5% 기준을 적용한다. 시작 표본을 삭제하지 않고 telemetry에 보존하며 기준을 완화하지 않는다.
+
+## 2026-10-31 Noise CPU와 native 발산·신호 처리 호환성 [계획: 사용자 요구, 실행 전]
+
+Noise CPU 레이어는 다른 물리 기능의 native API를 유지한 상태에서도 검증해야 한다. 기존 Noise 단독·FIRST·발산 0 실험을 아래 결합 조건의 통과로 소급하지 않는다. 구현 경계는 SENSOR_MODEL_IMPLEMENTATION_PLAN과 Noise 01·02·04의 같은 날짜 절을 따른다.
+
+| 고정·전환 항목 | 사전 고정할 비교 |
+|---|---|
+| Noise | angular-ray/hitpoint/distance 각각의 zero/native/CPU와 지원 조합. CPU 활성 하위 모델의 동일 native 효과만 중립화한다. 단일 하위 모델 전환 시 다른 Noise의 선택도 기록·유지한다. |
+| native 발산 | H/V 0 대 비영 조건을 분리하고 API 값·ray 입력·실제 후보/선택 결과를 기록한다. Noise 시험을 위해 비영 발산을 임의로 0으로 바꾸지 않는다. |
+| native return | FIRST 후 LAST/SECOND/STRONGEST 및 실제 지원할 dual 정책을 개별 검증한다. 중복 ray index·누락 역할·같은 후보의 복수 슬롯을 포함한다. 미지원 정책은 거부/보류로 남긴다. |
+| native 신호 | 실제 사용하는 default intensity·reflectivity alpha 및 지원되는 기존 신호 설정을 고정하고 native 산출값의 보존을 확인한다. 별도 역제곱 거리 모델을 native 감쇠 API로 간주하지 않는다. |
+| 실행 구조 | 독립/통합, 같은 World 전환/재생성·예열, 원점·좌표·range·topic·field·drop 조건을 기존 규약대로 대응한다. 공통 native 설정의 센서별 특성 손실은 별도 진단으로 보존한다. |
+
+정확도 검사는 동일 capture의 native 선택 결과를 CPU 후처리 직전 보존해 대응한다. valid hit에 대해 Noise zero는 XYZ·distance의 exact identity, 비영 후처리는 기존 각도·signed 거리 식과 metadata 귀속을 확인한다. return 역할·count·기존 native intensity 등 Noise가 바꾸지 않는 field는 전후 일치해야 한다. Angular-ray ON은 실제 교차·입사각·신호가 달라질 수 있으므로 OFF와 hit 집합/intensity exact를 요구하지 않는다. native RNG/발산의 재현성이 미확정이면 별도 capture의 bitwise 동일을 가정하지 않고 동일 원본 hit 및 선언한 통계 단위로 비교한다.
+
+Noise 전 물리 거리는 native Distance node까지 포함한 hit Noise 적용 전에 보존해야 하며, 필요한 입사각·return type·식별 정보도 readback/sidecar 경계를 검증한다. native 내부 sample ID가 노출되지 않는 경우를 기록하고 sample index를 만들어 채우지 않는다. native 신호를 Noise 후 측정 거리로 재감쇠하거나 Strongest를 재선택하는 동작은 이 호환성 경로에 넣지 않는다.
+
+통계 표본·반복·분포·거리 return 상관·XYZ 허용치는 기존 §7의 해당 기준을 유지한다. native 신호의 원본 보존 검사는 동일 buffer/field identity 검사이며 새 감쇠식의 수치 검증이 아니다. 실제 미지원 조합, 추가 기하/신호 수치 모델의 tolerance와 fixture는 실행 전에 기록하고 결과에서 지원 범위를 좁혀 숨기지 않는다.
+
+성능은 각 결합 조건의 정확도 통과 후 같은 native 설정·입력·출력 경계를 유지해 GT 준비/완료 대기/readback/CPU 후처리/publish/전체 latency·완료/drop을 측정한다. Noise 단독 CPU 시간 절감을 native 기능 결합 또는 +10% API/CPU gate 통과로 대신하지 않는다. 기능·원본 수신 후 §3.5의 실제 PIE 3케이스×4센서→10센서 live RViz 시각 gate를 별도로 수행한다. 새 run ID/raw/manifest가 생기기 전까지 이 절은 미실행 계획이다.
+
+### FIRST 결합 시험 사전 고정 조건 (2026-10-31)
+
+실행 전 조건은 `Artifacts/NoiseRuntime/native-compat-20261031-plan-01/preregistered-conditions.json`에 보존한다. N10은 센서별 native Noise 10graph 비동기 참조, C10은 동일 구조에서 Noise 3종을 CPU로 전환한 참조, U1은 운영 통합 비동기 CPU 1graph다. N10/C10은 Noise 경로 비교이며 N10/U1은 병합 효과까지 포함한다. 두 비교를 같은 구조의 +10% gate로 혼동하지 않는다. 각 경로는 native H/V 발산 0.5°, FIRST, intensity100, alpha0.1을 유지한다.
+
+4센서 A/B/C/Off 후10센서3/3/3/1, zero/mean-only/stochastic를 검사한다. mean-only는 AR0.5°/HP0.25°/D0.02m, 모든 sigma0이다. stochastic는 AR sigma0.1/3/10°, HP mean0.01° sigma0.05/0.15/0.35°, D mean0.005m base0.01/0.03/0.08m rise0.002/m이다. seed104729/130363/155921의 405개 분포 cell마다 고유 key10000개, |정규화 평균|≤0.05, |표준편차−1|≤0.05를 적용한다. HP 각도 역복원의 안정성 조건은 range≥2m 및 |Z|>0.5sqrt(X²+Z²)다. AR은 compact 전 전체 pose로 역복원한다. Native 난수열의 bitwise 동등성은 요구하지 않는다. KS 비교는 설명용이며 사후 pass threshold를 만들지 않는다.
+
+U1의 정확도는 동일 제출 world rays를 native 발산·신호로 재교차한 뒤 scalar CPU 참조와 대조한다(XYZ/distance≤1mm, intensity exact). mean-only Native/CPU 기하≤1mm와 hit key 집합 동일을 별도 검사한다. CPU zero는 보정 함수 bypass를, native zero node의 정규화 float 오차는 별도 1mm 수치 대조를 기록한다. native intensity=100cos(incident)의 절대오차≤0.001, reflectivity=alpha×intensity×보정 전 distance²의 상대오차≤1e-4를 확인한다. 이 식을 별도 intensity 거리 감쇠 모델로 확대하지 않는다.
+
+추가 native 의도성 대조는 발산0°→0.5°에서 선택 hit 변화>0, intensity100→50에서 동일 기하와 intensity0.5배(오차≤0.001), alpha0.1→0.2에서 reflectivity2배(상대오차≤1e-5)다. FIRST_LAST는 native 실행과 반복 ray index를 확인하고 CPU 경로의 명시적 거부를 검사한다. 이 음성 검사는 dual 호환성 통과가 아니다.
+
+성능은 같은 최종 Editor DLL로10센서×1224rays×10Hz, 예열10초+정상30초, 3반복 N/C/U→C/U/N→U/N/C를 World 유지/매조건 재생성에서 각각 실행한다. 신선한 유휴10초 CPU최대15%/GPU최대5% gate를 유지한다. 정상 구간은 tag가 아니라 실제 request timestamp로 분류하고 전후 경계 요청을 별도 보존한다. 센서 latency와10센서 batch latency, GT prepare, readback(완료 대기 포함), CPU postprocess, publish 완료, complete/drop을 기록한다. reference submit_ms는 미계측이며0을 측정값으로 해석하지 않는다. reference queue는 worker 진입 대기, mutex 대기는 execute에 포함하므로 U1의 구간과 단순 합산 비교하지 않는다. 추론 단위는3반복이며 paired log-ratio의95% t구간(df2)을 함께 보고한다.
+
+live 비교는 개별 native/N10, 기존 통합 공통 native, 통합 CPU/U1의3케이스를4→10센서로 실행한다. 기존 통합 native에 HP stage가 없는 사실과 공통 파라미터 손실은 진단으로 유지한다. 원본 수신 ACK 이후 RViz를 열고 phase별 캡처 handshake로 다음 조건에 진행한다. 화면 갱신 QA와 원본 수신은 성능 측정과 분리한다.
+# 2026-11-01 Divergence 공통 기능 fixture 추가 [계획·검증 진행]
+
+native-reference/FIRST/Noise=0의 센서별 native 대 CPU 비교 허용오차는 실행 전에 거리 0.001m, XYZ 각 성분 0.002m, native intensity 0.01로 고정한다. hit/원 ray/슬롯 대응은 exact이며 실제 owner 궤적은 cm 값의 경로 간 일치를 확인한다. `Scripts/Analyze-RGLDivergence.py`가 동일한 명령 frame의 첫 구간을 대조한다. 이 허용오차는 mesh/spacing의 정확도 향상 기준이나 Strongest 판정 기준이 아니다.
+
+별도 후처리 원점 진단은 FIRST/실제 sample XYZ/native Distance/Angular-hitpoint off에서 실제 제출 원점 기준의 거리 변위 식을 검사한다. `Scripts/Audit-RGLDivergencePostOrigin.py`의 첫 CPU frame exact key 대응, 잔차 norm≤50µm를 수정 후 실행 전에 고정했다. 이는 FP32 좌표·거리 왕복의 기능 불변식이며 위 native parity 허용치나 물리 정확도 기준을 대체하지 않는다. 수정 전 실패와 수정 후 실행은 별도 run ID/새 파일로 보존한다.
+
+실행 도구 `Scripts/Run-RGLDivergence.ps1`은 방안 1→2→3 직렬 잠금과 run ID별 no-overwrite 기록을 사용한다. 최초 기능 조건은 StreetCanyon 실제 PIE(-NullRHI), 4센서 A/B/C/Off, 전각 H=V=0.05/0.15/0.5/0도, FIRST, Noise native off의 identity 대조다. `-NativeNoise` 조건에서는 다른 특성을 native로 유지한 결합 검증을 별도로 한다. 실제 owner에 동일 world-X 왕복 변위를 적용하며 초기 Noise 배치·자세를 보존한다. 명령 궤적 step과 World/wall 시간을 구분하고 이 fixture의 완료 대기 기반 frame 시간은 처리량/10Hz 성능 근거로 사용하지 않는다. cap·참조 거리·target 범위와 시각 게이트 제한은 [DVG-MAIN-01](PhysicalModels/divergence/stage-records/DVG-MAIN-01.md)을 따른다. 4센서 기능→원본 ROS 수신→RViz 직접 live 캡처·QA 및 자원 해제 후 10센서를 실행한다. 기존 warm-up/반복·정확도·성능 판정 조건을 면제하지 않는다.
+
+## 2026-11-01 사용자 요청: Divergence 재시험 유휴 기준 완화
+
+방안1·2의 `DVG-RETEST-12` 후속 실행은 `relaxed-v2`를 기본으로 한다. 약1초 간격으로 수집한 10개 표본의 **평균 CPU≤30%, 평균 GPU≤10%**를 시작 조건으로 사용한다. 순간 최대값으로 차단하지 않으며 모든 표본·평균·최대값을 보존한다. 표본 누락·NaN/무한대·0–100% 범위 밖 값은 통과시키지 않는다.
+
+이것은 사용자 요청에 따른 신규 환경 조건이다. 기존 `strict-v1`(10개 표본의 최대CPU≤15%/GPU≤5%) 원시 실패·성능 결과는 그대로 유지하고 소급해 성공 처리하지 않는다. 새 Native 기준선과 CPU 후보는 같은 유휴 정책에서 다시 수집한다. manifest·analysis의 `idlePolicy`와 `comparisonCohort`로 구분하며 서로 다른 정책의 표본을 같은 반복군으로 합치지 않는다. 예열10초·정상30초 이상·3반복·직렬 실행·수치 정확도·drop/지연 판정은 유지한다. 이전 Noise 최적화/호환성 실행의 고정 조건을 변경하는 것은 아니다.
+
+후속 사용자 범위 변경(2026-11-01, DVG-RETEST-12 한정): Noise 결합 시험을 생략하고2번 Noise OFF 비교를 우선한다. 1번의 진행 중 Noise run은 사용자 중단으로 보존·제외하며 이후 Noise 조건을 실행하지 않는다. Noise OFF/H=V전각0.15°/FIRST의 두World×3반복·예열/측정·latency/drop/cadence 기준은 유지한다. 상세 profiling은 별도 진단이며 정식 반복에 합치지 않는다. 변경 이력은 stage 기록 및 `Artifacts/DivergenceRuntime/retest-12-20261101-01/user-scope-amendment-no-noise.json`을 따른다. 기존 Noise 모듈의 실험 조건은 바꾸지 않는다.
+
+
+## 2026-11-08 FrustumMask 순차 개선 [계획]
+
+문자열 원 ray 키를 GUID·uint64 capture·local ray 구조체 키로 대체(비트 32), FIRST 선택의 불필요한 정렬 생략, query 배열 예약·결과 이동 순으로 하나씩 구현·검증한다. 각 단계는 직전 채택 마스크와 같은 바이너리로 고정 pose 4센서의 선택 리턴 및 원본 ROS 2 payload exact 비교를 먼저 통과해야 한다. 이어 후보 B 3회 종료 후 기준 A 3회, 매회 World 재생성·10초 예열·30초 측정, Noise OFF·FIRST·10센서×1,224ray·H/V 전각 0.15°·보조 한도 57·FrustumMask·NullRHI PIE를 유지한다. 처음 기준은 XYZ 발행 마스크 14다. 각 단계 최대·p95·100 ms 이상 배치, 완료·누락·Worker 세부 시계를 기록한 후 다음 변경에 착수한다. Sample 식별자·중복/유효성 검사·동률 우선순위·실제 교차·좌표·native 동기화 계약은 유지한다. 원시 자료는 Artifacts/DivergenceRuntime/frustum-followup-20261108-01 및 고유 실행 ID에 보존하며 실센서·모듈 전체 완료를 판정하지 않는다.
+
+
+## 2026-11-08 순차 비교의 종료 경계 [일부 보류]
+
+FrustumMask 키·FIRST·저장 공간 최적화는 각 단계의 같은 바이너리에서 직전 조합과 비교한다. 시작 유휴 통과만으로 계측 중 자원 부하 차이를 통제했다고 간주하지 않는다. 저장 공간 비교의 기준 마지막 반복에서 GPU 부하가 혼입돼 반복별 자료를 보존하고 정식 효과 판정을 보류했다. 유휴 재시도 실패 후 사용자가 현재 확보한 결과까지만 정리하도록 지시해 추가 성능 계측은 종료했다. 정상 일부 반복·변경군만의 결과는 부분 진단으로 표시하고 유효한 양쪽3회 A/B로 승격하지 않는다. 출력·원본 수신·회계 검증과 성능 채택은 별도로 기록한다. 실행과 판정 경계 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_FRUSTUM_FOLLOWUP_2026-11-08.md`).
+
+
+## N-AR-PREFETCH-01 — 발행과 다음 Angular-ray 준비 중첩 [계획·구현 중]
+
+사용자 요청(2026-11-08)에 따라 현재 capture 발행 시작 시 다음 sequence용 sensor-local noisy pose를 값 전용 Worker에서 준비한다. 이 추측은 관리자의 Request/Accept/Drop/Finish를 호출하거나 번호를 예약하지 않는다. 다음 실제 요청은 기존 DropNewest depth1 판정 뒤 GUID·World·관리ID·sequence·seed·Angular 설정·패턴·최적화 수준이 모두 일치하는 완료 캐시만 소비하고 현재 Body transform으로 월드 pose를 만든다. 준비 미완료·키 불일치는 대기 없이 원래 Build로 fallback한다. 요청 횟수와 sequence 공백은 유지한다. 모드·센서 수명 변경 및 World 종료는 capture drain 후 native lock 밖에서 준비 task를 정리한다. 캐시는 기본 OFF, SetAngularNoisePrefetch 또는 RGLAngularNoisePrefetch=0/1로 선택한다. 기존 계산·난수 키·native 경로는 유지한다.
+
+기능 검증은 scalar bit exact(최적화3종·zero/off·변경pose), 키/설정/패턴/World 불일치, busy-drop 번호 소모 및 관리자 요청 수, 실제 async PIE와 teardown을 먼저 수행한다. 이후 동일 바이너리에서 기존 FrustumMask110·Noise ON·FIRST·보조예산57을 고정하고 cache OFF/ON의4센서 원본ROS 게이트 후10센서 World 재생성 각3회(예열10초·측정30초), ON종료 후OFF 순으로 비교한다. relaxed-v2 유휴(10초 평균CPU≤30%,GPU≤10%)를 통과해야 성능 측정을 시작하며 중간GPU부하 차이는 성능 판정에서 구분한다. 준비/lookup/hit/miss와 실제 발행·준비 task 중첩, request→ready·p95·최대·100ms 이상·busy-drop·미발급을 기록한다. 원시는 고유 run ID에 보존한다.
+
+
+### N-AR-PREFETCH-01 판정 경계 [구현·측정 규칙]
+
+준비 캐시는 같은Noise ON profile·FrustumMask110·같은계측바이너리에서0/1만 바꿔 비교한다. 각세트ON3회→OFF3회·새World·10초예열/30초측정과 시작유휴를 유지하고4센서원본게이트를 먼저 통과한다. 서로다른capture의Noise payload 동일성을 요구하지 않고 동일입력bit일치와 원본수신유효성을 별도로검사한다. cachehit/miss는활성센서만집계하고미발급과busy-drop은구분한다. 발행구간과완료한준비task의동일monotonic시각교집합으로실제중첩을계산한다. CPU계산이없어졌다고표현하지않는다. 계측중시스템GPU부하차이가큰경우전체지연차이를모두cache효과로귀속하지않고과정·차이·후속조건을기록한다. 두세트의실행과제한 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/ANGULAR_NOISE_PREFETCH_2026-11-08.md`).
+
+
+### 2026-11-08 Angular cache 교차 실행 재측정 [계획]
+
+사용자 요청에 따라 같은 Noise ON·FrustumMask110·10센서×1224ray·FIRST·보조57·전각0.5° 조건에서 ON→OFF / OFF→ON / ON→OFF로 총6조건을 직렬 실행한다. 각 조건마다 Editor 재시작과 새World·10초예열·30초계측을 적용하고 반복별 seed104729/130363/155921을 쌍 안에서 동일하게 사용한다. 단일 반복 index를 하네스의 명시적 옵션으로 전달하되 센서계산코드·DropNewest·capture키는 바꾸지 않는다. 기존 cache ON/OFF4센서원본 게이트를 새 측정 바이너리로 다시 통과한 뒤 진행한다. 매 조건 시작10초 평균CPU≤30%·GPU≤10%를 요구하며 유휴 미달은 계측하지 않는다. 계측중 시스템GPU·clock·전력·Windows프로세스별GPU엔진을 원본기록하고 자원불균형을 숨기지 않는다. 전체 latency·p95·최대·≥100ms batch·busy-drop·미발급·완료율과GT준비/캐시적중/발행중첩을 반복별로 비교한다. 원시자료는 새실행ID별 보존하고 기존 세트와 합치지 않는다.
+
+
+2026-11-08 교차실행 사용자 조건 변경: "일단 GPU 이슈는 무시하고 진행해줘"에 따라 현6조건은 GPU부하를 기록하되 유휴 미달을 실행차단 사유로 삼지 않는 진단 실행을 허용한다. 실패한 유휴검사는 그대로 보존하고 성공으로 변경하지 않는다. 실제로 유휴에 통과한 조건과 부하진단 조건을 manifest로 구분하며 GPU통제환경의 효과 판정으로 승격하지 않는다. 변경 근거는 Artifacts/NoiseRuntime/angular-prefetch-cross-20261108-01/gpu-policy-amendment.json이다.
+
+
+### 2026-11-08 Unreal Insights 스레드 계측 [계획]
+
+사용자 요청으로 CPU/task/frame/bookmark/contextswitch trace와 RGL 준비·Worker·mesh chunk·선계산·query·발행 구간을 계측한다. Noise ON·FrustumMask110·10센서·같은seed104729의cacheOFF/ON을각1회새Editor/World·10초예열/30초진단으로직렬수집한다. 이미허용된GPU부하진단을유지하고원본ROS와회계도검사한다. .utrace와Unreal Insights의threads/timers/events CSV를보존한다. trace구간의관측스레드·최대중첩과OS실제동시실행·GPU커널스레드를구분하고,trace오버헤드가있는결과를기존성능A/B에합치지않는다. DLL내부가UE trace를발행하지않거나contextswitch권한이없으면그범위는미확인으로남긴다.
+
+
+2026-11-08 Insights 실행 완료 범위: [N-AR-INSIGHTS-01](PhysicalModels/noise/stage-records/N-AR-INSIGHTS-01.md)은 별도 RGL_Measure region과 CPU scope에 한정한다. ContextSwitch 권한 부족과 기본 Session/MemAlloc/RHI·끝 transport 경고는 원본 보존하며 OS on-CPU·메모리·GPU 분석 통과로 표시하지 않는다. 모든 capture·192 chunk 계수와 원본 ROS/회계는 검산했으며 반복1회 추적 수치는 정식 A/B와 분리한다. 원본·해석 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/RGL_THREAD_INSIGHTS_2026-11-08.md`).
+
+## EllipticalCone 전용 최적화 모드 비교 [계획]
+
+동일 바이너리·공통 마스크 110에서 기존 교차 계산 `baseline`과 원뿔 전용 단일 모드 및 조합을 비교한다. 실행마다 manifest와 Editor가 기록한 실제 모드가 일치해야 한다. Noise OFF·FIRST·보조 한도 57을 고정하고, 고정 4센서의 선택 리턴·원본 ROS payload와 원뿔 경계 fixture를 대조한 뒤 이동 10센서 World 재생성을 조건별 3회 순차 수행한다. 매회 10초 예열과 30초 계측을 적용한다. 전체 평균·p95·최대·완료율·누락, 후보 구성 경과 시간과 `FindTarget` 호출 수를 보존한다. [모드와 실행 명령](PhysicalModels/divergence/stage-records/DVG-MESH-CONE-MODES-01.md)
+
+## EllipticalCone all / FrustumMask 110 순서 교차 및 리턴 품질
+
+양쪽 공통 마스크 110, 동일 Editor·native DLL·StreetCanyon, 이동 10센서×1,224 ray, Noise OFF, FIRST, H/V 전각 0.15°, 보조 한도 57 조건을 적용한다. 쌍마다 seed 104729/130363/155921를 공유한다. EllipticalCone→FrustumMask / FrustumMask→EllipticalCone / EllipticalCone→FrustumMask 순서로 직렬 실행하며 각 실행은 새 Editor와 새 World를 사용한다. 10초 예열·30초 계측, 시작 유휴 relaxed-v2, 완료 배치 지연 및 미발급·busy-drop·시스템 부하를 기록한다.
+
+품질 시험은 실제 RGL 레이캐스트에서 경사면, 동일 entity의 부분 가림, 서로 다른 entity의 부분 가림을 확인한다. H/V 전각 0.60°/0.20°와 역방향, 보조 한도 1·8·57, FIRST/LAST를 양쪽에 동일 적용한다. 실제 제출 수와 최종 물체·표면 깊이·거리를 보존한다. 가시 표면 기준은 동일한 타원 영역을 조밀하게 샘플링한 광선의 첫 교차 중 실제 거리 최솟값·최댓값이다. Native API의 발산 리턴도 비교에 포함한다. 실제 리턴 누락·표면 오류와 올바른 표면 위의 거리 오차를 구분한다.
+
+## query 저장 공간 110/238 교차 재검증
+
+같은 Editor 바이너리에서 공통 마스크 110과 여기에 저장 공간 비트 128을 켠 238을 비교한다. EllipticalCone은 양쪽 원뿔 비트 7, FrustumMask는 동일 기하 경로를 사용한다. 각 마스크의 실제 RGL fixture와 각 경로·마스크별 고정 4센서 선택 리턴 및 원본 ROS 2 payload의 바이트 동일성을 먼저 확인한다.
+
+성능은 StreetCanyon 이동 10센서, Noise OFF·FIRST·H/V 전각 0.15°·보조 한도 57, 새 Editor와 World, 예열 10초·측정 30초, 동일 seed의 세 쌍으로 수행한다. EllipticalCone의 마스크 순서는 110→238 / 238→110 / 110→238, FrustumMask는 238→110 / 110→238 / 238→110이다. 경로 실행 순서도 타원→마스크 / 마스크→타원 / 타원→마스크로 교대한다. 모든 실행은 relaxed-v2 유휴가 필요하다. 결과 매핑·query CPU·요청부터 Native 발행 완료까지의 배치 평균과 p95·최대, 실제 제출 수, 누락·busy-drop과 측정 중 시스템 CPU/GPU 부하를 함께 보존한다.
+
+## 2026-11-16 센서별 발행 그래프 교차 측정 [계획]
+
+- **비교군.** A는 기존 센서별 범위 순회, 센서별 발행 그래프 제출 및 XYZ Yield 완료 확인이다. B는 최종 점군 한 번 분할, 공통 발행 그래프 제출 및 완료 확인이다. 같은 검증용 Editor 바이너리와 배포 RGL DLL에서 `GP_LEGACY_SENSOR_PUBLISH=1/0`으로 전환한다. 고정 4센서 원본 토픽 비교와 오류·종료 회귀 기록으로 해당 바이너리를 확인한다. [기능 검증 기록](PROJECT_STATUS.md#2026-11-16-통합-결과의-센서별-배치-발행-검증)
+- **고정 조건.** StreetCanyon 이동 10센서, 1,224 원 광선/센서, 10 Hz, NullRHI, A/B/C/Off 3/3/3/1, CPU Angular-ray·Angular-hitpoint·Distance, EllipticalCone all, 공통 마스크 238, LAST 단일 순회, H/V 전각 0.5°, 보조 상한 57을 고정한다. 양쪽 모두 센서별 원본 10토픽과 로컬 frame을 사용하고 상주 워커·비동기 요청 컨텍스트 H2D·Angular-ray 선계산은 OFF로 둔다.
+- **실행 순서.** 새 Editor와 새 World마다 10초 예열한 뒤 30초를 측정한다. Seed 104729는 A→B, 130363은 B→A, 155921은 A→B로 실행하며 각 쌍은 동일 seed를 공유한다. 실행 전 `strict-v1`의 1초 간격 10개 표본에서 시스템 CPU 최대 15%, GPU 최대 5% 이하를 확인한다. 유휴 미달의 실행 ID와 원시 표본은 보존하고 같은 슬롯을 다시 시도한다. 기존 자원 모니터로 CPU·GPU 부하를 기록하고, `nvidia-smi --query-gpu=timestamp,utilization.gpu,clocks.sm,temperature.gpu,power.draw --format=csv --loop-ms=1000` 출력을 회차별로 저장한다.
+- **지표와 판정.** 배치당 교차 query와 발행 그래프 제출 수, 결과 분할·입력 준비 포함 발행 CPU 경과, 첫 발행 제출부터 Native 완료까지의 경과, 최초 요청부터 완료까지의 전체 지연을 기록한다. 10센서가 모두 점을 가진 완료 배치에서 교차 2회와 발행 A 10회/B 1회를 확인한다. 각 회의 평균·중앙값·p95·최대, 100 ms 초과 수, 완료·미발급·busy-drop·실패와 원본 10토픽 수신을 나란히 보고하고 쌍별 차이를 비교한다. Native 완료와 외부 수신 시점을 구분한다. 고정 4센서 결과는 기능 판정에 사용하며, 10센서의 지연 변화와 부하 편차는 각 회차의 새 실행 ID에 보존한다.
+
+## 2026-11-17 VisibleSurface와 EllipticalCone 교차 측정 [계획]
+
+- **기능 게이트.** 실제 RGL 기하 fixture에서 중심 miss의 보조 hit와 다른 엔티티에 있는 가시 표면을 확인한다. 고정 4센서에서 각 측정 경로와 같은 `LAST`·CPU Noise 3종·통합 발행 조건으로 센서별 원본 토픽의 frame·필드·stamp·회계를 확인한다. VisibleSurface에서 발행 오류 주입 후 같은 World 복구, 빈 배치, 센서 재등록, pending 상태의 PIE 종료와 새 World 복구를 검사한다.
+- **교차 조건.** 위 10센서 StreetCanyon 새 World 조건을 유지하고 양쪽 모두 통합 발행을 켠다. A는 기존 EllipticalCone all·보조 한도 57·LAST 단일 순회, B는 VisibleSurface·보조 한도 1·공통 LAST 선택이다. 양쪽 모두 공통 마스크 238, CPU Angular-ray·Angular-hitpoint·Distance, 상주 워커·비동기 H2D·Angular-ray 선계산 OFF다. 세 seed를 A→B, B→A, A→B로 실행한다. 각 회 시작에 `strict-v1` 유휴 검사를 적용하고 10초 예열 후 30초를 측정한다. 각 경로의 운영 예산을 비교하며 알고리즘과 광선 수의 개별 영향은 이 결과로 분리할 수 없다.
+- **판정.** 중심 광선의 공통 그래프 1회와 보조 광선이 있을 때 공통 그래프 1회를 소스 및 배치별 query·광선 수로 확인한다. 보조 광선 수와 후보 준비·Raytrace 회수·발행 준비·발행 완료·전체 배치 지연, busy-drop·미발급·실패, 시스템 CPU·GPU 부하, 원본 ROS 2 10토픽 수신을 동일 정의로 집계한다. 기하 fixture의 표면 판정을 이동 장면의 토픽 일치나 전체 정확도로 확장하지 않는다.
+
+### 2026-11-20 후속 최적화의 사전 분석 기준 [계획]
+
+운영 경로의 57 대 1 비교를 완료한 뒤 동일 한도 1 대 1과 FIRST를 별도 실행 ID로 비교한다. 같은 기하 경로의 출력 보존 최적화는 한 변경씩 기존/변경 3쌍을 비교한다. 각 조건의 평균·중앙값·p95·p99·관측 최대·100 ms 초과 수, 예정/발급/완료/busy-drop/미발급/실패, 토픽별 기대 stamp·수신 stamp·누락과 공통 완료 배치 수를 기록한다. 성공 판정에는 기대 원본 메시지 누락 0과 처리 실패 0을 포함한다. query/발행 회계 통과와 수신 통과를 각각 확인한다.
+
+계측을 보강할 때는 내부 가림 profile의 capture CSV 연결, entity BVH 구축과 병렬 묶음 대기·벽시계를 추가한다. 본측정은 양쪽 같은 계측·로그 옵션을 고정하고, 실제 CUDA launch·첫 커널 확인용 상세 trace는 별도 진단 실행으로 둔다. trace 수집 옵션은 설치 버전과 Windows 지원을 먼저 확인한다. 기존에 끝난 4센서 기능 게이트의 유휴 미달·busy-drop을 정식 성능 근거로 승격하지 않는다. 중단된 10센서 측정은 완료 0/6회를 유지하며, 후속 실험은 사용자 지시 시점에 새 run ID로 실행한다. 비용 재집계·자료·실험 행렬 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_NEXT_OPTIMIZATION_PLAN_2026-11-20.md`)
+
+### DVG-MESH-VISIBILITY-ORDER-01 가림 BVH 방문 순서 [계획]
+
+사용자의 작업 시작 지시에 따라 계측 연결과 새 환경의 운영 경로 비교를 진행한다. 초기 VisibleSurface 계측에서 탐색과 가림의 누적 작업 시간이 비슷하고 BVH 구축은 작은 비중이었다. 운영 경로 3쌍을 확보한 뒤, 가림 검사에 한정해 가까운 경계 진입 거리의 자식 노드를 먼저 방문하는 단일 변경을 비교한다. 실제 삼각형 교차·가장 가까운 blocker·거리 동률의 entity/triangle 순위·불확실 판정·보조 광선 예산과 sample 순서를 보존한다.
+
+비교는 같은 바이너리에서 기본 OFF인 방문 순서 플래그만 전환한다. 양쪽 VisibleSurface 1/LAST·CPU Noise 3종·공통 마스크 238·통합 발행, 상주 워커·비동기 H2D·Angular-ray 선계산 OFF다. 실제 기하와 고정 4센서 원본 출력·오류·종료를 통과한 뒤, seed 104729의 OFF→ON, 130363의 ON→OFF, 155921의 OFF→ON을 새 World에서 실행한다. 각 회 strict-v1 유휴·10초 예열·30초 계측을 적용하고 가림/탐색·전체 지연·완료·drop·미발급·원본 수신을 판정한다. 변경 후 전체 지연·누락의 개선이 확인되지 않으면 채택을 보류한다.
+
+첫 seed 104729의 OFF 회차에서 측정 중 GPU 최대 44%와 미발급 20건을 관측했다. 최초 3쌍을 보존하고 같은 바이너리·seed의 ON→OFF 역순 1쌍을 추가한다. 시작 유휴·warm-up·계측 시간은 동일하며 추가 자료를 최초 3쌍의 합산에 섞지 않는다.
+
+### 2026-11-21 중단 후 독립 재측정 [계획]
+
+사용자 재개 지시에 따라 11월 20일의 잠정 성능 자료를 새 실행으로 확인한다. 소스 88파일·Editor DLL·native DLL·맵과 기존 기능 게이트의 일치를 확인한 같은 바이너리를 사용한다. 물리 모델·CPU Noise 3종·통합 발행·상주 워커 OFF·비동기 H2D OFF·Angular-ray 선계산 OFF 조건을 유지한다.
+
+시작 strict-v1의 1초 간격 10표본(CPU 최대 15%·GPU 최대 5%)과 함께, UE Editor 프로세스도 자원 표본마다 확인한다. 해당 raw 경로와 NullRHI 인자로 식별한 자체 시험 프로세스만 허용한다. 다른 UE Editor나 식별할 수 없는 UE Editor가 시작 전 또는 실행 중 관측되면 해당 회차를 성능 집계에서 제외하고 기록을 보존한다. 1초 수준의 표본은 연속 추적이 아니며, Editor 이름을 사용하지 않는 별도 패키지 실행은 CPU·GPU 부하 기록과 함께 해석한다.
+
+새 고정 4센서 원본 게이트에서 Cone·VisibleSurface OFF/ON과 프로세스 식별 기록을 확인한 뒤 운영 경로 6회, 방문 순서 OFF/ON 6회를 각각 새 World에서 수행한다. 각 반복은 seed 104729/130363/155921, A→B/B→A/A→B, 예열 10초·계측 30초다. 관측 중 자원 경합이 생긴 경우를 시작 유휴 통과만으로 독립 성능 근거로 승격하지 않는다. 11월 20일 기록과 합산하지 않으며 같은 분석 지표·query/발행·원본 수신 회계와 p95/p99·관측 최대의 채택 조건을 따른다.
+
+### 2026-11-21 현재 최적화 경로의 PIE·RViz2 캡처 [계획]
+
+추가 사용자 지시에 따라 성능 측정을 마친 뒤, 같은 바이너리의 VisibleSurface 방문 순서 OFF/ON을 정지 4센서에서 확인하고 10센서로 확대한다. 실제 `-NullRHI` PIE와 CPU Noise 3종·LAST·통합 발행·상주 워커/비동기 H2D/선계산 OFF를 유지한다. 원래 Retest fixture의 초기 pose와 `-RGLDvgStaticGate`를 사용하며 이동 성능 기록과 합산하지 않는다.
+
+Checker 준비 → 원본 각 토픽 5개 이상의 field·frame·timestamp·유한값 검사 통과 → RViz2의 해당 원본 토픽 직접 구독 → 실제 창 8프레임 캡처 순서로 진행한다. 센서 로컬 점군을 보이기 위한 TF만 fixture의 실제 정지 pose와 `FRGLCoordinateConverter`의 `C R C`, cm→m 계약에서 만든다. 원본 PointCloud2의 재발행·replay·XYZ/field 변경은 하지 않는다. PNG·GIF·MP4와 viewport 변화·디코딩 프레임 QA, 캡처 중 모든 원본 토픽의 수신 증가를 raw와 연결한다.
+
+사용자 후속 지시에 따라 결과 문서는 마크다운으로 작성하고 실제 RViz2 PNG·GIF·MP4를 연결한다. 브라우저 보고서의 스크린샷은 최종 산출물에 포함하지 않는다. 무렌더링 PIE의 검사 결과와 실제 RViz2 점군 화면을 구분한다. 이번 범위는 현재 통합 CPU 경로의 출력 보존 최적화 점검이며, §3.5의 전체 개별 RGL·통합 native RGL·통합 전처리 3경로 및 모든 물리 모듈의 시각 정확도 검증으로 승격하지 않는다.
+
+### VisibleSurface 후보 준비 분해와 선별
+
+기존 후보 쌓기와 `visibility_ms`에 가림·재조준 내부 구간을 추가로 계측한다. 후보 준비 벽시계에는 entity BVH와 병렬 dispatch→join·조립을 기록한다. 탐색·블로커·재조준은 묶음별 경과 합이며 배치 경과에 더하지 않는다. 상세 타이머를 켠 회차는 진단으로 분리한다.
+
+독립 선별은 기존 10센서 새 World의 seed 104729, LAST, 보조 한도 1, CPU Noise 3종과 통합 발행 ON으로 각 1회 실시한다. 가까운 노드 우선과 추가 세부 타이머는 선별 조건 전체에서 OFF다. 시작 strict-v1과 실행 중 UE 프로세스 감시를 적용한다. 평균 5% 이상 감소와 p95·관측 최대·예정 슬롯 대비 누락 비악화를 선별 기준으로 둔다. 후속 3쌍에서는 p99·기능·원본 수신·단계별 통합 제출도 함께 확인한다. 구체 행렬과 검증 계획 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/VISIBLE_SURFACE_CANDIDATE_PLAN.md`)

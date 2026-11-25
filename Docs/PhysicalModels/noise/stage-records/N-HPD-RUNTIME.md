@@ -63,7 +63,7 @@ StreetCanyon, Ryzen 7 8845HS, RAM32GB, RTX4070 Laptop/596.36, UE5.8.3, RGL0.21.0
 - CPU 후처리는 both 약3.60–3.61ms이며, 전체 latency에는 native publish/demux/완료 비용의 차이도 포함된다. 관측 publish median 평균은 keep OFF42.8262ms/both39.6123ms, recreate OFF42.6622ms/both40.5716ms다. Distance 조건의 일부 낮은 latency를 노이즈가 계산을 가속했다는 결론으로 해석하지 않는다.
 - 원본 native ROS 수신 checker는 keep/recreate 각12 phase의 기대10 topic을 통과했다. capture 완료와 외부 수신1:1 보장은 구분한다. 빌드·기능·측정·수신의 source hash를 대조했다.
 
-[분석 JSON](../../../../Artifacts/NoiseRuntime/hpd-runtime-20261030-01/analysis/analysis.json), [비교 그림](../../../../Artifacts/NoiseRuntime/hpd-runtime-20261030-01/analysis/comparison.png), [최종 감사](../../../../Artifacts/NoiseRuntime/hpd-runtime-20261030-01/final-audit.json).
+[분석 JSON](../../../../Artifacts/NoiseRuntime/hpd-runtime-20261030-01/analysis/analysis.json), 비교 그림 (당시 자료 · `Artifacts/NoiseRuntime/hpd-runtime-20261030-01/analysis/comparison.png`), [최종 감사](../../../../Artifacts/NoiseRuntime/hpd-runtime-20261030-01/final-audit.json).
 
 ## 별도 actual RViz live 자료와 QA [검증: 사용자 4조건 범위]
 
@@ -74,6 +74,6 @@ StreetCanyon, Ryzen 7 8845HS, RAM32GB, RTX4070 Laptop/596.36, UE5.8.3, RGL0.21.0
 - 4/10 각각 4조건 PNG/GIF/MP4를 만들었다. 각 조건2개의 원본 시점이며 GIF/MP4 각각2 frame, decoded frame hash2개가 다름을 확인했다. viewport에 유색 점군 픽셀>100, 활성 조건 두 시점의 pixel 변화>0, native 원본 수신·timestamp 증가를 확인하고 두 비교 PNG를 육안 QA했다. pixel 변화량을 물리 오차 크기로 사용하지 않는다.
 - 초기 미디어 생성은 system Python의 imageio 부재로 중단됐다. 기존 프로젝트에 이미 있던 ffmpeg로 인코딩/framemd5 decode를 수행해 완료했다. 새 패키지는 설치하지 않았다.
 
-[10센서 actual RViz PNG](../../../../Artifacts/NoiseRuntime/hpd-runtime-live-20261030-02/rviz-10-comparison.png), [GIF](../../../../Artifacts/NoiseRuntime/hpd-runtime-live-20261030-02/rviz-10-comparison.gif), [MP4](../../../../Artifacts/NoiseRuntime/hpd-runtime-live-20261030-02/rviz-10-comparison.mp4), [미디어 QA](../../../../Artifacts/NoiseRuntime/hpd-runtime-live-20261030-02/media-qa.json).
+10센서 actual RViz PNG (당시 자료 · `Artifacts/NoiseRuntime/hpd-runtime-live-20261030-02/rviz-10-comparison.png`), GIF (당시 자료 · `Artifacts/NoiseRuntime/hpd-runtime-live-20261030-02/rviz-10-comparison.gif`), [MP4](../../../../Artifacts/NoiseRuntime/hpd-runtime-live-20261030-02/rviz-10-comparison.mp4), [미디어 QA](../../../../Artifacts/NoiseRuntime/hpd-runtime-live-20261030-02/media-qa.json).
 
 사용자 요청의 **통합 4조건**에 대한 시각 근거다. 기존 개별 native/통합 native/통합 CPU 3경로 시각 게이트의 누락분을 소급 통과시키지 않는다. 본 stage는 FIRST·기본 zero-origin grid·위10센서 부하에 한정하며, 독립 CPU 후처리/dual return/native A/B/센서 수 sweep/고밀도 ray pattern/Sim-to-Real은 남아 있다.

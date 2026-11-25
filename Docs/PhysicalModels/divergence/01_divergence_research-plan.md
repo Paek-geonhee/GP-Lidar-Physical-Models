@@ -1,5 +1,128 @@
 # Divergence 물리 모듈 연구·초기 계획
 
+전체 빔 CPU 탐색은 각도 노이즈 적용 후 확정된 광선 pose와 장면 스냅샷으로 바로 시작할 수 있다. 첫 교차를 생략하는 후보에서는 가시 FIRST/LAST 방향 하나를 선택하고 발산 OFF·영각·예산 0의 원래 광선과 함께 한 번 교차한다. Native 각도 노이즈 조건에는 실제 pose를 얻는 기존 첫 교차가 필요하다. 선행 교차를 제거한 비용과 기존 중심 표본이 선택에 참여할 때의 출력 차이를 별도로 대조한다. [비교 단계와 판정 조건](04_divergence_integrated-implementation-plan.md)
+
+빠른 LAST를 기준으로 복원 구간의 고정 크기 메타데이터 저장, 메시 경로의 소유 복사와 배열 준비를 분해한다. 요청이 한 번만 소비되는 경우 문자열을 이동하는 실험에서 원본 필드·표적 경로·단계별 실제 제출·전체 지연을 대조한다. [복원 계측 및 교차 검증](stage-records/DVG-QUERY-PATH-MOVE.md)
+
+버퍼의 수명과 반복 복사는 탐색 기하와 별도로 비교한다. 같은 장면에서 포인트와 광선 귀속을 고정하고, 각 변경의 해당 단계 지연과 전체 배치 지연을 각각 비교한다. 버퍼 재사용 비교 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/BUFFER_REUSE_CROSS_2026-11-22.md`)
+
+2026-11-22 [구현]. 완료 배치의 100 ms 초과 비율과 요청 완료율을 기준으로 월드 BVH 표면적 분할, 축별 빔 반경 상자 검사, 캡처 후 FIRST/LAST 선택 비용을 비교한다. 고정·변형 정답 장면과 동일 캡처 참조 대조를 통과한 조합으로 StreetCanyon 선별과 교차 측정을 진행한다. 실행 이력과 판정 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/BEAM_100MS_STABILITY_2026-11-22.md`)
+
+2026-11-22 [구현]. 빔별 후보가 없거나 한 삼각형만 남는 경우를 캡처 단위 GPU로 판정하는 안과, 기존 CPU 참조에서 탐색·분할·조준 비용을 줄이는 안을 독립 스위치로 비교한다. 고정 장면의 원시 출력 일치, GPU 판정의 동일 캡처 CPU 대조, 원본 토픽 수신과 배치 지연을 차례로 확인한다. 구현 범위와 검증 기록 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/BEAM_BATCH_OPTIMIZATION_2026-11-22.md`)
+
+2026-11-22 [측정]. GPU의 빈 빔·단일 후보 분류, CPU 가시 분할, 월드 BVH, 가시선·거리 경계, 조준 순서, 노드 경계 검사를 비교했다. 여섯 차례의 결과에서 가시선과 차폐면을 보존하고 4측면으로 노드를 거른 조합을 후속 비교 기준으로 선정했다. 후속 구조의 판단에는 남은 탐색 기여 31.90 ms와 후보 준비 밖 46.22 ms를 함께 반영한다. 시도별 조건과 결론 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/BEAM_BATCH_OPTIMIZATION_2026-11-22.md`)
+
+2026-11-21 [측정·계획]. 빔 전체 가시 표면 CPU 참조에서 탐색과 그림자 차집합이 비슷한 규모의 병목이었다. 장치에 중간 후보를 유지하는 캡처 단위 시제품을 비교 대상으로 두고 최종 속도와 출력은 별도 검증한다. 측정과 시제품 판정 기준 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/BEAM_REFERENCE_CANDIDATE_COST_2026-11-21.md`)
+
+2026-11-21 [검증]. 직접 가시 영역 분할과 연속 원뿔 교차를 결합한 CPU 참조가 고정 4센서의 중심 miss·다른 엔티티·부분 가림에서 정책 정답 24/24를 확보했다. LAST의 빔 경계 오차와 독립 보류 장면은 남은 과제다. 세 경로 비교 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/BEAM_VISIBILITY_FOUR_SENSOR_COMPARISON_2026-11-21.md`)
+
+**2026-11-21 후속 경로 선정 [계획].** 기존 EC는 레거시 비교 경로로 둔다. 중심 hit와 독립적인 장면 BVH–빔 부피 교차와 빔 단면 가시 영역 계산을 우선 검토한다. 고정 광선, 기존 VisibleSurface, 방향 격자의 얇은 표적·가림 한계를 대조했다. 선정 이유와 독립 비교 조건 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/BEAM_VOLUME_SURFACE_SELECTION_2026-11-21.md`)
+
+**가시 표면 우선.** 같은 엔티티 안에서 후보를 찾고도 표적을 놓친 원인으로 경계 조준을 재현했다. 독립적인 표면 교차 정답을 유지하면서 다음 탐색 범위는 중심 miss·별도 엔티티로 확대한다. 조건별 검출 결과 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/ELLIPTICAL_CONE_PHYSICAL_SURFACE_2026-11-21.md`)
+
+**2026-11-21 정확도 우선 검증.** 복원한 Cone과 직접 Native를 같은 입력·해석 기하·31,417방향 참조에 비교했다. 후속 작업은 같은 엔티티의 누락 원인과 중심 miss·다른 엔티티의 탐색 범위를 분리하고, 표적 위상·크기·거리 변화에서 FIRST/LAST를 각각 판정한다. 실제 검출과 반례 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/ELLIPTICAL_CONE_NATIVE_RETURN_ACCURACY_2026-11-21.md`)
+
+**2026-11-21 종료 결정.** 아래 CPU 탐색 후보의 추가 실험을 종료했다. 운영 비교 기준은 EllipticalCone과 통합 발행이며 기본 VisibleSurface의 기하 검증은 보존한다. 실패 판정과 소스 복원 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/VISIBLE_SURFACE_OPTIMIZATION_CLOSEOUT_2026-11-21.md`)
+
+## VisibleSurface 후보 탐색 재사용 [측정]
+
+초기 탐색의 반복 경계 방문을 줄이는 빔 묶음과 부분 가림에서 재조준할 메시의 표면 경로를 다시 쓰는 안을 독립 대조했다. 10센서 선별에서 초기 경계 방문은 54.4%, 재조준 노드 방문은 41.2% 줄었다. 두 후보 모두 원본 기능을 보존했고 전체 평균 개선은 5% 선별 기준에 미달했다. 실행 결과 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/VISIBLE_SURFACE_SEARCH_REUSE_2026-11-21.md`)
+
+## VisibleSurface 거리 기각·블로커 광선 계산 선별 [측정]
+
+고정 기하·4센서 기능 검증 후 같은 seed의 새 World에서 기준과 두 안을 각각 측정했다. 보수적 거리 기각은 입력 감소가 작았고 전체 평균이 늘었다. 블로커 재사용은 가시성 작업 시간 합을 15.3% 줄였으며 전체 평균 개선 3.0%, p95·최대 증가로 선별에 미달했다. 두 안의 기본 적용은 보류했다. 다음 구조 후보는 같은 캡처의 빔 후보 공유와 메시 세대별 표면 경계다. 독립 선별 조건·결과 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/VISIBLE_SURFACE_BOUNDS_BLOCKER_2026-11-21.md`)
+
+## VisibleSurface 탐색·가림·재조준 분해 [측정]
+
+동일 10센서 상세 진단에서 탐색과 최근접 블로커가 계측한 작업 시간 합의 약 87.3%였다. 프러스텀 재사용과 재조준 표면 기각은 기능을 보존했으며 한 회차 성능 선별에서 기본 적용을 뒷받침하는 이득은 없었다. 다음 실험은 실제 중심 리턴을 사용하는 보수적 거리 기각과 블로커 방향 계산 재사용을 독립적으로 검증한다. 측정과 수정된 우선순위 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/VISIBLE_SURFACE_CANDIDATE_COST_2026-11-21.md`)
+
+## 2026-11-21 중단 후 재검증 [측정]
+
+동일 소스·바이너리에서 strict-v1 시작 유휴·다른 UE Editor의 주기적 감시를 적용해 운영 경로와 방문 순서를 각각 3쌍 측정했다. 방문 순서 ON은 평균 188.06→179.19 ms, 가림·재조준 누적 832.21→711.30 ms를 기록했다. seed 130363의 p95가 2.21 ms 증가해 기본 OFF를 유지한다. 다음 후보는 전체 비용의 큰 비중을 차지하는 빔 후보 탐색·재조준의 계산 재사용·보수적 거리 기각이다. 같은 보조 상한·FIRST는 별도 비교다. 조건·원시 데이터·실제 4→10센서 RViz2 화면 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/VISIBLE_SURFACE_REVALIDATION_2026-11-21.md`)
+
+새 기하 32조건·원본 4센서 144개 일치·양쪽 오류/종료·RGL 28개와 성능 12회 원본 22,100개 수신을 확인했다. 시각 검사는 현재 통합 CPU 경로 OFF/ON의 범위다. 아래 11월 20일 성능은 사용자 중단·경합 가능성이 있는 잠정 자료이며 새 반복군과 합산하지 않는다.
+
+## 2026-11-20 후속 최적화 실행 [측정]
+
+통합 발행을 기준으로 EllipticalCone 57 대 VisibleSurface 1의 10센서 교차와 가림 방문 순서 OFF/ON 각 3회, 추가 역순 1쌍을 완료했다. 같은 한도 1 대 1 및 FIRST 확대는 후속 비교다. 기존 4센서 기능 실행의 후보 시간을 정식 성능 근거로 사용하지 않으며 새 World 10센서 원시 기록으로 판정한다. 사전 계획 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_NEXT_OPTIMIZATION_PLAN_2026-11-20.md`) · 실제 결과 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/VISIBLE_SURFACE_OPTIMIZATION_2026-11-20.md`)
+
+운영 경로 3쌍에서 VisibleSurface의 후보 준비 평균은 145.13 ms였고 entity BVH 구축은 1.69 ms였다. 가림과 탐색의 병렬 누적 시간이 각각 817.47/836.17 ms여서 가림 방문 순서를 첫 단일 변경으로 비교했다. 같은 바이너리 OFF/ON 3쌍에서 가림 누적은 839.33→700.82 ms, 전체 평균은 188.46→174.42 ms였다. 실제 교차와 동률·원본 출력을 보존했지만 관측 최대가 증가해 기본 적용은 보류한다. 다음은 후보 탐색·재조준 비용과 큰 보조 교차 완료 대기를 검토한다. [운영 경로 3쌍](../../../Artifacts/DivergenceRuntime/visible-profile-20261120-01/summary.json) · [방문 순서 3쌍](../../../Artifacts/DivergenceRuntime/visibility-order-20261120-01/summary.json)
+
+## 메쉬 기반 발산의 목표 정정 — 2026-11-15 [계획·사용자 의도]
+
+메쉬 탐색의 목적은 보조 광선을 최소화하는 것이다. 빔에 들어오는 삼각형의 위치·법선을 센서 기준으로 평가하고, 반사점을 얻을 가능성이 있는 표면 후보를 좁힌다. CPU에서 리턴 정책에 적합한 표면과 조준점을 고른 뒤, 선택한 방향만 RGL에 보내 실제 교차와 강도(`intensity`)를 회수한다. CPU가 검사한 삼각형 수와 RGL에 제출한 보조 광선 수를 별도로 관리한다. [설계 경계](02_divergence_core-concepts.md#소수-보조-광선을-위한-메쉬-표면-선택)
+
+현재 FrustumMask와 EllipticalCone은 유효한 삼각형마다 조준점 후보를 생성하고 설정 상한만큼 제출할 수 있다. 두 방식의 측정 결과는 이 구현의 기하 탐색·조준 비교 기준선으로 사용한다. 첫 검증에서는 FIRST/LAST에 대해 중심 교차만 사용하는 경우와 표면 하나에 보조 광선 하나를 제출하는 경우를 비교한다. 별도 물체의 부분 가림, 중심 빗나감, 동일 표면의 삼각분할 변경을 함께 시험한다. 중심+보조 광선의 실제 제출 수, 대상 표면 적중·거리·강도, CPU 후보 처리와 전체 지연을 따로 기록한다. 기존 두 경로 측정 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_MESH_PATH_EVALUATION_2026-11-14.md`)
+
+기존 EllipticalCone의 가로로 넓은 빔 LAST에서 보조 광선 상한을 57에서 1로 줄이면, 앞뒤가 같은 물체인 장면은 12 m 표면을 유지했으나 서로 다른 물체인 장면은 12 m에서 10 m로 바뀌었다. 따라서 새 설계의 1개 광선 비교는 제출 상한과 표면 선택 규칙의 효과를 분리해 검증한다. 품질 원시 집계 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DivergenceComparison_2026-11-14/quality-summary.json`)
+
+[구현·부분 검증] 별도 `VisibleSurface` 경로를 연결했다. 독립 C++ 검사 12개 그룹과 실제 RGL 32조건을 통과했고, CPU Noise 3종을 적용한 4센서 PIE FIRST에서 ROS 2 원본 토픽 12개와 배치 회계를 확인했다. 동일 기능 시험에서 U-C 보조 광선 제출은 기준 광선의 94.7~95.2%였다. 10센서 성능 시험은 보류했다. [구현과 테스트 기록](stage-records/DVG-MESH-SURFACE-01.md)
+
+### 표면 선택 알고리즘과 검증 계획
+
+#### 자료 조사와 채택 판단
+
+2026-11-15에 아래 1차 자료와 현재 GP 소스를 대조했다. 외접 평면 마스크와 타원 원뿔 교차 계산은 새 설계의 구성 요소로 재사용한다. 현재 구현의 미해결 문제는 여러 물체에서 표면을 찾고, 가려지지 않은 조준점 하나에 제출 기회를 쓰는 것이다. 우선 기존 BVH를 활용하는 **제한된 CPU 선분 가림 검사와 차폐 경계를 이용한 재조준**을 검증한다. 아래 우선순위와 CPU 예산은 설계 비교안이다. [계산 흐름과 입출력 계약](02_divergence_core-concepts.md#소수-보조-광선을-위한-메쉬-표면-선택)
+
+| 출처와 확인 범위 | 적용 판단 |
+| --- | --- |
+| Assarsson·Möller, 2000, DOI `10.1080/10867651.2000.10487517`. 기술보고서에서는 상자–평면 검사와 부모에서 자식으로의 평면 마스크 전달을 확인했다. [저자 기술보고서](https://scottfielder.com/Literature/FrustumCulling.pdf) | 기존 FrustumMask를 외접 모드로 사용한다. 빔과 겹칠 가능성이 있는 노드를 보수적으로 유지한다. 후보점과 가시 표면은 후속 단계에서 처리한다. |
+| Emre·Kanak·Steinberg, 2025, DOI `10.1111/cgf.70230`, §§3.1.1–3.1.4. 타원 원뿔–평면·모서리·삼각형 교차와 축 깊이 극점을 확인했다. [저자 원문](https://ssteinberg.xyz/2025elliptical_cones/2025_elliptical_cone_tracing.pdf) | 기존 EllipticalCone을 정밀 조준점 초안으로 사용한다. GP의 유클리드 거리와 앞 표면의 가림은 독립 검사로 둔다. |
+| Woop·Benthin·Wald, 2013, JCGT 2(1), pp. 65–82. 삼각형 공유 변·정점의 안정적인 선분 교차와 경계 오차 처리를 확인했다. [논문](https://jcgt.org/published/0002/01/05/paper.pdf) | 기존 BVH에서 조준점 선분의 CPU 가림 검사에 적용한다. 수치 경계의 보수적 BVH 검사가 필요하며 CPU와 RGL 결과의 일치 범위는 GP fixture에서 확인한다. 외부 ray tracing 엔진 도입은 필요성이 확인될 때 검토한다. |
+| Heckbert·Hanrahan, 1984, DOI `10.1145/800031.808588`, §2. 투영 영역의 차폐와 빔 부분 분할을 확인했다. [논문](https://my.eng.utah.edu/~cs6965/papers/p119-heckbert.pdf) | 한 겹의 앞 표면에서는 투영 윤곽을 피해 같은 먼 표면으로 재조준하는 데 적용한다. 전체 다각형 차집합/깊이 분할은 다중 차폐의 오프라인 기준 후보로 두고, 단순 재조준이 충분하지 않을 때만 운영 경로로 검토한다. |
+| Pharr·Jakob·Humphreys, PBRT 4판, §7.3. BVH의 ray–bounds 검사와 첫 가림 교차 시 조기 종료를 확인했다. [저자 공개 교재](https://www.pbr-book.org/4ed/Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies) | CPU 가림 검사에서 범위를 조준점 앞까지 제한한다. 차폐 윤곽이 필요하면 가장 가까운 블로커의 표면도 수집하고, 가림 여부만 필요하면 첫 교차에서 종료하는 두 비용을 각각 계측한다. |
+
+정밀 원뿔 계산이 CPU 비용을 지배하면 정규화 각도 평면에서 **단위원과 투영 삼각형의 겹침**을 이용한 저비용 조준점을 먼저 비교한다. 빔 중심에 가장 가까운 점과 실제 거리 극점이 달라지는 경사면·경계 fixture를 포함한다. 제한된 선분 검사와 윤곽 재조준에서 품질 실패가 누적되면 오프라인 투영 영역 분할의 기준과 대조해 원인을 분리한다. 이때 각도 공간의 가시 영역을 구하는 방식과 기존 방식을 같은 보조 광선 한도에서 비교하며, 자료의 성능 수치를 GP의 효과량으로 사용하지 않는다.
+
+#### 검증 순서와 사전 판정
+
+| 순서 | 시험 작성 방식 | 실행 전 정하는 판정 |
+| --- | --- | --- |
+| 1. 기하 단위 검사 | 센서 원점/기저와 삼각형의 좌표를 직접 지정한다. 빈 빔·정면 단일 평면·경사면·빔 접선·near/far 경계·얇은 삼각형·공유 변·비균일 스케일/반전·동일 평면의 재삼각분할과 인덱스 순서 변경을 포함한다. 외접 마스크 활성/비활성으로 동일한 정밀 검사 결과를 대조한다. | 합성 장면마다 hit/miss·예상 표면과 허용 거리 범위를 기대값으로 저장한다. 보조 제출은 원 광선당 최대 1개, 동일 입력에서는 조준점과 정상 결과가 재현되어야 한다. 동일 평면을 재삼각분할한 짝은 표면 일치·거리 허용차와 보조 제출 수가 같아야 한다. |
+| 2. 실제 RGL 교차 | 기존 가림 장면의 10 m 앞 스트립과 12 m 먼 평면을 사용한다. 같은 entity/서로 다른 entity, H/V 전각 0.60°/0.20°와 0.20°/0.60°, 부분·완전 가림, 중심 miss에 빔 가장자리 hit를 추가한다. 빔과 스트립을 함께 90° 회전한 대응 장면을 만들어 좌표축 의존을 검사한다. | 고밀도 실제 RGL 기준과 독립적인 해석 답을 함께 저장한다. 가림 장면은 실제 hit의 축 깊이를 해당 10/12 m 기준과 ±1 mm로 분류하고, 실제 광선 거리는 그 방향의 해석 교차 거리와 비교한다. 해석상 보이는 canonical 장면에서 FIRST/LAST가 각 기대 표면을 반환하고, 완전 가림에서는 실제 앞 표면만 반환해야 한다. |
+| 3. 통합과 발행 | 동일 바이너리로 실제 PIE(-NullRHI) 고정 4센서 A/B/C/Off를 실행한다. 개별 RGL·통합 RGL·통합 CPU 비교와 발산 zero 기준을 명시한다. 지원되는 개별 CPU도 프로토콜 비교에 포함한다. checker 준비→원본 ROS 2→RViz2 직접 구독 순으로 확인한다. World 종료·센서 해제·모드 전환·busy 상태에서의 capture를 함께 검사한다. | sample/return key, 센서별 파라미터, 좌표계, 발행 field·frame·timestamp·point count·topic과 DropNewest 회계 확인. 발행된 값은 **그 경로에서 선택한 실제 hit**와 대응해야 한다. 의도한 표면이 달라 경로 간 실제 출력이 달라질 수 있으며 차이를 표면·거리·강도로 분류한다. |
+| 4. 10센서 성능과 품질 | StreetCanyon 왕복, 10센서(3/3/3/1), 센서당 1,224 기준 광선, 목표 10 Hz의 기존 대조 설정을 맞춘다. 조건별 10초 예열과 정상 30초, FIRST/LAST 각각 3회 순차 교차 실행. World 재생성 비교부터 수행하고 §2.4의 World 유지·전환 비교는 별도 표로 수집한다. 기하 진단에서 Noise OFF, 최종 목표 검증에서 CPU Noise 3종 ON을 분리한다. | 평균·p95·p99·관측 최대·100 ms 이상 배치 수·busy-drop·완료율과 광선 감소량을 반복별로 본다. 전체 경계는 요청→native 발행 완료이며 프로젝트 목표는 평균 60 ms, 관측 최대 약 80 ms다. CPU 후보/가림 검사 증가가 GPU 제출 감소 효과를 상쇄하는지 함께 판정한다. |
+
+정해진 허용차는 각 fixture의 기대 데이터에 함께 저장한다. 표면과 방향의 실제 참값이 있는 경우에는 경로별 조준과 최종 선택을 모두 비교한다. 고밀도 RGL 평가는 이산 방향의 참조이므로 손으로 계산한 얇은 개구부나 해석 극값보다 낮은 우선순위로 둔다. 실제 센서 비교와 STRONGEST의 물리 강도 검증은 별도다. [공통 실험 조건](../../EXPERIMENT_PROTOCOL.md#2-비교-조건), [기존 품질 시험](../../../Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/MeshGuided/RGLMeshGuidedActualQueryTests.cpp#L320)
+
+| 초기 시험표 예시 | 고정 입력 | 기대하는 최종 결과 |
+| --- | --- | --- |
+| 빈 빔 | 검색 거리 안에 geometry 없음 | 정상 miss. 보조 0개와 추가 RGL 교차 호출 0회. |
+| 중심에서 충분한 평면 | 10 m 정면 단일 평면, 첫 품질 시험의 H/V와 거리 동등 범위 1 mm | FIRST/LAST 모두 10 m 표면. 중심 hit의 거리와 정책상 개선 가능한 거리의 차가 1 mm 이내이면 보조 0개. |
+| 부분 가림 | 중심 방향 10 m 스트립, 옆으로 노출된 12 m 평면. 같은/다른 entity와 두 빔 폭에서 각각 실행 | FIRST는 10 m. LAST는 12 m 표면으로 보조 1개. 보조가 실제로 10 m를 맞히면 조준 실패이며 표면 적중으로 세지 않는다. |
+| 완전 가림 | 10 m 판이 12 m 후보의 빔 내 투영 영역을 모두 덮음 | FIRST/LAST 모두 10 m. 앞 판 전체 차폐에 대한 fixture 기대값이며, CPU에서 시험한 방향만 가려졌다면 사유는 해당 방향 또는 예산 소진으로 분류한다. |
+| 중심 miss·가장자리 hit | 중심을 비껴간 단일 표면, 빔 안쪽에 양의 면적이 남음 | 중심 miss를 유지한 raw와 보조 1개의 실제 hit를 모두 기록. 최종 FIRST/LAST는 가장자리 표면을 반환. |
+| 강도 회수 | 고정 강도 설정과 선택 표면 방향을 보존한 독립 RGL 동일 방향 질의 | 최종 intensity는 해당 RGL hit와 대응. 재질·입사각 때문에 강도에 차이가 나는 장면에서는 거리 순위와 intensity가 독립적으로 보존되는지 확인. |
+
+**대조군을 나누는 방법**
+
+- 기하·품질은 발산 zero, 기존 FrustumMask/EllipticalCone 보조 한도 1, 새 표면 선택 0~1과 고밀도 RGL 참조를 비교한다. 기존 한도 57은 현재 품질의 기준으로 별도 표에 둔다. 모든 경로에서 실제 제출 수를 기록한다.
+- 변경 요인 진단은 새 표면 선택 경로에서 가림 검사 없이 거리순으로 고른 조건, CPU 선분 검사 조건, 차폐 경계 재조준까지 켠 조건을 작은 장면에서 비교한다. CPU 검사 한도 1·2·4 비교와 기하 검사의 마스크 효과는 각각 따로 측정한다.
+- 성능은 이전 운영 후보와 새 후보의 같은 바이너리 교차 A/B를 먼저 실시한다. 공통 Native는 같은 센서 프로파일로 대응 가능한 별도 기준선에 둔다. 보조 한도를 맞춘 비교는 선택 효과, 기존 한도 57과 새 0~1 비교는 전체 운용 효과로 해석한다. 그룹별 센서 특성 보존은 Native가 동일 조건을 표현할 수 있는지 구분해 기록한다.
+- 짝 반복에서는 같은 seed·맵·센서 배치·출발점·궤적·H/V·리턴·강도 설정·선계산 모드를 고정한다. 기존 FrustumMask/EllipticalCone 각각을 새 방식과 A→B / B→A / A→B 순으로 비교하고, 전 모드는 한 GPU에서 순차 실행한다. 동일 비교군의 환경·유휴 조건과 적용 정책은 실행 전 manifest에 고정한다. 준비 검사 실패와 진행 중 부하 불균형은 별도 기록한다.
+
+#### 시험 명세와 결과 문서 양식
+
+새 실행 ID마다 아래 항목을 보존한다. 대조군이 고정되고 최초 기능 실행을 시작하기 전에 기대값·허용차·제외 사유를 작성한다. 결과 입력란은 실행 전 `not_run`이며, 실행 실패·보류도 원시 자료와 함께 보관한다.
+
+| 기록 | 최소 필드 |
+| --- | --- |
+| 사전 시험표 | 시험 ID · 유형/장면 · 입력과 기준값 출처 · H/V와 정책 · 비교 경로와 CPU/GPU 한도 · 예상 실제 표면과 거리 범위 · 예상 제출 수 · 통과 조건 · 실행 명령/자동화 테스트 이름 |
+| 실행 manifest | 실행 ID · 이진/소스·RGL DLL·맵 digest · 명령 · CPU/GPU/드라이버·UE · World ID와 재생성/전환 경계 · seed와 pose 궤적 · 실제 플래그/강도/Noise · 예열/측정 구간 · 반복·순서·유휴 정책·부하 원시 경로 |
+| 광선/품질 원시표 | 실행/장면 · 센서 ID·capture·원 ray·sample · 목표 entity/표면/점·예상 거리 · CPU 가림/불확실 이유 · 실제 제출 여부 · RGL hit/miss·entity·XYZ·거리·intensity · 최종 슬롯 · 해석/고밀도 표면과의 차이 |
+| 배치 성능 원시표 | capture 요청/완료 및 발행 기준 시각 · Scene 준비/갱신 · 후보 탐색/정밀 교차/가림 검사 · 방문 노드/삼각형과 실제 보조 수 · 중심·보조 각각 준비/제출/대기/회수 · 실제 발행 준비/완료 · 오류·busy-drop·미발급 |
+| 결과 요약 | 기대값·실측·판정·실패 재현 경로 · 표면 적중과 최종 리턴 일치의 별도 집계 · 각 반복의 latency 분포와 편차 · 원본 ROS 2 수신 확인 · 남은 한계 · 원시 파일 링크 |
+
+품질 요약에서는 `해석상 보이는 목표 수`, `CPU가 선택한 목표 수`, `보조가 의도 표면에 맞은 수`, `최종 리턴이 일치한 수`의 분모를 명시한다. 성능에서는 capture당 중복 계측을 제거하고 `보조 0개/1개 비율`, 총/보조 RGL 호출·광선 수, 평균·p95·p99·최대·drop을 분리한다. Graph 제출 시간과 GPU 요청부터 회수까지, native 발행 완료와 외부 수신은 별도 지표다. [판정·원시 보존 프로토콜](../../EXPERIMENT_PROTOCOL.md)
+
+2026-11-15 EllipticalCone `all` LAST 단일 순회의 발행 완료 대기를 줄인다. 센서별 배치 발행에서 ROS 2 publisher 자체를 완료 대상으로 사용해 후속 XYZ Yield의 복사를 줄인다. 고정 4센서 원본 메시지 일치 후, CPU 노이즈 3종과 선계산 OFF를 유지하는 이동 10센서 World 재생성에서 양쪽 각 3회 교차 측정한다.
+
+2026-11-15 EllipticalCone `all`의 LAST에서 거리·강도 전체 정렬을 단일 순회 거리 선택으로 줄인다. 동일 바이너리에서 먼저 고정 4센서의 동률·리턴 ID·원본 ROS 2 payload를 비교하고, CPU 노이즈 3종을 켠 이동 10센서 World 재생성에서 선계산 OFF로 각 3회 교차 측정한다. 요청부터 발행 완료까지의 최종 목표는 평균 60 ms와 관측 최대 약 80 ms다.
+
+2026-11-08 문서 정리: 초기 두 개별화 방안의 비교, 메쉬 FrustumMask 선택, 구현한 최적화와 각 A/B의 판단, 후속 후보·문헌을 구현·최적화 정리 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_OPTIMIZATION_SUMMARY_2026-11-08.md`)에 모았다. 기존 설계·실험 조건·stage 완료 기준은 변경하지 않으며 서로 다른 실행 조건의 수치를 누적 개선율로 사용하지 않는다.
+
+2026-11-06 사용자 결정으로 메쉬 기반 조준점의 주력 경로는 `FrustumMask`다. 보조 ray 예산이나 조준 규칙을 바꾸기 전에, 기존 마스크 `14`의 100 ms 이상 배치를 구간별로 분해하고 출력 보존형 변경을 우선 비교한다. FrustumMask 최대 지연 재집계와 개선 순서 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_FRUSTUM_TAIL_LATENCY_2026-11-06.md`).
+
 ## 개발 우선순위 전환 — 2026-11-03 [계획·사용자 결정]
 
 1번 고정 링 CPU 모방안은 현재 구현·측정 결과를 비교 기준선으로 보존하고 추가 개선을 중단한다. 아래 고정 링 최적화 기록은 과거 실행의 근거이며 후속 개발 지시가 아니다. 프로젝트의 주력은 2번 메쉬 기반 적응형 표적 생성으로 전환한다. 알고리즘 차별성이 선택 이유이며, 물리 정확도나 성능 우위가 입증되었다는 뜻은 아니다.
@@ -10,22 +133,26 @@
 
 2026-11-06 후속 조사에서는 빔과 겹치는 삼각형을 찾는 검색, 빔 안의 실제 표면점 계산, 리턴 모드에 따른 조준 순위를 분리했다. 타원 원뿔–삼각형 교차와 BVH 평면 마스킹을 각각 기존 대표점과 검색 비용의 비교 후보로 선정했다. 방산·우주 LADAR 및 로봇 센서 연구는 다중 표면과 가림 검증의 근거로 연결했다. [문헌, 적용 후보와 검증 순서](03_divergence_literature-summary.md).
 
+[구현·부분 검증] `main`에 두 논문의 CPU 계산을 독립 클래스로 연결했다. 같은 바이너리에서 기존, 마스크, 타원 원뿔 경로를 비교한다. 부분 가림과 중심 miss의 개선은 후속으로 두고 1차는 같은 entity 범위에서 검색 비용과 실제 교차 후보를 확인한다. [DVG-MESH-CONE-01 기록](stage-records/DVG-MESH-CONE-01.md).
+
+[측정] 같은 바이너리와 공통 마스크에서 타원 원뿔의 기존 방식, 외접 측면 기각, 깊이 분류, 내부 모서리 풀이 생략 및 조합을 비교했다. 각 모드는 고정 출력 일치와 이동 10센서 재생성 측정을 통과했다. 확대된 가림·coverage와 경로 간 리턴 품질은 후속 범위다. [DVG-MESH-CONE-MODES-01](stage-records/DVG-MESH-CONE-MODES-01.md)
+
 ## 고정 링 CPU 최적화 — 2026-11-01
 
 [측정·한정 검증] 사용자 요청으로 1번의 불필요 SampleLookup을 생략하고 같은 H/V의 raw float 각도 pattern을 capture 안에서 재사용한다. sample/float 연산·리턴·교차/메타데이터는 유지한다. 독립 legacy bit 비교와 Native 계약 후 직전 상세 계측 조건의 각1회 진단을 수행한다. [DVG-NATIVE-OPT-01](stage-records/DVG-NATIVE-OPT-01.md).
 
 
-기능14/14·4센서 readiness 후 두 World의 유효1회를 측정했다. [전후 수치·검증·남은 한계](../../Reports/DIVERGENCE_NATIVE_OPT_2026-11-01.md).
+기능14/14·4센서 readiness 후 두 World의 유효1회를 측정했다. 전후 수치·검증·남은 한계 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_NATIVE_OPT_2026-11-01.md`).
 
 ## CPU/GPU 요청·회수 재계측 — 2026-11-01
 
 [측정·한정 검증] 사용자 정의 GPU 서비스 시간(graph 제출 직전부터 최종 field 회수 완료)을 추가한다. 기존 전각0.15°·Noise OFF·10센서·World 두 조건에서 각1회 반복하며 정식3반복과 합치지 않는다. 후보 생성/선택 알고리즘은 유지한다. 경계·단위·실행·한계는 [DVG-SERVICE-TIMING](stage-records/DVG-SERVICE-TIMING.md)을 따른다.
 
-[새 단일 반복 결과·계측 경계·원시 자료](../../Reports/DIVERGENCE_SERVICE_TIMING_2026-11-01.md). 이전 성능·coverage 미달 및 전체 모듈 미완료는 유지한다.
+새 단일 반복 결과·계측 경계·원시 자료 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_SERVICE_TIMING_2026-11-01.md`). 이전 성능·coverage 미달 및 전체 모듈 미완료는 유지한다.
 
 ## 동일 pose 4센서 발산 응답 — 2026-11-01 [구현·부분 검증]
 
-[DVG-COLOCATED-04](stage-records/DVG-COLOCATED-04.md)는 기존 고정 링/메쉬 알고리즘을 바꾸지 않고 동일 pose·121ray·Noise OFF의4센서에 전각0.05/0.15/0.5°/Off를 적용해 FIRST/LAST를 분리한다. 경계판·가는 판의 실제 통합 비동기와 원본 ROS를 검사했다. 후보 계약·판정·남은 live 한계는 해당 기록과 [보고서](../../Reports/DIVERGENCE_COLOCATED_4_2026-11-01.md)를 따른다. 전체 모듈·성능·실센서 검증 완료의 근거가 아니다.
+[DVG-COLOCATED-04](stage-records/DVG-COLOCATED-04.md)는 기존 고정 링/메쉬 알고리즘을 바꾸지 않고 동일 pose·121ray·Noise OFF의4센서에 전각0.05/0.15/0.5°/Off를 적용해 FIRST/LAST를 분리한다. 경계판·가는 판의 실제 통합 비동기와 원본 ROS를 검사했다. 후보 계약·판정·남은 live 한계는 해당 기록과 보고서 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_COLOCATED_4_2026-11-01.md`)를 따른다. 전체 모듈·성능·실센서 검증 완료의 근거가 아니다.
 
 ## 병렬 후보 작업공간 배정 [계획·사용자 요청] — 2026-11-01
 
@@ -331,4 +458,19 @@ Unreal `AreaWeightedSectionSamplers`는 섹션 내 triangle을 면적으로 균�
 
 세 후보의 main 공통 실행·정적 검토 수정 범위는 [DVG-MAIN-01](stage-records/DVG-MAIN-01.md)에 기록한다. native 비교용 중복 slot/중심축 투영과 일반 distinct 선택을 구분하고, mesh는 center-hit entity의 전체 cone 탐색 실험안으로 한정한다. 1→2→3 순차로 FIRST의 4→10센서 기능·원본 ROS·전체 RViz live 검증을 수행했다. native-reference의 Noise=0 비교는 원래 허용치를 통과했다. 이는 mesh/spacing의 정확도 향상이나 성능 개선·전체 시각 산출물 완료의 근거가 아니다. 실제 제출 원점 기준 후처리와 경계·실행별 잔여 검증은 같은 stage 기록을 따른다.
 
-2026-11-01 후속 사용자 요청: [DVG-RETEST-12](stage-records/DVG-RETEST-12.md)에 따라 방안1·2만 Native API 발산과 직접 대응하는 성능·잔여 기능/기하 비교를 준비한다. 새 실행은 1번 종료 후2번 순서이며 3번은 제외한다. Noise OFF 재시험은 수행했고, 조건·수치·프로파일과 남은 정확도/성능 한계는 [재시험 보고서](../../Reports/DIVERGENCE_RETEST_12_2026-11-01.md)에 기록한다. 사용자 지시로 Noise 결합은 생략했다.
+2026-11-01 후속 사용자 요청: [DVG-RETEST-12](stage-records/DVG-RETEST-12.md)에 따라 방안1·2만 Native API 발산과 직접 대응하는 성능·잔여 기능/기하 비교를 준비한다. 새 실행은 1번 종료 후2번 순서이며 3번은 제외한다. Noise OFF 재시험은 수행했고, 조건·수치·프로파일과 남은 정확도/성능 한계는 재시험 보고서 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_RETEST_12_2026-11-01.md`)에 기록한다. 사용자 지시로 Noise 결합은 생략했다.
+
+
+## 2026-11-08 FrustumMask 순차 개선 [계획]
+
+문자열 원 ray 키를 GUID·uint64 capture·local ray 구조체 키로 대체(비트 32), FIRST 선택의 불필요한 정렬 생략, query 배열 예약·결과 이동 순으로 하나씩 구현·검증한다. 각 단계는 직전 채택 마스크와 같은 바이너리로 고정 pose 4센서의 선택 리턴 및 원본 ROS 2 payload exact 비교를 먼저 통과해야 한다. 이어 후보 B 3회 종료 후 기준 A 3회, 매회 World 재생성·10초 예열·30초 측정, Noise OFF·FIRST·10센서×1,224ray·H/V 전각 0.15°·보조 한도 57·FrustumMask·NullRHI PIE를 유지한다. 처음 기준은 XYZ 발행 마스크 14다. 각 단계 최대·p95·100 ms 이상 배치, 완료·누락·Worker 세부 시계를 기록한 후 다음 변경에 착수한다. Sample 식별자·중복/유효성 검사·동률 우선순위·실제 교차·좌표·native 동기화 계약은 유지한다. 원시 자료는 Artifacts/DivergenceRuntime/frustum-followup-20261108-01 및 고유 실행 ID에 보존하며 실센서·모듈 전체 완료를 판정하지 않는다.
+
+
+### 2026-11-08 RGL range 경계의 float 반올림 [구현·검증]
+
+이동 재생성 진단에서 RGL float hit를 double로 검증한 anchor가 100 m 상한보다 0.091 mm 큰 입력을 재현했다. Propose의 probe 범위 검사에만 `16 * float epsilon * max(1 cm, max range cm, abs(origin cm), abs(hit cm))`의 변환 오차 예산을 둔다. 기존 0.1 cm 공선성 검사는 유지한다. 실제 BVH/clipping 범위·query range·hit XYZ·거리·리턴은 확장하거나 clamp하지 않는다. 세 메쉬 경로의 경계 허용·실제 범위 초과 거부·범위 밖 삼각형 제외를 회귀 검사한다. 실패 실행 key/keydiag 원시는 보존하고 성능 집계에서 제외한다.
+
+
+### 2026-11-08 순차 검증 결과 [측정·일부 보류]
+
+[DVG-MESH-KEY-01](stage-records/DVG-MESH-KEY-01.md)과 [DVG-MESH-FIRST-01](stage-records/DVG-MESH-FIRST-01.md)은 각3회 World 재생성·exact fixture와 원본 ROS 검증을 통과했다. 비트32는 GUID·uint64 capture·local ray 중복 키를 구조체로 저장하고 관리 ID가 다른 중복도 거부한다. 비트64는 비 Native 호환 FIRST에서 사용하지 않는 정렬을 생략하지만 모든 후보 유효성·중복·중심·거리 동률 sample 우선순위는 유지한다. [DVG-MESH-STORAGE-01](stage-records/DVG-MESH-STORAGE-01.md)의 비트128은 query·중심 요청·raw 후보의 배열 용량 예약과 임시 hit/return 이동이며 실제 교차·miss·메쉬 참조를 보존한다. 출력 검증은 통과했으나 기준GPU 부하와 재시도 유휴 실패로 성능 비교는 보류했다. 사용자 지시로 현재 결과를 정리하고 추가 계측을 종료했다. 비교권장110, 보류238, 기본0이며 실행 runner는0..255 마스크를 수용한다. 경계 검증의 float 허용오차는 probe에만 적용하고 query/clipping 범위·출력은 유지한다. 반복별 수치·실패·재현 명령 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_FRUSTUM_FOLLOWUP_2026-11-08.md`).

@@ -38,7 +38,7 @@ A=동일 바이너리의 기존 계산 경로, B=hash만, C=hash+geometry다. �
 | recreate | postprocess_ms | 3.9810 | 2.9909 | 24.88 | [21.24, 28.34] | 확인 |
 | recreate | latency_ms | 56.5833 | 53.0167 | 6.28 | [-2.90, 14.64] | 미확정 |
 
-[전체분석](../../../Reports/NoiseOptimization_2026-10-30/analysis.json), [비교그림](../../../Reports/NoiseOptimization_2026-10-30/comparison.png), [감사](../../../Reports/NoiseOptimization_2026-10-30/final-audit.json). raw·실행명령·소스snapshot은 각 실행ID 폴더에 보존했다.
+전체분석 ([Git 보존](../../../MATERIAL_ARCHIVE.md) · `Docs/Reports/NoiseOptimization_2026-10-30/analysis.json`), 비교그림 (당시 자료 · `Docs/Reports/NoiseOptimization_2026-10-30/comparison.png`), 감사 ([Git 보존](../../../MATERIAL_ARCHIVE.md) · `Docs/Reports/NoiseOptimization_2026-10-30/final-audit.json`). raw·실행명령·소스snapshot은 각 실행ID 폴더에 보존했다.
 
 ## 커밋 확정 근거
 

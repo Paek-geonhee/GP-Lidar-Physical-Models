@@ -61,4 +61,4 @@ python -B Scripts/GPHarnessVisualizer.py --self-test
 
 사용자가 밝힌 다음 운영 방향은 **[계획]**으로 기록한다. 병렬 작업이 반드시 필요한 경우에만 워크트리를 생성하고, 작업 종료 후 즉시 회수하는 구조로 하네스를 개편한다. 이번에는 커밋·병합과 검증을 완료했으며, 기존 세 워크트리 삭제 및 새 수명 관리 하네스 구현은 수행하지 않았다.
 
-기존 채팅의 기본 연결 위치 문제는 [구성 오류 요약](CHAT_WORKTREE_CONFIGURATION_SUMMARY_2026-10-18.md), 과거 차단 이력은 [실패 요약 자료](WORKTREE_FAILURE_SUMMARY_2026-10-18.json)를 참조한다. 이전 하네스 전달 보고서는 최종 링크 검사 시 부재가 확인되어 재생성하지 않고 남아 있는 자료로 연결했다. 이력 문서의 과거 실패를 현재 미해결 차단으로 해석하지 않는다.
+기존 채팅의 기본 연결 위치 문제는 구성 오류 요약 ([Git 보존](../MATERIAL_ARCHIVE.md) · `Docs/Reports/CHAT_WORKTREE_CONFIGURATION_SUMMARY_2026-10-18.md`), 과거 차단 이력은 실패 요약 자료 ([Git 보존](../MATERIAL_ARCHIVE.md) · `Docs/Reports/WORKTREE_FAILURE_SUMMARY_2026-10-18.json`)를 참조한다. 이전 하네스 전달 보고서는 최종 링크 검사 시 부재가 확인되어 재생성하지 않고 남아 있는 자료로 연결했다. 이력 문서의 과거 실패를 현재 미해결 차단으로 해석하지 않는다.

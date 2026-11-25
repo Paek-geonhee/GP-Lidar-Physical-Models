@@ -82,7 +82,7 @@ Entity IDs는 Scene subsystem이 실제 native entity에 지정한 ID다. HP/D�
 
 원시 명령은 각 `run-tests.cmd`에 보존한다. 분석 명령은 `Analyze-RGLNativeNoiseParity.py --raw ...noise-native-parity-20261030-02 --output .../native-analysis`와 `Analyze-RGLRayCombinedAccuracy.py --raw ...noise-combined-accuracy-20261030-01 --output .../combined-analysis-v2`다.
 
-[API 분석 JSON](../../../../Artifacts/NoiseRuntime/noise-api-ray-20261030-01/native-analysis/analysis.json), [분포 그림](../../../../Artifacts/NoiseRuntime/noise-api-ray-20261030-01/native-analysis/native-cpu-distributions.png), [결합 정확도 JSON](../../../../Artifacts/NoiseRuntime/noise-api-ray-20261030-01/combined-analysis-v2/analysis.json), [결합 변위 그림](../../../../Artifacts/NoiseRuntime/noise-api-ray-20261030-01/combined-analysis-v2/combined-accuracy.png), [source 감사](../../../../Artifacts/NoiseRuntime/noise-api-ray-20261030-01/accuracy-source-audit.json).
+[API 분석 JSON](../../../../Artifacts/NoiseRuntime/noise-api-ray-20261030-01/native-analysis/analysis.json), 분포 그림 (당시 자료 · `Artifacts/NoiseRuntime/noise-api-ray-20261030-01/native-analysis/native-cpu-distributions.png`), [결합 정확도 JSON](../../../../Artifacts/NoiseRuntime/noise-api-ray-20261030-01/combined-analysis-v2/analysis.json), 결합 변위 그림 (당시 자료 · `Artifacts/NoiseRuntime/noise-api-ray-20261030-01/combined-analysis-v2/combined-accuracy.png`), [source 감사](../../../../Artifacts/NoiseRuntime/noise-api-ray-20261030-01/accuracy-source-audit.json).
 
 ## 커밋 확정 근거
 

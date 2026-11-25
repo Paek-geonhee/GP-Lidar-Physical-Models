@@ -27,4 +27,4 @@ GPU 서비스 구간에는 host 처리가 포함되므로 GPU 사용률이나 CU
 
 Editor/Game 빌드, 공통 회귀6/6, 1·2번4센서 readiness, 두 방안 두 World의3경로 각1회 측정이 모두 종료했다. 원본 ROS·raw 회계·CPU/GPU 분할 비음수·합계(0.001ms) 검사도 통과했다. 상세 계측을 켠 새 source/Editor/native/map hash는 네 실행과 실행 후 작업 트리에서 일치했다. computer-use/RViz 및 Noise 결합은 실행하지 않았다.
 
-[전체 표·정의·실행 ID·hash·남은 한계](../../../Reports/DIVERGENCE_SERVICE_TIMING_2026-11-01.md)를 따른다. GPU 정의는 kernel time이 아니며 발행 native 구간의 CPU 처리를 숨기지 않는다. 1회 측정은 이전3반복 성능 판정 또는 모듈 완료로 승격하지 않는다. 구현 커밋은 만들지 않았다.
+전체 표·정의·실행 ID·hash·남은 한계 ([Git 보존](../../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_SERVICE_TIMING_2026-11-01.md`)를 따른다. GPU 정의는 kernel time이 아니며 발행 native 구간의 CPU 처리를 숨기지 않는다. 1회 측정은 이전3반복 성능 판정 또는 모듈 완료로 승격하지 않는다. 구현 커밋은 만들지 않았다.

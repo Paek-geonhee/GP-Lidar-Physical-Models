@@ -1,6 +1,40 @@
 # 센서 특성 모델 구현 계획
 
+전체 빔 CPU 경로의 `-RGLBeamSkipCenter`는 native 각도 노이즈와 별도 발산 방식의 활성 광선이 없는 배치에 적용한다. Worker는 이후 후처리에 사용하는 원래 pose 배열을 스냅샷에서 유지한다. CPU 장면 탐색은 변환한 UE world cm와 반각의 타원을 사용한다. 확인 교차는 원래의 RGL world m pose와 m 거리 범위를 사용하며 실제 RGL 결과를 회수한다. 하나의 요청 배열에서 `RGL_FIELD_RAY_IDX_U32`로 원본을 복원하고, 무리턴 빔에는 가짜 교차를 추가하지 않는다. 장면 세대 검사, 공통 Native 잠금, 후처리 및 원본 ROS 2 발행은 기존 경계를 사용한다. [발산 구현 단계](PhysicalModels/divergence/04_divergence_integrated-implementation-plan.md)
+
+명시적 dense 교차 결과의 메시 경로 소유권은 복원 시 한 번 이전할 수 있다. Worker는 제출 배열 인덱스의 범위와 중복을 검증한 후 요청이 소유하던 FString을 hit로 이동한다. 원시 결과와 선택된 리턴은 요청 배열 수명 이후에도 경로를 보유한다. 중심 요청의 빈 경로, 표적/실제 entity 구분, Scene 세대·센서·sample 키·실제 pose는 양쪽 경로에서 동일하다. [복원 경계와 검증](PhysicalModels/divergence/stage-records/DVG-QUERY-PATH-MOVE.md)
+
+CPU 발산의 버퍼 재사용 실험에서 스냅샷이 센서별 경로·태그를 소유하고 광선에는 식별용 값만 복사할 수 있다. 중심·보조의 작업 배열과 비각도-native 그래프는 한 캡처에, 빔 표면 배열은 한 병렬 chunk에 귀속한다. 앞선 교차의 결과·키를 소유 배열에 복원한 뒤에만 같은 공간에 다음 입력을 쓴다. World의 발행 점군 배열은 직전 발행 완료 후 재사용하고 그래프 정리 시 해제한다. 버퍼 수명과 실험 조건 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/BUFFER_REUSE_CROSS_2026-11-22.md`)
+
+CPU 발산의 native 결과 노이즈는 capture의 센서별 설정을 불변 값으로 전달한다. 선택된 리턴의 실제 광선 원점을 기준으로 로컬 XYZ(m)·signed 거리(m)·고유 리턴 슬롯을 입력한다. 동일 활성 계수는 한 분기를 사용하고 전체 분기는 한 번 제출한다. 각도 Y→X 뒤 거리를 적용하며, CPU/native를 혼용해도 이 순서를 유지한다. Off·빈 입력을 우회하고 병합 결과를 행 키로 검증한 뒤 원래 리턴에 반영한다. 구현 경계 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/NATIVE_POST_NOISE_BATCH_2026-11-22.md`)
+
+통합 발산의 제출 관찰점은 RGL 네이티브 그래프 호출 직후에 둔다. 장면의 ns 시각, 중심·보조·발행 등 실제 호출 위치, 네이티브 반환 코드와 제출 입력의 센서 ID·capture sequence별 광선 수를 기록한다. 소유자는 Worker에 복사된 sidecar에서 읽는다. 보조 후보가 없는 센서는 해당 단계에 입력을 추가하지 않는다. 관찰을 위한 GPU 동기화는 수행하지 않는다. 통합 그래프를 센서 행마다 중복 집계하지 않고 원본 캡처와 장면 시각으로 연결한다. 진단 계약과 검증 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/BEAM_100MS_STABILITY_2026-11-22.md`)
+
+활성 MeshGuided/EllipticalCone에서 보조 조준점은 광선 방향만 결정한다. Worker는 RGL의 샘플별 실제 첫 교차·world normal·실제 제출 pose와 동일 세대 엔티티 변환의 반전 여부를 사용한다. 센서에서 본 앞면만 리턴 선택에 참여하며, 뒷면도 그 광선의 뒤쪽을 가린다. 기본 기하 XYZ는 선택한 샘플의 RGL world m 교차점을 보존한다. 중심축 호환 투영은 활성 EC에 적용하지 않는다. 선택 후 Angular-hitpoint·Distance는 기존 측정 좌표 계약을 따른다. 기하 판정 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/ELLIPTICAL_CONE_PHYSICAL_SURFACE_2026-11-21.md`)
+
 발산 운영 기본은 공통 Native 경로다. 통합 CPU 발산을 선택하면 Game Thread에서 센서별 beam·return·pose, World 캡처 키, Scene 세대와 메쉬 스냅샷을 획득해 Worker에 전달한다. Scene 갱신·Native graph 수명·발행 완료는 프로세스 공통 잠금으로 직렬화한다. 출력은 원래 센서와 광선을 복원한 실제 교차 리턴이다. [운영 계약 및 검증](PhysicalModels/divergence/stage-records/DVG-RUNTIME-01.md)
+
+통합 센서별 발행은 Worker가 교차 결과 회수와 후처리를 완료한 뒤, 캡처에 저장된 전역 광선 인덱스와 센서의 대응으로 최종 점군을 한 번 순회해 센서별 입력을 모두 준비한다. 점이 있는 센서의 포맷·ROS 2 발행 노드는 하나의 그래프에 연결해 한 번 제출하고 완료를 확인한다. 공통 완료 노드는 padding 필드로 점 개수만 집계한다. 센서별 좌표계·로컬 ray index·토픽·QoS와 캡처 시각을 보존한다. 분기 연결은 공통 Native 잠금 안에서 갱신하며, 센서 해제와 World 종료 때는 진행 중인 캡처가 끝난 뒤 그래프를 정리한다.
+
+## 2026-11-21 VisibleSurface 후보 탐색 재사용 [구현]
+
+빔 묶음의 프러스텀 마스크·후보 참조는 해당 캡처의 작업 로컬에 둔다. 각 빔의 위치와 전각·거리 한계는 기존 Angular-ray 적용 후 원본 pose에서 계산한다. 재조준용 표면 노드 인덱스는 LOD0 SurfaceGroups와 동일 세대의 불변 데이터다. 엔티티 transform은 현재 스냅샷에서 매번 적용하며 Worker의 UObject 접근을 추가하지 않는다. [데이터 수명·대체 경로](PhysicalModels/divergence/stage-records/DVG-MESH-SEARCH-REUSE-01.md)
+
+## 2026-11-21 VisibleSurface 거리 경계와 블로커 계수 [구현·검증]
+
+거리 기각에 쓰는 메시의 최단 삼각형 높이는 불변 메시 데이터에 저장한다. Worker는 캡처의 엔티티 변환으로 적용 가능 여부를 검사하고, 광선 원점과 메시 로컬 경계에서 거리 범위를 계산한다. 블로커 투영 계수는 동일 월드 또는 로컬 광선 검사 안에서 재사용한다. 배치의 `distance_rejected_nodes`는 기각한 경계 수, `prepared_blocker_rays`는 계수 재사용 경로에 진입한 블로커 검사 수다. 원시 배치 집계에서 센서별 반복 행은 한 번만 읽는다. [정확도 조건과 계측 범위](PhysicalModels/divergence/stage-records/DVG-MESH-BOUNDS-BLOCKER-01.md)
+
+## 2026-11-20 VisibleSurface 후속 계측 [구현·검증]
+
+후보 단계의 별도 계측은 기존 `VisibilityMs` 안의 `BlockerMs`와 `ReaimMs` 및 재조준 방문 수를 Worker 묶음에서 수집한다. `MeshParallelWallMs`는 dispatch→join, `MeshMergeMs`는 조립 시작→요청·계측 병합 완료다. 병렬 작업 누적은 센서별 행에 공통으로 기록되므로 집계는 배치 한 번만 읽는다. 실험용 표면 ID 범위는 실제 캡처의 불변 메시 스냅샷에서 준비한다. 세부 계측과 검증 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/VISIBLE_SURFACE_CANDIDATE_COST_2026-11-21.md`)
+
+기존 capture 소유권·공통 Scene 잠금·광선 provenance와 단계별 통합 제출을 유지한다. 내부 `FMeshGuidedProfile`의 가림 시간·검사/차폐/불확실 건수를 capture timing과 CSV로 연결했다. entity BVH 구축은 capture 단위 경과, 병렬 묶음은 실행 시간 합·최대와 dispatch부터 callback 시작까지 최대 지연을 기록한다. 이 시작 지연에는 앞선 묶음 실행과 스케줄링이 포함되며 순수 OS queue wait로 해석하지 않는다. 병렬 시간 합과 배치 벽시계를 구분한다. 누적 profile은 묶음 종료 후 Worker가 병합하며 UObject 접근이나 작업 중 Scene 갱신을 추가하지 않는다. 캡처 공통 `SceneStampNanoseconds`와 `PublicationSubmissions`로 원본 수신과 발행 회계를 연결한다. 실행 및 원본 출력 검증 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/VISIBLE_SURFACE_OPTIMIZATION_2026-11-20.md`)
+
+## 2026-11-01 발산 서비스 계측 계약
+
+`FRGLCaptureTiming`의 QueryGpuSpanMs는 graph_run 직전부터 마지막 결과 field 회수 완료, QueryCpuMs는 그 밖 query 경과다. Probe/SupplementalGpuSpanMs는 중심/추가 query 누계다. PublishGpuSpanMs는 발행 graph 실행 직전~native completion이며 ROS/native CPU도 포함하는 발행 서비스다. PublishCpuMs는 나머지 발행 경과다. 상세 계측 ON일 때 기록하며 ms·host monotonic clock·동일 capture key를 사용한다. 순수 kernel/OS thread CPU 사용 시간으로 해석하지 않고 Scene/Worker/좌표 계약을 바꾸지 않는다. [범위와 한계](PhysicalModels/divergence/stage-records/DVG-SERVICE-TIMING.md).
+
+FrustumMask 상세 계측에서는 첫 Scene 시간 설정, 원 ray·설정 검증, 중심 요청 생성, 중심 hit 인덱스, 선택 결과 배열 복사, 발행 전 재잠금 대기를 Worker 잔차의 별도 ms 필드로 기록한다. 발행 완료용 Yield의 입력 필드와 ROS 메시지용 포맷 필드는 독립이다. [계측과 발행 완료 비교](PhysicalModels/divergence/stage-records/DVG-MESH-YIELD-01.md).
 
 - 상태: [계획]
 - 목적: 통합 RGL raytrace에서 센서별 Noise, Divergence, Intensity 특성을 보존하기 위한 데이터·좌표·스레드 계약을 고정한다.
@@ -170,6 +204,16 @@ Noise(angular-ray 전처리)
 
 ## 4. 모듈별 계약
 
+### 2026-10-31 Noise CPU/native 기능 호환성 [계획: 최종 계약; FIRST 부분 구현·검증]
+
+N-NATIVE-FIRST는 진단을 켰을 때만 `FRGLRuntimeCloud`에 native world XYZ/distance, HP 직후world XYZ와 기존 native intensity를 보존한다. XYZ는 RGL m/basis, distance는m이며 센서별 demux는 기존RAY_IDX와 capture sidecar를 따른다. source buffer는 Worker 소유이고 GT가 완료 후 읽는다. 진단을 끄면 추가 배열을 채우지 않으며 native 신호 재평가에 사용하지 않는다. production return/sample 식별 field는 이번 변경에서 확장하지 않았으므로 FIRST/slot0 제한은 유지한다. C10 참조는 전체파이프라인 native lock, U1은 기존CPU후처리 lock해제를 유지한다. [구현·범위](PhysicalModels/noise/stage-records/N-NATIVE-FIRST.md).
+
+Noise CPU 전처리 뒤 native RGL 발산·교차·return 선택을 수행하고, compact/readback 뒤 Noise CPU 후처리를 적용할 수 있어야 한다. native intensity/reflectivity처럼 raytrace 단계에서 이미 계산된 신호는 이때 재계산하지 않고 보존한다. 고정 pipeline의 `Intensity 평가`는 별도 CPU Intensity를 선택하는 경계이며, native 경로일 때 Noise 후처리로 native 신호 값을 다시 감쇠시키는 의미가 아니다.
+
+main adapter는 Noise 전 물리 trace 거리·입사각 및 실제 native return 역할과 Noise 후 signed 거리·XYZ의 수명을 구분한다. 필요한 field와 capture sidecar는 GT 설정 snapshot/Worker 값 소유·compact 재매핑·비동기 drain 계약을 유지한다. 아직 yield하지 않는 신호·각도·return field와 공통 `FeaturePath`는 구현 과제이며 완료로 간주하지 않는다. native 내부 supplemental sample을 식별할 수 없다면 임의의 CPU sample index로 위장하지 않는다.
+
+CPU가 맡는 동일 Noise만 native에서 중립화하며 native 발산·return·신호 설정은 보존한다. 현재 통합 FIRST/slot0 범위, 독립 Hitpoint/Distance 미연결 및 CPU Angular-ray+비영 native Distance 거부는 최종 호환성의 남은 범위다. 고정 헤더의 default intensity·reflectivity alpha와 프로젝트 별도 거리 감쇠식을 구분한다. 기존 native 통합 API의 공통 설정을 센서별로 보존한 것으로 확대 해석하지 않는다.
+
 ### 4.1 Noise
 
 **[구현: 2026-10-25 Angular-ray 프로토타입 경계]** `FRGLNoisePreprocessor::ApplyAngularRay(FTransform&, Settings, FRGLAngularRayNoiseKey, OutSample)`는 월드 pose 적용 전 UE rigid ray pose(위치 cm, 회전 quaternion, scale=1)를 처리한다. 기존 방향/원점 전용 선언을 전체 pose API로 구체화해 roll 및 나머지 축도 보존한다. 전용 key에는 uint64 ExperimentSeed, FGuid 전체 A/B/C/D, uint64 CaptureSequence, int32 LocalRayIndex 및 원래 sample=0을 값으로 전달한다. full GUID·seed·sequence의 직렬화와 H/V tag를 분리하며 관리용 SensorId를 seed로 쓰지 않는다. 원점 offset은 내부 m로 회전 후 cm로 반환하고 sensor body pose는 호출자가 나중에 적용한다. 비활성/all-zero는 exact bypass, 활성 invalid key·음수/비유한 sigma·비유한 pose·nonrigid scale은 false/무변경으로 거부한다. 전용 sample은 적용 H/V radian을 기록한다. 상세 serializer v1·prototype stage·비범위는 [N-AR-01](PhysicalModels/noise/stage-records/N-AR-01.md)에 둔다.
@@ -282,3 +326,33 @@ Noise(angular-ray 전처리)
 - 신규 config 기본값 bUseAngularHitpointPreprocessor=false / bUseDistancePreprocessor=false. 센서의 bEnableAngularHitpointNoise=false 및 hitpoint 전용 mean/H/V sigma(degree)는 angular-ray 설정과 분리한다. Distance CPU는 기존 센서별 mean/base(m), rise(m/m)를 사용한다. 전체 bEnableNoise와 모델 활성값·route 선택을 구분한다. 경로 setter는 GT에서 pending drain 후 graph를 정리한다.
 - timing 정의: NativeWaitMs는 native mutex 획득 대기 합계, ReadbackMs는 GPU 완료 대기와 CPU field 복사를 포함, PostprocessMs는 sidecar 검사·좌표 변환·CPU noise 포함, PublishMs는 재획득 이후 demux·native 발행 완료·진단(활성 시) 포함이다. QueueMs에는 초기 thread/native 대기가 함께 들어가므로 NativeWaitMs와 단순 합산하지 않는다. capture ReadySeconds는 worker의 native 발행 완료이며 외부 subscriber 수신 시각이 아니다.
 - 입출력 검증과 4조건 측정 근거는 Noise stage N-HPD-RUNTIME에서 관리한다. 이 공통 계약 절에 측정 수치를 기록하지 않는다. 독립 CPU adapter·실제 dual return·native 대응 A/B·시각 게이트는 별도다.
+# 2026-11-01 main Divergence adapter 계약 추가
+
+[DVG-MAIN-01](PhysicalModels/divergence/stage-records/DVG-MAIN-01.md)의 공통 adapter를 구현·검증 중이다. GT의 센서별 immutable 설정/pose/식별자/LOD0 snapshot, worker의 실제 query 및 세대·mutex 보장, dense RAY_IDX 복원과 capture 실패, 원 ray별 후보 선택, 선택 후 기존 Noise 경로를 사용한다. 내부 raw는 실제 교차점과 조준 triangle/목표 좌표를 구분하며 ROS field는 유지한다. native-reference 비교 설정만 source의 중복 리턴·중심축 투영을 보존하고 일반 선택은 서로 다른 실제 후보를 사용한다. 이전 계획 전체의 완료를 뜻하지 않는다.
+
+
+
+## 2026-11-08 FrustumMask 출력 보존형 최적화 계약 [구현·한정 검증]
+
+원 ray 중복 키의 GUID·uint64 sequence·local index 의미와 관리 ID 검증은 유지하고 저장 형식만 문자열/구조체로 전환한다. FIRST 전용 축약도 전체 후보 유효성·중복·중심 sample·거리 동률 sample 우선순위를 유지한다. query 저장 공간 예약·이동은 raw miss 및 sample·메쉬 식별자를 보존하며 Worker에 UObject 접근을 추가하지 않는다. 메쉬 probe의 float range 반올림 허용오차는 검증 경계에만 적용하고 실제 query range·clipping·출력 XYZ·distance를 수정하지 않는다. 코드 비트32/64는 반복 비교,128은 출력 검증까지 확인했으며128의 정식 성능 비교는 보류다. 구현과 검증 경계 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_FRUSTUM_FOLLOWUP_2026-11-08.md`).
+
+
+## N-AR-PREFETCH-01 — 발행과 다음 Angular-ray 준비 중첩 [계획·구현 중]
+
+2026-11-15 후속 옵션 `RGLAngularNoisePrefetch=2`는 현재 비동기 capture 제출 뒤 다음 입력을 전용 단일 스레드에 전달한다. 복사한 로컬 패턴·설정과 예상 key를 사용하며 현재 pose와 Scene은 실제 capture 때 Game Thread가 읽는다. 기본값과 발행 중 선계산 옵션은 각각 `0`, `1`이다. 설정 변경·World 종료는 capture를 드레인한 뒤 전용 스레드의 준비를 정리한다. 계측 CSV의 `mode`, `dispatch_seconds`, `producer_thread_id`로 준비 시점과 실행 스레드를 기록한다.
+
+사용자 요청(2026-11-08)에 따라 현재 capture 발행 시작 시 다음 sequence용 sensor-local noisy pose를 값 전용 Worker에서 준비한다. 이 추측은 관리자의 Request/Accept/Drop/Finish를 호출하거나 번호를 예약하지 않는다. 다음 실제 요청은 기존 DropNewest depth1 판정 뒤 GUID·World·관리ID·sequence·seed·Angular 설정·패턴·최적화 수준이 모두 일치하는 완료 캐시만 소비하고 현재 Body transform으로 월드 pose를 만든다. 준비 미완료·키 불일치는 대기 없이 원래 Build로 fallback한다. 요청 횟수와 sequence 공백은 유지한다. 모드·센서 수명 변경 및 World 종료는 capture drain 후 native lock 밖에서 준비 task를 정리한다. 캐시는 기본 OFF, SetAngularNoisePrefetch 또는 RGLAngularNoisePrefetch=0/1로 선택한다. 기존 계산·난수 키·native 경로는 유지한다.
+
+기능 검증은 scalar bit exact(최적화3종·zero/off·변경pose), 키/설정/패턴/World 불일치, busy-drop 번호 소모 및 관리자 요청 수, 실제 async PIE와 teardown을 먼저 수행한다. 이후 동일 바이너리에서 기존 FrustumMask110·Noise ON·FIRST·보조예산57을 고정하고 cache OFF/ON의4센서 원본ROS 게이트 후10센서 World 재생성 각3회(예열10초·측정30초), ON종료 후OFF 순으로 비교한다. relaxed-v2 유휴(10초 평균CPU≤30%,GPU≤10%)를 통과해야 성능 측정을 시작하며 중간GPU부하 차이는 성능 판정에서 구분한다. 준비/lookup/hit/miss와 실제 발행·준비 task 중첩, request→ready·p95·최대·100ms 이상·busy-drop·미발급을 기록한다. 원시는 고유 run ID에 보존한다.
+
+
+### N-AR-PREFETCH-01 실제 데이터·시간 경계 [구현·검증]
+
+FRGLAngularRayPreparationInput은 Context·Angular 설정·원래 local FTransform 패턴·NoiseOptimization만 복사한다. 입력 local cm와 Gaussian sample rad, 기존 내부m 변환·좌표계는 그대로다. WorldId는 캐시 재사용 차단에만 사용하고 기존 난수 키에는 추가하지 않는다. local noisy pose와 주입각을 준비한 뒤 실제 요청 시 현재 Body를 적용해 FRGLRuntimeRays::Pose로 기존과 같은 연산 순서로 변환한다. manager 요청·번호 발급·busy gate에는 새 호출을 추가하지 않는다. ThreadPool task와 준비batch는 각각1개이며 GT는 미완료future를 기다리지 않고 fallback한다. 조회 잠금은 사용한다. 모드/센서/World 수명 변경은 capture drain 뒤 Native잠금 밖에서 Wait/Reset한다.
+
+FRGLCaptureTiming.AngularPrepareMs는 GT의 noise 조회·pose결합 또는 원래Build 경과, AngularCacheLookupMs는 조회와 현재Body결합 경과(ms)다. Hits/Misses는 활성Angular센서 기준이고 Off/zero는 제외한다. 다음 입력복사 비용까지 포함한 전체GT준비는 기존PrepareMs다. AngularPublishStartSeconds/EndSeconds는 동일monotonic시계의초, AngularPrefetchTask는World내준비task번호로capture sequence가 아니다. audit은 Apply시점에 해당task가 완료된 경우만 정확한task시각을 붙인다. 실제 중첩·코드·실행 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/ANGULAR_NOISE_PREFETCH_2026-11-08.md`).
+## 비동기 통합 캡처의 수확·발행 수명
+
+비동기 통합 캡처의 admission busy는 계산 워커가 교차·리턴 선택·요청된 후처리와 진단 판독을 끝내고 완성된 필드와 센서 귀속 정보를 World 전용 발행 워커에 넘길 때 해제한다. Game Thread의 요청 번호 발급·DropNewest는 유지한다. 발행 워커 한 자리와 계산 한 자리만 사용하며, 앞선 발행이 남아 있으면 다음 계산이 인계 직전에 기다린다. 대기 중에는 native 잠금을 보유하지 않는다. 두 벌의 결과 필드 버퍼 소유권을 교환하고 발행 워커가 센서별 분할과 발행을 담당한다. 공유 Scene 시각 설정·발행 그래프 갱신·제출·완료 대기는 process-global native 잠금으로 보호한다. 원본 캡처의 시각과 센서별 설정을 패킷으로 전달한다.
+
+Game Thread는 발행 결과를 캡처 순서대로 회수한다. 완료·오류 회계, 진단 출력 및 전체 지연의 종점은 발행까지 포함한다. 모드 전환·등록 변경·World 종료는 계산과 발행을 모두 drain한다. `IsUnifiedCaptureBusy()`는 새 계산의 수락 가능 여부를, `IsUnifiedScanInProgress()`는 회수할 작업의 존재를 나타낸다. 계측과 검증 기록 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/PUBLICATION_WORKER_HANDOFF_2026-11-22.md`)

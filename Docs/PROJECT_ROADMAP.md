@@ -1,8 +1,63 @@
 # RGL 다중 LiDAR 연구 프로젝트 로드맵
 
-발산 운영 소스 검증 이후에는 Native 대비 지연·누락과 중심 miss·부분 가림의 후보 coverage를 같은 입력·예산으로 개선하고, 독립 CPU 발산의 확대를 별도로 판정한다. [현재 검증 범위](Reports/DivergenceRuntime_2026-11-14/README.md)
+전체 빔 CPU의 선행 중심 교차 생략은 FIRST/LAST의 물리 정답과 배치당 실제 확인 제출, 기존 토픽과 수명 회귀를 먼저 통과한 후 10센서 세 seed에서 판정한다. Native 각도 노이즈가 필요한 조건은 별도로 검증한다. [교차 측정 조건](EXPERIMENT_PROTOCOL.md#2026-11-24-전체-빔-선행-중심-교차-생략)
 
-메쉬 조준점의 다음 판정은 현재 측정된 Native 성능 격차와 중심 miss·부분 가림의 coverage를 줄이고, 공통 capture·Scene의 소스 통합 범위를 검증하는 것이다. [현재 근거](Reports/DivergenceConePrerequisite_2026-11-14/UNIFIED_AB.md)
+가시 후보 탐색 이후 단계의 개선은 빠른 LAST를 기준으로 검증한다. 교차 결과 메타데이터의 소유권을 바꿀 때에는 경로 보존, 단계별 통합 제출, 원본 수신과 함께 복원 자체의 절감이 10센서 전체 지연·누락에서도 재현되는지 확인한다. [메타데이터 복원 교차 기준](PhysicalModels/divergence/stage-records/DVG-QUERY-PATH-MOVE.md)
+
+발행 분리 이후에는 마스크 17의 후속 회귀에서 수확 완료·인계 시 계산 busy 해제·발행 완료를 분리한다. 앞 배치의 발행 중 실제 수락과 계산 중 드롭을 확인하고 완료율, 원본 수신, 단계별 통합 제출을 함께 판정한다. 구간별 계측 기준 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/PUBLICATION_WORKER_HANDOFF_2026-11-22.md`)
+
+전체 빔 CPU 참조·CPU Noise 3종·통합 발행의 StreetCanyon 10센서 후속 비교에서는 스냅샷＋발행 버퍼(`-RGLBufferReuse=17`)를 기준 조합으로 명시한다. 소스·하네스 기본값 0과 구분하고, 이후 변경은 원본 토픽·단계별 실제 제출·예정 슬롯 대비 완료율·100ms 이상 건수를 함께 비교한다. 조합 채택 근거 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/SNAPSHOT_REUSE_PAIRS_2026-11-22.md`) · 이전 단독 선별 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/BUFFER_REUSE_CROSS_2026-11-22.md`)
+
+CPU 발산·native 후처리 혼합 경로를 이후 변경할 때에는 고정 4센서의 프로필별 원본 출력, 오류 복구·종료, 10센서의 단계별 실제 제출을 회귀 조건으로 유지한다. 지연은 seed별 p95, 100ms 이상 빈도, 최대, busy-drop과 미발급을 함께 판정한다. 혼합 경로 검증 기준과 기준값 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/NATIVE_POST_NOISE_BATCH_2026-11-22.md`)
+
+2026-11-22 사용자 결정에 따라 전체 빔 CPU 경로의 채택 기준을 100 ms 미만의 전체 배치 지연으로 안정화되는 방향으로 정한다. 평균 60 ms·최대 약 80 ms는 이상 목표로 추적한다. 각 seed의 p95·100 ms 이상 비율·관측 최대와 완료율을 함께 보고하며, 4센서 물리 정답·단계별 공유 제출·원본 토픽·오류 및 종료 검증을 유지한다. 이전 기준 경로 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/BEAM_BATCH_OPTIMIZATION_2026-11-22.md`) · 안정화 비교 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/BEAM_100MS_STABILITY_2026-11-22.md`)
+
+작은 고정 장면 비교 후의 정확도 과제는 CPU 참조의 LAST 빔 경계 오차를 재현하고, 독립 보류 장면에서 비대칭 발산각·경사면·좁은 틈의 정답과 가시 앞면을 대조하는 것이다. 출력이 빔 안에 있는지, 그림자 경계에서 정책 정답이 유지되는지를 각각 판정한 뒤 Native 대체 범위를 정한다. 고정 장면 결과와 경계 사례 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/BEAM_VISIBILITY_FOUR_SENSOR_COMPARISON_2026-11-21.md`)
+
+기존 EllipticalCone은 레거시 비교 경로로 보존한다. 후속 시제품은 장면 전체에서 빔과 겹친 표면을 찾고 가시 영역의 FIRST/LAST 방향을 통합 RGL 교차로 확인한다. 구현 순서는 소규모 CPU 기하 정답 대조, 4센서 기능·수신, 10센서 배치 비용과 정확도 비교다. 기술 선정 및 통과 조건 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/BEAM_VOLUME_SURFACE_SELECTION_2026-11-21.md`)
+
+EllipticalCone의 우선 조건은 실제로 보이는 표면 위의 리턴이다. 다음 단계는 중심 광선이 배경을 맞히거나 아무것도 맞히지 않았을 때의 다른 엔티티 탐색이다. 알려진 얇은 표적과 보류 배치를 분리하고 FIRST/LAST별로 물리적으로 부적합한 출력 0건을 먼저 요구한다. 그 조건에서 정책 정답 표면의 추가 검출·손실, 무리턴, 10센서 10 Hz 운용 비용을 직접 Native와 비교한다. 가시 표면 검증과 남은 사례 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/ELLIPTICAL_CONE_PHYSICAL_SURFACE_2026-11-21.md`)
+
+최종 통합 성능 목표는 CPU Angular-ray, Angular-hitpoint, Distance와 센서별 CPU 발산(FrustumMask 또는 EllipticalCone)을 함께 활성화한 상태에서, 연산 요청부터 결과 회수와 발행 완료까지 배치 평균 60 ms, 관측 최대 약 80 ms를 유지하는 것이다.
+
+센서별 발행 경로는 최종 통합 점군을 센서별로 분할한 뒤 한 번의 RGL 발행 그래프 제출로 기존 토픽에 전달한다. 출력 동등성, 빈 점군·센서 해제·World 종료 회귀와 10센서 배치의 발행 완료 지연을 검증한다.
+
+10센서 운영 성능은 11월 17일의 EllipticalCone all·LAST·상한 57·통합 발행을 기준으로 평가한다. VisibleSurface 후보 탐색의 국소 최적화, 후보 간 조합, 미선별 후보의 추가 교차 측정은 종료했다. 기본 VisibleSurface의 중심 miss·부분 가림 검사는 기능 회귀에 남긴다. 종료 결정과 복원 범위 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/VISIBLE_SURFACE_OPTIMIZATION_CLOSEOUT_2026-11-21.md`)
+
+Native 실행 개선은 GraphRunCtx 상주 워커의 오류·종료·원본 출력 회귀와 새 World 교차 측정을 기준으로 판단한다. Raytrace 요청 컨텍스트 전송은 기존 전송 경로를 기준으로 독립 평가한다. 단계와 비교 순서 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/NATIVE_GRAPH_START_DESIGN_2026-11-15.md`)
+
+요청 컨텍스트 전송의 채택 기준은 실제 첫 CUDA 커널 지연과 전체 배치 지연의 개선이다. 상주 워커와 조합한 조건은 독립 측정의 판정 범위에서 제외한다. 독립 비교 근거 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/NATIVE_RAYTRACE_REQUEST_H2D_2026-11-15.md`)
+
+2026-11-15 Angular-ray 전용 스레드의 성능 판정은 같은 CPU 노이즈·발산·리턴 조건에서 선계산 OFF와 제출 후 선계산을 순서 교차하여 비교한다. 요청→발행 지연과 busy-drop을 준비 완료 시점·캐시 적중 및 sequence 공백과 함께 확인한다. [기능 검증](PhysicalModels/noise/stage-records/N-AR-PREFETCH-DISPATCH-01.md)
+
+발산 운영 소스 검증 이후에는 Native 대비 지연·누락과 중심 miss·부분 가림의 후보 coverage를 같은 입력·예산으로 개선하고, 독립 CPU 발산의 확대를 별도로 판정한다. 현재 검증 범위 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/DivergenceRuntime_2026-11-14/README.md`)
+
+메쉬 조준점의 다음 판정은 현재 측정된 Native 성능 격차와 중심 miss·부분 가림의 coverage를 줄이고, 공통 capture·Scene의 소스 통합 범위를 검증하는 것이다. 현재 근거 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/DivergenceConePrerequisite_2026-11-14/UNIFIED_AB.md`)
+
+EllipticalCone 채택 판단의 남은 조건은 좁은 수평각의 부분 가림에서 LAST 후면 누락을 개선하고, 중심 miss·다른 장면에서 같은 보조 예산의 리턴과 지연을 재검증하는 것이다. [교차 측정과 품질 결과](PhysicalModels/divergence/stage-records/DVG-MESH-CROSS-01.md)
+
+2026-11-08 Insights의 UE CPU scope 참여·중첩 진단은 완료했다. 추가 최적화 평가를 요청받으면 풀의 메쉬 병렬구간과 직렬 query/선택/발행 비용을 구분하고, OS 스케줄링·native 내부 스레드가 필요하면 별도 권한과 도구로 확인한다. 추적1회 결과로 성능 채택을 바꾸지 않으며 기본cacheOFF를 유지한다. 이번 진단의 완료 범위 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/RGL_THREAD_INSIGHTS_2026-11-08.md`).
+
+2026-11-08 순서교차3쌍에서Angular cache의전체지연·busy-drop개선을확인하지못했으므로기본OFF를유지한다. 다음평가를한다면GT준비시간만이아닌Worker증가·발행시작의task/할당·정리와tail원인을분리해야한다. 이번요청의교차측정은완료했으며새최적화나추가반복을자동시작하지않는다. 현재판단 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/ANGULAR_NOISE_PREFETCH_CROSS_2026-11-08.md`).
+
+2026-11-08 Angular-ray 선계산 후속은 기본OFF를 유지한 채 실제 부하·GPU clock/전력·프로세스별GPU와 순서 교차를 통제해 전체 지연 효과를 분리하는 것이다. 이번 두 세트의 준비 감소·중첩과 기존계약 보존은 근거로 유지하되 다른경로·센서조건·최대지연 보장으로 확대하지 않는다. 현재검증과 남은비교 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/ANGULAR_NOISE_PREFETCH_2026-11-08.md`).
+
+Query 저장 공간 후속의 완료 조건은 측정된 238 실험 설정의 적용 범위를 확대하고, 런타임에 함께 들어 있는 선행 메쉬 단계의 검증과 커밋 경계를 해소하는 것이다. 전체 coverage·Native 대비 성능·센서 조건 확대 기준을 유지한다. 이후 발행 서비스와 메쉬 후보 구성의 지연 편차를 같은 조건으로 평가한다. 현재 측정 범위 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/DivergenceStorage_2026-11-14/README.md`).
+
+2026-11-07 FrustumMask 후속 최적화는 XYZ 마스크 `14`를 비교 기준으로 삼는다. 원 ray 키·설정 검증과 첫 Scene 시간 설정 내부를 먼저 분리하고, 동일 출력의 후보 작업·결과 매핑 개선을 최대·p95·100 ms 이상 배치 수로 평가한다. [Worker 계측과 완료용 Yield 비교](PhysicalModels/divergence/stage-records/DVG-MESH-YIELD-01.md).
+
+2026-11-06 사용자 결정에 따라 2번 메쉬 기반 조준점의 주력 경로는 FrustumMask다. 최대 지연 개선은 Worker 잔차·GT 잠금 계측 → Native 발행 지연 분해 → 후보 병렬 묶음 편차 감소 → RGL 매핑·FIRST 선택 간소화 순으로 평가한다. 판정은 같은 조건의 최대·p95·100 ms 이상 배치 수와 완료 주기·누락을 함께 사용한다. 재집계 및 우선순위 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_FRUSTUM_TAIL_LATENCY_2026-11-06.md`).
+
+2번안의 출력 보존형 최적화는 불필요한 자료구조 제거 → 삼각형 조기 판정 → 후보 구성 CPU 병렬화 → 발행 대기 분리 순으로 진행한다. 단계별 A/B의 출력·계측·원본 수신을 확인한 뒤 다음 단계를 평가한다. [순차 A/B 계획](PhysicalModels/divergence/04_divergence_integrated-implementation-plan.md#dvg-mesh-opt-01--메쉬-발산-순차-ab).
+
+2번안의 다음 판단은 평면 마스크와 타원 원뿔의 출력·전체 지연을 World 유지/재생성의 정식 반복과 동일 보조 ray 예산으로 비교하는 것이다. 보조 ray 한도 1개, grazing 조준 miss, 중심 miss·다른 entity 후보와 LAST 부분 가림을 분리해 검증한다. [DVG-MESH-CONE-01 구현과 남은 게이트](PhysicalModels/divergence/stage-records/DVG-MESH-CONE-01.md).
+
+2026-11-03 사용자 결정: 1번 고정 링 CPU 모방안은 현재 구현·측정 결과를 비교 기준선으로 보존하고 추가 개선을 중단한다. 2번 메쉬 기반 적응형 표적 생성을 주력으로 삼아 BVH 후보 기각·clipping 비용과 중심 miss·다른 entity·삼각분할 의존성을 개선한다. 같은 조건의 후보 품질·전체 지연·처리량·drop 비교에서 진척이 없거나 coverage 보완 비용이 성능 이득을 상쇄하면, 시도와 측정 근거를 정리하고 다른 알고리즘을 재검토한다. 새 실험 범위·예산·전환 판정은 실행 전에 구체화한다. 기존 Native 비교·반복 성능·cadence·coverage 완료 기준은 유지하며 단일 반복으로 대체하지 않는다. [Divergence 우선순위와 범위](PhysicalModels/divergence/01_divergence_research-plan.md#개발-우선순위-전환--2026-11-03-계획사용자-결정).
+
+
+DVG-SERVICE-TIMING 후속 완료 조건: host CPU 구간과 GPU 요청·회수/발행 native 서비스를 분리한 비용을 기준으로 후보 구성·clipping·mapping 최적화를 검토한다. 개선 후에는 원래 반복·coverage·cadence gate를 재검증하며1회 진단으로 대체하지 않는다.
+
+2026-11-01 동일 pose4센서 후속 완료 조건: [DVG-COLOCATED-04](PhysicalModels/divergence/stage-records/DVG-COLOCATED-04.md)의 전체 RViz live·그룹별 산출물 게이트를 복구하고, 메쉬의 전경/배경 후보 coverage를 보강한 뒤 같은 FIRST/LAST 대응 조건으로 재검증한다. 이번4센서 제어 시험과 별개로10센서 확대·동적 scene·성능 비교·전체 모듈 완료 조건을 유지한다.
 
 ## 1. 최종 목표
 
@@ -397,7 +452,13 @@ Throughput improvement (×)
 
 ## 8. 다음 작업
 
-현재 다음 구현 항목은 초기 단계 2번인 **RGL LiDAR Component 및 Mesh Registry 구현**이다. 구현은 좌표 변환 자동 테스트, Mesh Registry, 단일 LiDAR Component, 결과 버퍼 순으로 진행한다. ROS 2 연결 전에 Unreal 내부 Debug Visualization으로 hit 위치와 거리를 먼저 검증한다.
+2026-10-31 점검: 초기 Scene·LiDAR component·통합 실행·ROS 2 기반은 이미 있으므로 이를 다음 신규 구현으로 다시 지정하지 않는다. [현황](PROJECT_STATUS.md)과 각 모듈 `04`·`progress.json`의 요구 범위를 대조해 다음 완료 조건을 진행한다.
+
+1. Noise의 기존 N-01~N-06 요구와 후속 N-AR/N-HPD/N-OPT 실행 근거를 항목별로 연결한다. 이미 검증한 범위를 재구현하지 않고, GUID 저장·등록 순서 등 남은 요구와 독립 Hitpoint/Distance adapter·유효 native 기준선·특성별 API/CPU 비교의 공백을 구분한다. 최종 Noise는 사용자 요구대로 비영 native 발산·return·신호 처리와의 호환성을 검증해야 하며, 다른 두 CPU 모듈의 완성을 그 검증의 선행 조건으로 만들지 않는다. 미완료 시험을 근거 없이 통과로 바꾸지 않는다.
+2. 공통 key·return/sample sidecar와 Intensity용 Noise 전 거리·입사각 전달 계약을 구체화한다. 현재 FIRST/10센서 범위를 다른 return 정책이나 전체 모듈 완료로 확장 해석하지 않는다.
+3. Divergence S1의 실제 sample 계산과 Intensity S1의 입력·오류 계약을 각각 선행 조건에 따라 진행한다. 두 모듈의 CPU evaluator·adapter·기능 및 A/B 검증은 기존 단계 순서로 수행한다.
+
+공통 3케이스×4센서→10센서 시각 gate와 정확도·성능 gate를 별도로 유지한다. CPU 최적화의 전체 지연 후속 profiling은 아래 기록 범위이며, 미완료 Noise 공통 계약·비교 조건을 대신하지 않는다. 세부 점검 근거는 2026-10-31 구현·검증 감사 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/IMPLEMENTATION_AUDIT_2026-10-31.md`)에 기록한다.
 
 ## 9. 하네스 조회 운영의 완료 조건
 
@@ -410,3 +471,19 @@ Throughput improvement (×)
 데이터·실행 경로는 [하네스 공유 안내](HARNESS_SHARE_GUIDE.md), 현재 구현·검증 사실은 [현황](PROJECT_STATUS.md)에 기록한다.
 
 2026-10-30 CPU 최적화 후속: [N-OPT-HASH](PhysicalModels/noise/stage-records/N-OPT-HASH.md)와 [N-OPT-GEOMETRY](PhysicalModels/noise/stage-records/N-OPT-GEOMETRY.md)의 CPU 절감 측정을 보존한다. 다음 완료 조건은 발행 구간 세부 profiling과 전체지연 개선의 독립 검증이다. 버퍼 재사용·병렬화·고밀도 부하는 별도 범위로 정하고, 미검증 native API/independent/return 계약을 완료로 바꾸지 않는다.
+
+## FIRST native 결합 시험 후 후속 완료 조건 (2026-10-31)
+
+- N-NATIVE-FIRST의 동일10graph CPU/native 비교가 두 World에서 +10% 상한 및 drop 조건을 만족하도록 원인을 분리하고, 사전 고정한 후속 실험으로 검증한다. 관측 평균 감소만으로 통과 처리하지 않는다.
+- native 기능을 유지한 단일 Noise 모델 전환 행렬, 운영 독립 CPU HP/Distance adapter와 return/sample provenance를 순서대로 확장한다. FIRST 음성 boundary 검사를 dual 지원 완료로 바꾸지 않는다.
+- whole RViz 근거에 이어 공통 규약의 그룹별분리PNG 산출물 gate를 완료한다. 실센서 calibration/비교는 별도다.
+- 현재 근거와 미완료 판정은 결합 보고서 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/NOISE_NATIVE_COMPATIBILITY_2026-10-31.md`), 구현 단위는 Noise04/progress의 N-NATIVE-FIRST를 따른다.
+# 2026-11-01 Divergence main 통합 순서
+
+사용자 승인 범위는 공통 adapter 반영과 검증 진행이다. `DVG-MAIN-01`에서 main 소유 snapshot/query/selection/publish·이동 fixture를 연결하고 Editor/Game 및 공통 회귀를 먼저 확인한다. 이후 방안 1→2→3의 각 전체 테스트 session을 직렬 실행한다. 각 방안은 4센서 원본 기능·ROS 수신·live RViz 및 자원 해제 후 10센서로 확대한다. 빌드·기능 일부 통과만으로 물리 정확도·성능 또는 전체 모듈을 완료 처리하지 않는다. 실제 진행과 근거는 [stage 기록](PhysicalModels/divergence/stage-records/DVG-MAIN-01.md)을 따른다.
+
+FIRST 기능 검증 뒤에는 경계/가는 표적의 coverage·정확도 비교, Strongest/dual의 authoritative score·정책, 독립 CPU 경로 및 World/모드 전환 수명, 그룹별 시각 산출물, 고정 예열·반복·drop/latency 성능을 별도 완료 조건으로 유지한다. GPU call 감소·정밀도 향상은 해당 비교를 통과한 뒤 판정한다.
+
+후속 사용자 요청(2026-11-01): 다음 재시험은 방안1·2만 대상으로 하며 1번 종료·자원 해제 후2번 순서다. direct Native RGL 발산과 같은 조건의 전체 latency·처리량·drop 및 남은 기하/리턴 비교를 [DVG-RETEST-12](PhysicalModels/divergence/stage-records/DVG-RETEST-12.md)로 수행한다. 3번은 이번 재시험에서 제외한다. computer-use/RViz 없이 자동 수치 검증을 우선한다.
+
+2026-11-01 재시험 후 후속 완료 조건: 사용자 요청으로 Noise 결합을 생략한 방안1·2 Noise OFF 비교 결과를 보고서 ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_RETEST_12_2026-11-01.md`)에 연결한다. 다음 우선순위는2번의 BVH 후보 기각/삼각형 clipping 비용 축소, 중심 miss·다른entity 후보 보강, 삼각분할 의존성 완화와 Scene 세대/잠금 계약을 보존한 CPU 병렬화 검토다. 각 개선은 같은 Native 기준·정식 반복/latency·drop·실제 cadence 및 경계 coverage로 다시 검증한다. 성능·coverage 미달, 사용자 생략 Noise와 새 live/독립 CPU 검증을 완료로 바꾸지 않는다.

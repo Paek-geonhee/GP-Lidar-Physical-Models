@@ -43,4 +43,4 @@ GPU 작업 종료 후 여섯 실행이 시작 유휴 기준을 통과했다. 시
 
 Editor 빌드, 기능 검증 및 교차 3쌍을 완료해 `progress.json`에 [측정]으로 기록했다. 성능 이점은 주로 후보 구성에 있고 전체 평균 차이는 약 2.1%였다. 기하 정확도는 고정 시험 장면으로 한정하며, 다른 장면의 일반화, 중심 miss·후면 후보 확보 및 실센서 비교가 남아 있다.
 
-2026-11-14 [검증] 공통 capture·Scene·통합 운영 소스에 연결했다. 분리한 소스에서 Editor·Game 빌드, RGL 기능 회귀 및 ROS 2 원본 수신을 검증했다. [운영 단계와 재검증 근거](../../../Reports/DivergenceRuntime_2026-11-14/README.md)
+2026-11-14 [검증] 공통 capture·Scene·통합 운영 소스에 연결했다. 분리한 소스에서 Editor·Game 빌드, RGL 기능 회귀 및 ROS 2 원본 수신을 검증했다. 운영 단계와 재검증 근거 ([Git 보존](../../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DivergenceRuntime_2026-11-14/README.md`)
