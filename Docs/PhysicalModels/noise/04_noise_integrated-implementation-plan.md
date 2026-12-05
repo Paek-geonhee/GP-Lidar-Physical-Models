@@ -568,3 +568,7 @@ Editor/Game 및 관련 기능26/26·4센서 원본ROS 게이트·10센서 원본
 ### Unreal Insights 수집 결과 [측정]
 
 N-AR-INSIGHTS-01에서 실제 PIE의 cache OFF/ON을 각각 새 World·10초예열/30초진단으로 수집했다. Game Thread는1개, capture 동시작업은1개였고 메쉬 chunk scope의 중첩 스레드는 최대13/12개였다. 준비·capture·메쉬·선계산에 참여한 누적 합집합은14/13개다. 풀을 공유하므로 역할별 수를 더하지 않는다. ON의 Angular 선계산291회는 모두 발행 scope와 겹쳤다. ContextSwitch는 Windows 권한 부족으로 비활성화되어 실제 OS on-CPU 동시 실행과 native DLL 내부 스레드는 미확인이다. Editor/Game 빌드·회귀26개·원본 ROS·capture당192 chunk 계수 검사는 통과했다. 추적1회 진단을 정식 성능 A/B에 합치지 않고 기본cacheOFF를 유지한다. 결과와 raw ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/RGL_THREAD_INSIGHTS_2026-11-08.md`).
+
+## 릴리스 유지 단계
+
+`release`의 센서별 CPU Noise 단계는 [NOISE-RELEASE](stage-records/NOISE-RELEASE.md)에서 관리한다. 위 단계는 연구 시점의 계획 및 이력이다.

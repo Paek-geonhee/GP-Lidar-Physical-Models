@@ -2,10 +2,49 @@
   "schemaVersion": 1,
   "policyId": "GP-PARALLEL-1",
   "module": "intensity",
-  "worktree": "C:/Users/user/Desktop/GP",
-  "branch": "main",
-  "updatedAt": "2026-10-25T12:21:50+09:00",
+  "worktree": ".",
+  "branch": "release",
+  "updatedAt": "2026-12-05",
   "stages": [
+    {
+      "id": "INT-RELEASE",
+      "title": "미사용 CPU Intensity 선언 정리",
+      "status": "[검증]",
+      "allowedPaths": [
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLIntensityPreprocessor.h"
+      ],
+      "tests": [
+        {
+          "name": "GPEditor Win64 Development",
+          "state": "passed"
+        },
+        {
+          "name": "GP Win64 Development",
+          "state": "passed"
+        },
+        {
+          "name": "RGL.Release.BeamVisibilityFourSensor",
+          "state": "passed"
+        },
+        {
+          "name": "ROS 2 original 4 PointCloud2 topics",
+          "state": "passed"
+        }
+      ],
+      "documentation": {
+        "path": "Docs/PhysicalModels/intensity/stage-records/INT-RELEASE.md",
+        "coreConcepts": "미사용 CPU Intensity 선언 정리",
+        "design": "RGL 교차에서 공통 native intensity를 읽고 원본 센서의 PointCloud2 필드에 전달한다.",
+        "troubleshooting": "센서에 노출됐지만 사용처가 없던 intensity 값을 제거했다. 기본값 및 reflectivity는 통합 설정에서 적용한다.",
+        "testResults": "Win64 Development Editor·Game 빌드 통과. 실제 헤드리스 PIE를 포함한 RGL Automation 9건 통과. 4센서의 원본 PointCloud2 비어 있지 않은 수신 수는 [3, 3, 3, 3]이며 좌표·거리·intensity·ray_idx와 map 프레임을 확인했다.",
+        "commitRationale": "release에서 제공하는 실제 실행 범위와 검증 결과를 일치시킨다."
+      },
+      "evidence": [
+        "release-ec-20261205-01"
+      ]
+    }
+  ],
+  "researchStages": [
     {
       "id": "INT-S0",
       "title": "기존 자료형·native 경로 inventory",

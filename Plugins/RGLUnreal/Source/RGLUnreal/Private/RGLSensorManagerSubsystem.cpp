@@ -37,7 +37,16 @@ void URGLSensorManagerSubsystem::Finish(const FRGLCaptureContext& C,bool OK,cons
     check(IsInGameThread());if(auto* E=Entries.Find(C.SensorId)){if(OK){++E->Counts.Completed;}else{++E->Counts.Failed;}}
     if(bRecordCaptures){Metrics.Add({C,T,OK?TEXT("completed"):TEXT("failed")});}
 }
-void URGLSensorManagerSubsystem::Drop(const FRGLCaptureContext& C)
-{check(IsInGameThread());if(auto* E=Entries.Find(C.SensorId)){++E->Counts.BusyDropped;}if(bRecordCaptures){Metrics.Add({C,{},TEXT("busy_drop")});}}
+void URGLSensorManagerSubsystem::Drop(const FRGLCaptureContext& C, double AdmissionCheckSeconds)
+{
+    check(IsInGameThread());
+    if (auto* E = Entries.Find(C.SensorId)) { ++E->Counts.BusyDropped; }
+    if (bRecordCaptures)
+    {
+        FRGLCaptureTiming Timing;
+        Timing.AdmissionCheckSeconds = AdmissionCheckSeconds;
+        Metrics.Add({C, Timing, TEXT("busy_drop")});
+    }
+}
 const FRGLCaptureCounts* URGLSensorManagerSubsystem::GetCounts(int32 Id) const
 {const auto* E=Entries.Find(Id);return E?&E->Counts:nullptr;}

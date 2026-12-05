@@ -1,5 +1,13 @@
 # 프로젝트 현황
 
+## release 브랜치 검증
+
+Win64 Development Editor·Game 빌드 통과. 실제 헤드리스 PIE를 포함한 RGL Automation 9건 통과. 4센서의 원본 PointCloud2 비어 있지 않은 수신 수는 [3, 3, 3, 3]이며 좌표·거리·intensity·ray_idx와 map 프레임을 확인했다. 확인 그래프의 성공 제출 16건을 기록했다. 4센서 회귀는 FIRST/LAST와 이동 가림, 원본 방향 혼합, 후보 없는 배치의 0회 및 나머지 배치의 단일 교차를 검사한다.
+
+실행 ID `release-ec-20261205-01`. 이 작업 트리의 `Saved/Automation/release-ec-20261205-01/tests/index.json`, `editor.log`, `beam/`, `ros.json`에서 확인할 수 있다. [릴리스 실행 안내](../README.md)
+
+아래는 연구 브랜치에서 수행한 측정 이력이다.
+
 본문의 Git 보존 경로는 [자료 복원 안내](MATERIAL_ARCHIVE.md)에서 확인한다. 과거 시각화 판정은 실행 당시의 결과이며 로컬 대표 자료를 안내에 기록했다.
 
 [검증] 전체 빔 중심 교차 생략의 StreetCanyon 고정 4센서 헤드리스 출력 대조에서 공통 반환점의 XYZ·거리가 모두 1 mm 이내인 비율은 FIRST 99.78%, LAST 99.19%였다. 최대 XYZ 차이는 FIRST 4.60 m, LAST 49.42 m이며 LAST에서 기존에만 반환된 점은 303개였다. 외부 ROS 2 원본 4토픽을 확인했고 초기 1–2 캡처는 구독 수신 기록에서 빠졌다. 출력 대조·실행 ID ([Git 보존](MATERIAL_ARCHIVE.md) · `Docs/Reports/BEAM_SKIP_CENTER_2026-11-24.md`)

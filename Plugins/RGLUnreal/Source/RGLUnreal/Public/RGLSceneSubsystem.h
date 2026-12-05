@@ -9,6 +9,7 @@
 
 class UStaticMesh;
 class UStaticMeshComponent;
+class FRGLSceneMeshRegistry;
 
 USTRUCT(BlueprintType)
 struct RGLUNREAL_API FRGLSceneRegistrationStats
@@ -23,7 +24,7 @@ struct RGLUNREAL_API FRGLSceneRegistrationStats
 
 /** Owns the mapping between one Unreal World and entities in RGL's default scene. */
 UCLASS()
-class RGLUNREAL_API URGLSceneSubsystem : public UTickableWorldSubsystem
+class RGLUNREAL_API URGLSceneSubsystem : public UWorldSubsystem
 {
     GENERATED_BODY()
 
@@ -31,8 +32,6 @@ public:
     virtual bool DoesSupportWorldType(EWorldType::Type WorldType) const override;
     virtual void OnWorldBeginPlay(UWorld& InWorld) override;
     virtual void Deinitialize() override;
-    virtual void Tick(float DeltaTime) override;
-    virtual TStatId GetStatId() const override;
 
     UFUNCTION(BlueprintCallable, Category="RGL|Scene")
     FRGLSceneRegistrationStats RebuildScene();
@@ -40,8 +39,10 @@ public:
     bool RegisterStaticMeshComponent(UStaticMeshComponent* Component);
     bool UnregisterStaticMeshComponent(UStaticMeshComponent* Component);
     void SynchronizeTransforms();
-    /** GT only. Topology capture is opt-in and rebuilds once on first mesh-guided use. */
-    FRGLDivergenceSceneSnapshot CaptureDivergenceSnapshot(bool bNeedTopology);
+    /** Commit coalesced transforms on the GT just before capturing the shared beam snapshot. */
+    bool FlushDeferredMeshTransforms();
+    /** GT only. Flushes dirty poses and snapshots the immutable registered geometry. */
+    FRGLDivergenceSceneSnapshot CaptureDivergenceSnapshot();
 
     UFUNCTION(BlueprintPure, Category="RGL|Scene") int32 GetRegisteredEntityCount() const { return Entities.Num(); }
     UFUNCTION(BlueprintPure, Category="RGL|Scene") int32 GetCachedMeshCount() const { return MeshCache.Num(); }
@@ -64,17 +65,20 @@ private:
         TObjectKey<UStaticMesh> MeshKey;
         int32 EntityId = INDEX_NONE;
         FTransform LastTransform;
+        uint64 AppliedPoseRevision = 0;
     };
 
     bool CreateMesh(UStaticMesh* StaticMesh, rgl_mesh_t& OutMesh,
         TSharedPtr<const FMeshGuidedMesh,ESPMode::ThreadSafe>& OutTopology) const;
     void ReleaseMesh(const TObjectKey<UStaticMesh>& MeshKey);
     void ClearScene();
+    bool RemoveEntity(TWeakObjectPtr<UStaticMeshComponent> Key);
+    TSharedPtr<FRGLSceneMeshRegistry, ESPMode::ThreadSafe> MeshRegistry;
     static bool CheckRGL(rgl_status_t Status, const TCHAR* Operation);
 
+    TSharedPtr<FRGLBeamWorldCache,ESPMode::ThreadSafe> WorldBeamCache;
     TMap<TObjectKey<UStaticMesh>, FMeshEntry> MeshCache;
     TMap<TWeakObjectPtr<UStaticMeshComponent>, FEntityEntry> Entities;
     TMap<int32, TWeakObjectPtr<UStaticMeshComponent>> ComponentsByEntityId;
     int32 NextEntityId = 1;
-    bool bCaptureDivergenceTopology=false;
 };

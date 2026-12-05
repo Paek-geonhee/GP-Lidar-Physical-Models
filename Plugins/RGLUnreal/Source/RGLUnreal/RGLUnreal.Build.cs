@@ -26,7 +26,7 @@ public class RGLUnreal : ModuleRules
 
         if (Target.bBuildEditor)
         {
-            PrivateDependencyModuleNames.Add("UnrealEd"); // Headless sensor and Scene PIE automation.
+            PrivateDependencyModuleNames.Add("UnrealEd"); // four-sensor PIE regression
         }
 
         if (Target.Platform != UnrealTargetPlatform.Win64)

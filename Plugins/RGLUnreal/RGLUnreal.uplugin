@@ -18,14 +18,6 @@
       "PlatformAllowList": [
         "Win64"
       ]
-    },
-    {
-      "Name": "RGLROS2Test",
-      "Type": "Runtime",
-      "LoadingPhase": "PostEngineInit",
-      "PlatformAllowList": [
-        "Win64"
-      ]
     }
   ]
 }

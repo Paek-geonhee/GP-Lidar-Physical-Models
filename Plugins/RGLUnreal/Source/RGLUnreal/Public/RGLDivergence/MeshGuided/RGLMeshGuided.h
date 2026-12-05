@@ -6,6 +6,7 @@
 struct RGLUNREAL_API FMeshGuidedTriangle
 {
     FVector A, B, C;
+    int32 Section = INDEX_NONE;
 };
 
 struct RGLUNREAL_API FMeshGuidedNode
@@ -24,15 +25,9 @@ struct RGLUNREAL_API FMeshGuidedMesh
 
 struct RGLUNREAL_API FMeshGuidedProbe
 {
-    bool bHit = false;
-    int32 EntityId = INDEX_NONE;
-    uint64 SceneGeneration = 0, MeshGeneration = 0;
     FVector OriginWorldCm = FVector::ZeroVector;
     FVector DirectionWorld = FVector::ForwardVector;
     FVector HorizontalWorld = FVector::RightVector;
-    FVector HitWorldCm = FVector::ZeroVector;
-    FVector NormalWorld = FVector::ZeroVector;
-    FTransform LocalToWorld = FTransform::Identity;
 };
 
 struct RGLUNREAL_API FMeshGuidedTarget
@@ -43,8 +38,7 @@ struct RGLUNREAL_API FMeshGuidedTarget
     int32 SampleIndex = 0;
 };
 
-enum class EMeshGuidedResult : uint8 { Ok, CenterMiss, InvalidInput, StaleSnapshot };
-enum class EMeshGuidedPath : uint8 { Legacy, FrustumMask, EllipticalCone };
+enum class EMeshGuidedResult : uint8 { Ok, InvalidInput, StaleSnapshot };
 
 // Optional per-call output. Caller owns it; no shared aggregation. Times are CPU wall ms.
 // BuildMs is inclusive. Proposal phase times are exclusive sampled regions, not total latency.
@@ -53,6 +47,8 @@ struct RGLUNREAL_API FMeshGuidedProfile
     double BuildMs = 0, ValidateMs = 0, BoundsMs = 0, TraverseMs = 0, SortMs = 0, ClipMs = 0, CentroidEmitMs = 0;
     int32 BuildInputTriangles = 0, BuildNodes = 0;
     int32 VisitedNodes = 0, VisitedTriangles = 0, ClippedTriangles = 0, NonemptyClips = 0, Proposals = 0;
+    double VisibilityMs = 0;
+    int32 VisibilityChecks = 0, BlockedDirections = 0, UncertainDirections = 0;
 };
 
 class RGLUNREAL_API FRGLMeshGuided
@@ -60,11 +56,4 @@ class RGLUNREAL_API FRGLMeshGuided
 public:
     // Build once from the same LOD topology submitted to the RGL entity.
     static bool Build(const TArray<FMeshGuidedTriangle>& Triangles, uint64 MeshGeneration, FMeshGuidedMesh& Out, FMeshGuidedProfile* Profile = nullptr);
-    // Proposals are not hits. Caller must raytrace every target and preserve its own sidecar.
-    // H/V are full angles in degrees and range is in centimetres.
-    // HorizontalWorld is the captured ray-frame horizontal basis; mesh and probe must stay immutable.
-    static EMeshGuidedResult Propose(const FMeshGuidedMesh& Mesh, const FMeshGuidedProbe& Probe,
-        uint64 CurrentSceneGeneration, double HorizontalDegrees, double VerticalDegrees,
-        double MinRangeCm, double MaxRangeCm, int32 MaxTargets, TArray<FMeshGuidedTarget>& Out,
-        FMeshGuidedProfile* Profile = nullptr, EMeshGuidedPath Path = EMeshGuidedPath::Legacy, bool bPreferFar = false);
 };

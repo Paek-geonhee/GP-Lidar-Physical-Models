@@ -351,3 +351,7 @@ PROJECT_STATUS는 Divergence 보조 ray/candidate/remap을 미검증으로 기�
 ### 2026-11-08 순차 검증 결과 [측정·일부 보류]
 
 [DVG-MESH-KEY-01](stage-records/DVG-MESH-KEY-01.md)과 [DVG-MESH-FIRST-01](stage-records/DVG-MESH-FIRST-01.md)은 각3회 World 재생성·exact fixture와 원본 ROS 검증을 통과했다. 비트32는 GUID·uint64 capture·local ray 중복 키를 구조체로 저장하고 관리 ID가 다른 중복도 거부한다. 비트64는 비 Native 호환 FIRST에서 사용하지 않는 정렬을 생략하지만 모든 후보 유효성·중복·중심·거리 동률 sample 우선순위는 유지한다. [DVG-MESH-STORAGE-01](stage-records/DVG-MESH-STORAGE-01.md)의 비트128은 query·중심 요청·raw 후보의 배열 용량 예약과 임시 hit/return 이동이며 실제 교차·miss·메쉬 참조를 보존한다. 출력 검증은 통과했으나 기준GPU 부하와 재시도 유휴 실패로 성능 비교는 보류했다. 사용자 지시로 현재 결과를 정리하고 추가 계측을 종료했다. 비교권장110, 보류238, 기본0이며 실행 runner는0..255 마스크를 수용한다. 경계 검증의 float 허용오차는 probe에만 적용하고 query/clipping 범위·출력은 유지한다. 반복별 수치·실패·재현 명령 ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/DIVERGENCE_FRUSTUM_FOLLOWUP_2026-11-08.md`).
+
+## 릴리스 유지 단계
+
+`release`의 단일 EC 교차 단계는 [DVG-RELEASE](stage-records/DVG-RELEASE.md)에서 관리한다. 위 단계는 연구 시점의 계획 및 이력이다.

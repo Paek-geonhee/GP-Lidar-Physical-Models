@@ -1,5 +1,5 @@
 {
-  "branch": "main",
+  "branch": "release",
   "featurePath": [
     "zero",
     "common-native",
@@ -12,6 +12,88 @@
   "runId": null,
   "schemaVersion": 1,
   "stages": [
+    {
+      "id": "DVG-RELEASE",
+      "title": "단일 EC 교차",
+      "status": "[검증]",
+      "allowedPaths": [
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/MeshGuided/RGLBeamVisibilityReference.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/MeshGuided/RGLBeamVisibilityReference.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/MeshGuided/RGLBeamWorldIndex.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/MeshGuided/RGLBeamWorldIndex.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/MeshGuided/RGLEllipticalConeIntersection.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/MeshGuided/RGLEllipticalConeIntersection.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/MeshGuided/RGLMeshFrustumMask.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/MeshGuided/RGLMeshFrustumMask.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/MeshGuided/RGLMeshGuided.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/MeshGuided/RGLSurfaceSelectionCore.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/MeshGuided/RGLVisibleSurface.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/MeshGuided/RGLVisibleSurface.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/NativeReference/RGLNativeDivergenceReference.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/RGLDivergenceOptimization.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergence/SpacingAdaptive/RGLSpacingAdaptive.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLDivergenceRuntime.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/MeshGuided/RGLMeshGuidedActualQueryTests.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/MeshGuided/RGLMeshGuidedTests.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/MeshGuided/RGLMeshPaperTests.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/NativeReference/RGLNativeDivergenceReferenceTests.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/NativeReference/RGLNativeReferenceActualQueryTests.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/NativeReference/RGLNativeReferencePatternReuseTests.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/NativeReference/RGLNativeReferenceRetestTests.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/RGLBeamVisibilityFourSensorTests.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/RGLDivergenceColocatedTests.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/RGLDivergenceIntegrationTests.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/RGLDivergenceRetestPerformance.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/RGLDivergenceRuntimeTests.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLDivergence/SpacingAdaptive/RGLSpacingAdaptiveTests.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLDivergence/MeshGuided/RGLMeshGuided.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLDivergence/NativeReference/RGLNativeDivergenceReference.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLDivergence/SpacingAdaptive/RGLSpacingAdaptive.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLDivergencePreprocessor.h",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLDivergenceRuntime.h",
+        "Scripts/Analyze-RGLDivergence.py",
+        "Scripts/Analyze-RGLDivergenceRetest.py",
+        "Scripts/Audit-RGLDivergencePostOrigin.py",
+        "Scripts/Check-RGLDivergenceLive.py",
+        "Scripts/Check-RGLDivergenceRetest.py",
+        "Scripts/Measure-RGLDivergenceResources.py",
+        "Scripts/Run-RGLDivergence.ps1",
+        "Scripts/Run-RGLDivergenceRetest.ps1"
+      ],
+      "tests": [
+        {
+          "name": "GPEditor Win64 Development",
+          "state": "passed"
+        },
+        {
+          "name": "GP Win64 Development",
+          "state": "passed"
+        },
+        {
+          "name": "RGL.Release.BeamVisibilityFourSensor",
+          "state": "passed"
+        },
+        {
+          "name": "ROS 2 original 4 PointCloud2 topics",
+          "state": "passed"
+        }
+      ],
+      "documentation": {
+        "path": "Docs/PhysicalModels/divergence/stage-records/DVG-RELEASE.md",
+        "coreConcepts": "단일 EC 교차",
+        "design": "발산 빔의 가시 삼각형을 CPU에서 선택한다. 우회 광선 및 확인 광선을 한 배열에 담아 RGL에서 실제 첫 교차를 읽는다.",
+        "troubleshooting": "가림으로 후보가 사라진 배치와 원래 자세가 필요한 광선을 구분했다. 이동된 메시의 pose와 불변 BVH 세대가 일치해야 한다.",
+        "testResults": "Win64 Development Editor·Game 빌드 통과. 실제 헤드리스 PIE를 포함한 RGL Automation 9건 통과. 4센서의 원본 PointCloud2 비어 있지 않은 수신 수는 [3, 3, 3, 3]이며 좌표·거리·intensity·ray_idx와 map 프레임을 확인했다.",
+        "commitRationale": "release에서 제공하는 실제 실행 범위와 검증 결과를 일치시킨다."
+      },
+      "evidence": [
+        "release-ec-20261205-01"
+      ]
+    }
+  ],
+  "updatedAt": "2026-12-05",
+  "worktree": ".",
+  "researchStages": [
     {
       "id": "DVG-RUNTIME-01",
       "title": "센서별 발산 운영 경로와 공통 캡처·장면 통합",
@@ -1659,7 +1741,5 @@
       "title": "I-C/U-C 정확도·순차 GPU 성능",
       "toleranceGate": "fixed-target numeric tolerance and allowed scan-drop rate before run ID creation"
     }
-  ],
-  "updatedAt": "2026-10-25T11:15:55+09:00",
-  "worktree": "C:/Users/user/Desktop/GP-divergence"
+  ]
 }

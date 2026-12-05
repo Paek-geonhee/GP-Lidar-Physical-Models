@@ -2,10 +2,77 @@
   "schemaVersion": 1,
   "policyId": "GP-PARALLEL-1",
   "module": "noise",
-  "worktree": "C:/Users/user/Desktop/GP",
-  "branch": "main",
-  "updatedAt": "2026-10-30T17:40:19.444359+09:00",
+  "worktree": ".",
+  "branch": "release",
+  "updatedAt": "2026-12-05",
   "stages": [
+    {
+      "id": "NOISE-RELEASE",
+      "title": "센서별 CPU Noise",
+      "status": "[검증]",
+      "allowedPaths": [
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/RGLNoisePreprocessor.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLNoise/RGLAngularRayNoiseTests.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLNoise/RGLHitNoiseCalculationTests.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Private/Tests/RGLNoise/RGLHitpointDistanceNoiseTests.cpp",
+        "Plugins/RGLUnreal/Source/RGLUnreal/Public/RGLNoisePreprocessor.h"
+      ],
+      "tests": [
+        {
+          "name": "GPEditor Win64 Development",
+          "state": "passed"
+        },
+        {
+          "name": "GP Win64 Development",
+          "state": "passed"
+        },
+        {
+          "name": "RGL.Release.BeamVisibilityFourSensor",
+          "state": "passed"
+        },
+        {
+          "name": "ROS 2 original 4 PointCloud2 topics",
+          "state": "passed"
+        },
+        {
+          "name": "RGL.Noise.AngularRay.Contract",
+          "state": "passed"
+        },
+        {
+          "name": "RGL.Noise.AngularRay.Distribution",
+          "state": "passed"
+        },
+        {
+          "name": "RGL.Noise.HitCalculation.Contract",
+          "state": "passed"
+        },
+        {
+          "name": "RGL.Noise.HitCalculation.Distribution",
+          "state": "passed"
+        },
+        {
+          "name": "RGL.Noise.HitpointDistance.DistanceContract",
+          "state": "passed"
+        },
+        {
+          "name": "RGL.Noise.HitpointDistance.HitpointContract",
+          "state": "passed"
+        }
+      ],
+      "documentation": {
+        "path": "Docs/PhysicalModels/noise/stage-records/NOISE-RELEASE.md",
+        "coreConcepts": "센서별 CPU Noise",
+        "design": "각도 노이즈는 자세를 교차 전에 바꾸고, 히트포인트 및 거리는 실제 교차 후 같은 센서의 키로 처리한다.",
+        "troubleshooting": "발사 자세 진단은 CPU 스냅샷에서 읽는다. 고정 편향을 분리한 4개 레인으로 혼입을 검사했다.",
+        "testResults": "Win64 Development Editor·Game 빌드 통과. 실제 헤드리스 PIE를 포함한 RGL Automation 9건 통과. 4센서의 원본 PointCloud2 비어 있지 않은 수신 수는 [3, 3, 3, 3]이며 좌표·거리·intensity·ray_idx와 map 프레임을 확인했다.",
+        "commitRationale": "release에서 제공하는 실제 실행 범위와 검증 결과를 일치시킨다."
+      },
+      "evidence": [
+        "release-ec-20261205-01"
+      ]
+    }
+  ],
+  "researchStages": [
     {
       "id": "N-AR-01",
       "title": "Angular-ray 순수 계산·헤드리스 PIE 프로토타입",

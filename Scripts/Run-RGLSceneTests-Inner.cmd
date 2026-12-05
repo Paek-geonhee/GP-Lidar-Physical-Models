@@ -18,5 +18,5 @@ set "ROS_DOMAIN_ID=42"
 set "RMW_IMPLEMENTATION=rmw_fastrtps_cpp"
 set "PATH=%RGL_ROOT%\external\radar_msgs\build\radar_msgs\Release;%CUDA_PATH%\bin;%PATH%"
 
-"%UE_EDITOR%" "%PROJECT_ROOT%\GP.uproject" -unattended -nop4 -nosplash -NullRHI "-ExecCmds=Automation RunTests RGL.;Quit" "-TestExit=Automation Test Queue Empty" -log
+"%UE_EDITOR%" "%PROJECT_ROOT%\GP.uproject" -unattended -nop4 -nosplash -NullRHI "-ExecCmds=Automation RunTests RGL." "-TestExit=Automation Test Queue Empty" "-ReportExportPath=%PROJECT_ROOT%/Saved/Automation/release-%RANDOM%-%RANDOM%" -RGLBeamSubmitAudit -log
 exit /b %errorlevel%

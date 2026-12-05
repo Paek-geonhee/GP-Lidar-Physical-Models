@@ -205,3 +205,7 @@ python -B Docs/PhysicalModels/intensity/tools/intensity_progress.py --output Doc
 각 논문 카드에는 원문 위치(확보본의 PDF 쪽·절·식), 기존 `01/02`의 반영 절, 설계 해석, 직접 가져오지 않은 알고리즘·수치, 남은 공백을 기록했다. 시험 ID는 `progress.json`에 이미 있는 식별자를 사용하며 실제 Automation 등록·실행 여부와 구분한다. 논문이 해당 시험을 정의하거나 통과를 보장한다는 의미가 아니다.
 
 **근거 경계:** 사용자 선택으로 거리·입사각 식은 계획상 확정됐지만 구현·검증되지 않았다. 거리 역제곱은 RGL native intensity에 없는 확장이고 cosine 입사각 호환은 고정 commit/DLL에서 아직 검증되지 않았다. off/identity 검사는 texture-free native 비교 baseline과 CPU 경로의 구분을 뜻한다. RGL default/alpha·ReturnKey·ROS schema는 논문만으로 정하지 않는다. calibration 계수 버전·target manifest의 구체 schema와 별도 calibration 시험은 아직 미정이다.
+
+## 릴리스 유지 단계
+
+`release`의 미사용 CPU Intensity 선언 정리 단계는 [INT-RELEASE](stage-records/INT-RELEASE.md)에서 관리한다. 위 단계는 연구 시점의 계획 및 이력이다.

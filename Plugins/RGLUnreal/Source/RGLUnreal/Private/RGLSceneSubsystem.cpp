@@ -1,4 +1,8 @@
 #include "RGLSceneSubsystem.h"
+#include "RGLSceneMeshRegistry.h"
+#include "RGLDivergence/MeshGuided/RGLBeamWorldIndex.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -18,19 +22,19 @@ DEFINE_LOG_CATEGORY_STATIC(LogRGLScene, Log, All);
 
 namespace
 {
-bool IsMergedMesh(const UStaticMesh* StaticMesh)
+bool IsMergedMesh(const UStaticMesh *StaticMesh)
 {
     return StaticMesh != nullptr && StaticMesh->GetPathName().StartsWith(TEXT("/Game/Merged/"));
 }
 
-void GetMeshGeometryCounts(const UStaticMesh* StaticMesh, uint32& OutVertexCount, int32& OutTriangleCount)
+void GetMeshGeometryCounts(const UStaticMesh *StaticMesh, uint32 &OutVertexCount, int32 &OutTriangleCount)
 {
     OutVertexCount = 0;
     OutTriangleCount = 0;
-    const FStaticMeshRenderData* RenderData = StaticMesh != nullptr ? StaticMesh->GetRenderData() : nullptr;
+    const FStaticMeshRenderData *RenderData = StaticMesh != nullptr ? StaticMesh->GetRenderData() : nullptr;
     if (RenderData != nullptr && !RenderData->LODResources.IsEmpty())
     {
-        const FStaticMeshLODResources& LOD = RenderData->LODResources[0];
+        const FStaticMeshLODResources &LOD = RenderData->LODResources[0];
         OutVertexCount = LOD.VertexBuffers.PositionVertexBuffer.GetNumVertices();
         OutTriangleCount = LOD.IndexBuffer.GetNumIndices() / 3;
     }
@@ -39,40 +43,40 @@ void GetMeshGeometryCounts(const UStaticMesh* StaticMesh, uint32& OutVertexCount
 
 bool URGLSceneSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
 {
-    return WorldType == EWorldType::Game || WorldType == EWorldType::PIE ||
-        WorldType == EWorldType::Editor || WorldType == EWorldType::EditorPreview;
+    return WorldType == EWorldType::Game || WorldType == EWorldType::PIE || WorldType == EWorldType::Editor ||
+           WorldType == EWorldType::EditorPreview;
 }
 
-void URGLSceneSubsystem::OnWorldBeginPlay(UWorld& InWorld)
+void URGLSceneSubsystem::OnWorldBeginPlay(UWorld &InWorld)
 {
     Super::OnWorldBeginPlay(InWorld);
     const FRGLSceneRegistrationStats Stats = RebuildScene();
     UE_LOG(LogRGLScene, Log, TEXT("RGL scene initialized: %d entities, %d shared meshes, %d skipped, %d failed"),
-        Stats.RegisteredEntities, Stats.CachedMeshes, Stats.SkippedComponents, Stats.FailedComponents);
+           Stats.RegisteredEntities, Stats.CachedMeshes, Stats.SkippedComponents, Stats.FailedComponents);
 }
 
 void URGLSceneSubsystem::Deinitialize()
 {
     // Drain outside the native lock: workers need the same lock to finish.
-    if(auto* World=GetWorld())
+    if (auto *World = GetWorld())
     {
-        for(TActorIterator<AActor> It(World);It;++It){TInlineComponentArray<URGLidarSensorComponent*> Sensors(*It);for(auto* Sensor:Sensors){Sensor->StopSensor();}}
-        if(auto* Unified=World->GetSubsystem<URGLUnifiedLidarSubsystem>()){Unified->WaitForPendingScan();}
+        for (TActorIterator<AActor> It(World); It; ++It)
+        {
+            TInlineComponentArray<URGLidarSensorComponent *> Sensors(*It);
+            for (auto *Sensor : Sensors)
+            {
+                Sensor->StopSensor();
+            }
+        }
+        if (auto *Unified = World->GetSubsystem<URGLUnifiedLidarSubsystem>())
+        {
+            Unified->WaitForPendingScan();
+        }
     }
     FScopeLock NativeLock(&RGLNativeMutex());
     ClearScene();
+    WorldBeamCache.Reset();
     Super::Deinitialize();
-}
-
-void URGLSceneSubsystem::Tick(const float DeltaTime)
-{
-    TRACE_CPUPROFILER_EVENT_SCOPE(RGL_Scene_SynchronizeTransforms);
-    SynchronizeTransforms();
-}
-
-TStatId URGLSceneSubsystem::GetStatId() const
-{
-    RETURN_QUICK_DECLARE_CYCLE_STAT(URGLSceneSubsystem, STATGROUP_Tickables);
 }
 
 FRGLSceneRegistrationStats URGLSceneSubsystem::RebuildScene()
@@ -85,12 +89,12 @@ FRGLSceneRegistrationStats URGLSceneSubsystem::RebuildScene()
     if (!FRGLUnrealModule::Get().EnsureNativeLibraryLoaded())
     {
         UE_LOG(LogRGLScene, Error,
-            TEXT("RGL scene registration skipped because the native runtime is unavailable. "
-                 "Check LogRGLUnreal for runtime bootstrap diagnostics."));
+               TEXT("RGL scene registration skipped because the native runtime is unavailable. "
+                    "Check LogRGLUnreal for runtime bootstrap diagnostics."));
         return Stats;
     }
 
-    UWorld* World = GetWorld();
+    UWorld *World = GetWorld();
     if (World == nullptr)
     {
         return Stats;
@@ -98,20 +102,22 @@ FRGLSceneRegistrationStats URGLSceneSubsystem::RebuildScene()
 
     for (TActorIterator<AActor> ActorIt(World); ActorIt; ++ActorIt)
     {
-        TInlineComponentArray<UStaticMeshComponent*> Components(*ActorIt);
-        for (UStaticMeshComponent* Component : Components)
+        TInlineComponentArray<UStaticMeshComponent *> Components(*ActorIt);
+        for (UStaticMeshComponent *Component : Components)
         {
-            UStaticMesh* StaticMesh = Component != nullptr ? Component->GetStaticMesh() : nullptr;
-            if (Component == nullptr || Component->IsA<UInstancedStaticMeshComponent>() ||
-                StaticMesh == nullptr || !Component->IsRegistered())
+            UStaticMesh *StaticMesh = Component != nullptr ? Component->GetStaticMesh() : nullptr;
+            if (Component == nullptr || Component->IsA<UInstancedStaticMeshComponent>() || StaticMesh == nullptr ||
+                !Component->IsRegistered())
             {
                 if (IsMergedMesh(StaticMesh))
                 {
-                    const TCHAR* Reason = Component->IsA<UInstancedStaticMeshComponent>() ? TEXT("instanced components are unsupported") :
-                        !Component->IsRegistered() ? TEXT("component is not registered") : TEXT("invalid component or mesh");
-                    UE_LOG(LogRGLScene, Warning,
-                        TEXT("[MergedMesh] SKIPPED actor=%s component=%s mesh=%s reason=%s"),
-                        *GetNameSafe(Component->GetOwner()), *GetNameSafe(Component), *GetPathNameSafe(StaticMesh), Reason);
+                    const TCHAR *Reason = Component->IsA<UInstancedStaticMeshComponent>()
+                                              ? TEXT("instanced components are unsupported")
+                                          : !Component->IsRegistered() ? TEXT("component is not registered")
+                                                                       : TEXT("invalid component or mesh");
+                    UE_LOG(LogRGLScene, Warning, TEXT("[MergedMesh] SKIPPED actor=%s component=%s mesh=%s reason=%s"),
+                           *GetNameSafe(Component->GetOwner()), *GetNameSafe(Component), *GetPathNameSafe(StaticMesh),
+                           Reason);
                 }
                 ++Stats.SkippedComponents;
                 continue;
@@ -121,9 +127,8 @@ FRGLSceneRegistrationStats URGLSceneSubsystem::RebuildScene()
             {
                 if (IsMergedMesh(StaticMesh))
                 {
-                    UE_LOG(LogRGLScene, Error,
-                        TEXT("[MergedMesh] FAILED actor=%s component=%s mesh=%s"),
-                        *GetNameSafe(Component->GetOwner()), *GetNameSafe(Component), *StaticMesh->GetPathName());
+                    UE_LOG(LogRGLScene, Error, TEXT("[MergedMesh] FAILED actor=%s component=%s mesh=%s"),
+                           *GetNameSafe(Component->GetOwner()), *GetNameSafe(Component), *StaticMesh->GetPathName());
                 }
                 ++Stats.FailedComponents;
             }
@@ -135,7 +140,7 @@ FRGLSceneRegistrationStats URGLSceneSubsystem::RebuildScene()
     return Stats;
 }
 
-bool URGLSceneSubsystem::RegisterStaticMeshComponent(UStaticMeshComponent* Component)
+bool URGLSceneSubsystem::RegisterStaticMeshComponent(UStaticMeshComponent *Component)
 {
     FScopeLock NativeLock(&RGLNativeMutex());
     if (!IsValid(Component) || Component->GetWorld() != GetWorld() || Component->GetStaticMesh() == nullptr ||
@@ -150,13 +155,13 @@ bool URGLSceneSubsystem::RegisterStaticMeshComponent(UStaticMeshComponent* Compo
         return true;
     }
 
-    UStaticMesh* StaticMesh = Component->GetStaticMesh();
+    UStaticMesh *StaticMesh = Component->GetStaticMesh();
     const TObjectKey<UStaticMesh> MeshKey(StaticMesh);
-    FMeshEntry* MeshEntry = MeshCache.Find(MeshKey);
+    FMeshEntry *MeshEntry = MeshCache.Find(MeshKey);
     if (MeshEntry == nullptr)
     {
         rgl_mesh_t MeshHandle = nullptr;
-        TSharedPtr<const FMeshGuidedMesh,ESPMode::ThreadSafe> Topology;
+        TSharedPtr<const FMeshGuidedMesh, ESPMode::ThreadSafe> Topology;
         if (!CreateMesh(StaticMesh, MeshHandle, Topology))
         {
             return false;
@@ -191,6 +196,9 @@ bool URGLSceneSubsystem::RegisterStaticMeshComponent(UStaticMeshComponent* Compo
 
     ++MeshEntry->ReferenceCount;
     Entities.Add(ComponentKey, {EntityHandle, MeshKey, EntityId, Component->GetComponentTransform()});
+    if (!MeshRegistry)
+        MeshRegistry = MakeShared<FRGLSceneMeshRegistry, ESPMode::ThreadSafe>();
+    MeshRegistry->Register(Component);
     ComponentsByEntityId.Add(EntityId, ComponentKey);
     RGLSceneGeneration()->fetch_add(1);
 
@@ -200,17 +208,25 @@ bool URGLSceneSubsystem::RegisterStaticMeshComponent(UStaticMeshComponent* Compo
         int32 TriangleCount = 0;
         GetMeshGeometryCounts(StaticMesh, VertexCount, TriangleCount);
         UE_LOG(LogRGLScene, Display,
-            TEXT("[MergedMesh] REGISTERED entity=%d actor=%s component=%s mesh=%s vertices=%u triangles=%d transform=%s"),
-            EntityId, *GetNameSafe(Component->GetOwner()), *GetNameSafe(Component), *StaticMesh->GetPathName(),
-            VertexCount, TriangleCount, *Component->GetComponentTransform().ToHumanReadableString());
+               TEXT("[MergedMesh] REGISTERED entity=%d actor=%s component=%s mesh=%s vertices=%u triangles=%d "
+                    "transform=%s"),
+               EntityId, *GetNameSafe(Component->GetOwner()), *GetNameSafe(Component), *StaticMesh->GetPathName(),
+               VertexCount, TriangleCount, *Component->GetComponentTransform().ToHumanReadableString());
     }
     return true;
 }
 
-bool URGLSceneSubsystem::UnregisterStaticMeshComponent(UStaticMeshComponent* Component)
+bool URGLSceneSubsystem::UnregisterStaticMeshComponent(UStaticMeshComponent *Component)
 {
     FScopeLock NativeLock(&RGLNativeMutex());
-    const TWeakObjectPtr<UStaticMeshComponent> ComponentKey(Component);
+    const bool bRemoved = RemoveEntity(Component);
+    if (bRemoved)
+        RGLSceneGeneration()->fetch_add(1);
+    return bRemoved;
+}
+
+bool URGLSceneSubsystem::RemoveEntity(TWeakObjectPtr<UStaticMeshComponent> ComponentKey)
+{
     FEntityEntry Entry;
     if (!Entities.RemoveAndCopyValue(ComponentKey, Entry))
     {
@@ -218,82 +234,95 @@ bool URGLSceneSubsystem::UnregisterStaticMeshComponent(UStaticMeshComponent* Com
     }
 
     ComponentsByEntityId.Remove(Entry.EntityId);
+    if (MeshRegistry)
+        MeshRegistry->Remove(ComponentKey);
     CheckRGL(rgl_entity_destroy(Entry.Handle), TEXT("rgl_entity_destroy"));
     ReleaseMesh(Entry.MeshKey);
-    RGLSceneGeneration()->fetch_add(1);
     return true;
+}
+
+bool URGLSceneSubsystem::FlushDeferredMeshTransforms()
+{
+    if (!MeshRegistry)
+        return true;
+    check(IsInGameThread());
+    TSet<FRGLSceneMeshRegistry::FKey> Pending;
+    TArray<FRGLSceneMeshRegistry::FKey> Stale;
+    int32 DynamicCount = 0;
+    MeshRegistry->Gather(Pending, Stale, DynamicCount);
+    if (Pending.IsEmpty() && Stale.IsEmpty())
+        return true;
+    FScopeLock NativeLock(&RGLNativeMutex());
+    bool bOk = true;
+    int32 Applied = 0;
+    for (const auto &Key : Pending)
+    {
+        auto *Entry = Entities.Find(Key);
+        auto *Component = Key.Get();
+        if (!Entry || !Component)
+            continue;
+        const FTransform Pose = Component->GetComponentTransform();
+        if (Pose.Equals(Entry->LastTransform))
+            continue;
+        const auto NativePose = FRGLCoordinateConverter::Transform(Pose);
+        if (!CheckRGL(rgl_entity_set_transform(Entry->Handle, &NativePose), TEXT("deferred entity transform")))
+        {
+            MeshRegistry->MarkDirty(Key);
+            bOk = false;
+            continue;
+        }
+        Entry->LastTransform = Pose;
+        ++Entry->AppliedPoseRevision;
+        ++Applied;
+    }
+    int32 Removed = 0;
+    for (const auto &Key : Stale)
+        Removed += RemoveEntity(Key);
+    if (Applied || Removed)
+        RGLSceneGeneration()->fetch_add(1);
+    UE_LOG(LogRGLScene, Verbose, TEXT("Deferred mesh flush static=%d dynamic=%d pending=%d applied=%d removed=%d"),
+           Entities.Num() - DynamicCount, DynamicCount, Pending.Num(), Applied, Removed);
+    return bOk;
 }
 
 void URGLSceneSubsystem::SynchronizeTransforms()
 {
-    FScopeLock NativeLock(&RGLNativeMutex());
-    TArray<TWeakObjectPtr<UStaticMeshComponent>> StaleComponents;
-    for (TPair<TWeakObjectPtr<UStaticMeshComponent>, FEntityEntry>& Pair : Entities)
-    {
-        UStaticMeshComponent* Component = Pair.Key.Get();
-        if (!IsValid(Component) || !Component->IsRegistered())
-        {
-            StaleComponents.Add(Pair.Key);
-            continue;
-        }
-
-        const FTransform CurrentTransform = Component->GetComponentTransform();
-        if (!CurrentTransform.Equals(Pair.Value.LastTransform))
-        {
-            const rgl_mat3x4f RGLTransform = FRGLCoordinateConverter::Transform(CurrentTransform);
-            if (CheckRGL(rgl_entity_set_transform(Pair.Value.Handle, &RGLTransform), TEXT("rgl_entity_set_transform")))
-            {
-                Pair.Value.LastTransform = CurrentTransform;
-                RGLSceneGeneration()->fetch_add(1);
-            }
-        }
-    }
-
-    for (const TWeakObjectPtr<UStaticMeshComponent>& ComponentKey : StaleComponents)
-    {
-        FEntityEntry Entry;
-        if (Entities.RemoveAndCopyValue(ComponentKey, Entry))
-        {
-            ComponentsByEntityId.Remove(Entry.EntityId);
-            CheckRGL(rgl_entity_destroy(Entry.Handle), TEXT("rgl_entity_destroy"));
-            ReleaseMesh(Entry.MeshKey);
-            RGLSceneGeneration()->fetch_add(1);
-        }
-    }
+    FlushDeferredMeshTransforms();
 }
 
-int32 URGLSceneSubsystem::GetEntityId(const UStaticMeshComponent* Component) const
+int32 URGLSceneSubsystem::GetEntityId(const UStaticMeshComponent *Component) const
 {
-    if (const FEntityEntry* Entry = Entities.Find(TWeakObjectPtr<UStaticMeshComponent>(const_cast<UStaticMeshComponent*>(Component))))
+    if (const FEntityEntry *Entry =
+            Entities.Find(TWeakObjectPtr<UStaticMeshComponent>(const_cast<UStaticMeshComponent *>(Component))))
     {
         return Entry->EntityId;
     }
     return INDEX_NONE;
 }
 
-UStaticMeshComponent* URGLSceneSubsystem::FindComponentByEntityId(const int32 EntityId) const
+UStaticMeshComponent *URGLSceneSubsystem::FindComponentByEntityId(const int32 EntityId) const
 {
-    if (const TWeakObjectPtr<UStaticMeshComponent>* Component = ComponentsByEntityId.Find(EntityId))
+    if (const TWeakObjectPtr<UStaticMeshComponent> *Component = ComponentsByEntityId.Find(EntityId))
     {
         return Component->Get();
     }
     return nullptr;
 }
 
-int32 URGLSceneSubsystem::GetMeshReferenceCount(const UStaticMesh* StaticMesh) const
+int32 URGLSceneSubsystem::GetMeshReferenceCount(const UStaticMesh *StaticMesh) const
 {
-    if (const FMeshEntry* Entry = MeshCache.Find(TObjectKey<UStaticMesh>(const_cast<UStaticMesh*>(StaticMesh))))
+    if (const FMeshEntry *Entry = MeshCache.Find(TObjectKey<UStaticMesh>(const_cast<UStaticMesh *>(StaticMesh))))
     {
         return Entry->ReferenceCount;
     }
     return 0;
 }
 
-bool URGLSceneSubsystem::GetLastSynchronizedTransform(
-    const UStaticMeshComponent* Component, FTransform& OutTransform) const
+bool URGLSceneSubsystem::GetLastSynchronizedTransform(const UStaticMeshComponent *Component,
+                                                      FTransform &OutTransform) const
 {
-    if (const FEntityEntry* Entry = Entities.Find(
-        TWeakObjectPtr<UStaticMeshComponent>(const_cast<UStaticMeshComponent*>(Component))))
+    if (const FEntityEntry *Entry =
+            Entities.Find(TWeakObjectPtr<UStaticMeshComponent>(const_cast<UStaticMeshComponent *>(Component))))
     {
         OutTransform = Entry->LastTransform;
         return true;
@@ -301,36 +330,55 @@ bool URGLSceneSubsystem::GetLastSynchronizedTransform(
     return false;
 }
 
-FRGLDivergenceSceneSnapshot URGLSceneSubsystem::CaptureDivergenceSnapshot(bool bNeedTopology)
+FRGLDivergenceSceneSnapshot URGLSceneSubsystem::CaptureDivergenceSnapshot()
 {
     check(IsInGameThread());
     FScopeLock NativeLock(&RGLNativeMutex());
-    bool RebuildValid=true;
-    if(bNeedTopology && !bCaptureDivergenceTopology)
-    {const int32 Before=Entities.Num();bCaptureDivergenceTopology=true;const auto Stats=RebuildScene();RebuildValid=Stats.FailedComponents==0 && Stats.RegisteredEntities==Before;}
-    SynchronizeTransforms();
-    FRGLDivergenceSceneSnapshot Out;Out.LiveGeneration=RGLSceneGeneration();Out.Generation=Out.LiveGeneration->load();
-    if(!RebuildValid){Out.LiveGeneration.Reset();}
-    if(bNeedTopology)for(const auto& Pair:Entities)
+    const bool RebuildValid = FlushDeferredMeshTransforms();
+    FRGLDivergenceSceneSnapshot Out;
+    Out.LiveGeneration = RGLSceneGeneration();
+    Out.Generation = Out.LiveGeneration->load();
+    if (!RebuildValid)
     {
-        const auto* Mesh=MeshCache.Find(Pair.Value.MeshKey);
-        if(Mesh)
-        {FRGLDivergenceEntitySnapshot Entry;Entry.LocalToWorld=Pair.Value.LastTransform;Entry.Mesh=Mesh->Topology;Entry.MeshAssetPath=Pair.Value.MeshKey.ResolveObjectPtr()->GetPathName();Out.Entities.Add(Pair.Value.EntityId,MoveTemp(Entry));}
+        Out.LiveGeneration.Reset();
+    }
+    if (RebuildValid)
+    {
+        if (!WorldBeamCache)
+            WorldBeamCache = MakeShared<FRGLBeamWorldCache, ESPMode::ThreadSafe>();
+        Out.WorldCache = WorldBeamCache;
+    }
+    for (const auto &Pair : Entities)
+    {
+        auto *Mesh = MeshCache.Find(Pair.Value.MeshKey);
+        if (Mesh)
+        {
+            FRGLDivergenceEntitySnapshot Entry;
+            Entry.LocalToWorld = Pair.Value.LastTransform;
+            Entry.AppliedPoseRevision = Pair.Value.AppliedPoseRevision;
+            if (const UStaticMesh *Asset = Pair.Value.MeshKey.ResolveObjectPtr())
+            {
+                Entry.MeshAssetPath = Asset->GetPathName();
+                Entry.WorldBounds = Asset->GetBounds().GetBox().TransformBy(Entry.LocalToWorld);
+            }
+            Entry.Mesh = Mesh->Topology;
+            Out.Entities.Add(Pair.Value.EntityId, MoveTemp(Entry));
+        }
     }
     return Out;
 }
 
-bool URGLSceneSubsystem::CreateMesh(UStaticMesh* StaticMesh, rgl_mesh_t& OutMesh,
-    TSharedPtr<const FMeshGuidedMesh,ESPMode::ThreadSafe>& OutTopology) const
+bool URGLSceneSubsystem::CreateMesh(UStaticMesh *StaticMesh, rgl_mesh_t &OutMesh,
+                                    TSharedPtr<const FMeshGuidedMesh, ESPMode::ThreadSafe> &OutTopology) const
 {
-    const FStaticMeshRenderData* RenderData = StaticMesh != nullptr ? StaticMesh->GetRenderData() : nullptr;
+    const FStaticMeshRenderData *RenderData = StaticMesh != nullptr ? StaticMesh->GetRenderData() : nullptr;
     if (RenderData == nullptr || RenderData->LODResources.IsEmpty())
     {
         UE_LOG(LogRGLScene, Warning, TEXT("Static mesh %s has no render LOD data"), *GetNameSafe(StaticMesh));
         return false;
     }
 
-    const FStaticMeshLODResources& LOD = RenderData->LODResources[0];
+    const FStaticMeshLODResources &LOD = RenderData->LODResources[0];
     const uint32 VertexCount = LOD.VertexBuffers.PositionVertexBuffer.GetNumVertices();
     const FIndexArrayView IndexView = LOD.IndexBuffer.GetArrayView();
     if (VertexCount == 0 || IndexView.Num() < 3 || IndexView.Num() % 3 != 0)
@@ -343,36 +391,61 @@ bool URGLSceneSubsystem::CreateMesh(UStaticMesh* StaticMesh, rgl_mesh_t& OutMesh
     Vertices.Reserve(VertexCount);
     for (uint32 VertexIndex = 0; VertexIndex < VertexCount; ++VertexIndex)
     {
-        Vertices.Add(FRGLCoordinateConverter::Position(LOD.VertexBuffers.PositionVertexBuffer.VertexPosition(VertexIndex)));
+        Vertices.Add(
+            FRGLCoordinateConverter::Position(LOD.VertexBuffers.PositionVertexBuffer.VertexPosition(VertexIndex)));
     }
 
     TArray<rgl_vec3i> Triangles;
     Triangles.Reserve(IndexView.Num() / 3);
     for (int32 Index = 0; Index < IndexView.Num(); Index += 3)
     {
-        Triangles.Add({{static_cast<int32>(IndexView[Index]), static_cast<int32>(IndexView[Index + 1]), static_cast<int32>(IndexView[Index + 2])}});
+        Triangles.Add({{static_cast<int32>(IndexView[Index]), static_cast<int32>(IndexView[Index + 1]),
+                        static_cast<int32>(IndexView[Index + 2])}});
     }
 
-    if(bCaptureDivergenceTopology)
     {
-        TArray<FMeshGuidedTriangle> CPU;CPU.Reserve(Triangles.Num());
-        for(const auto& T:Triangles)
+        TArray<FMeshGuidedTriangle> CPU;
+        CPU.Reserve(Triangles.Num());
+        for (const auto &T : Triangles)
         {
-            if(!Vertices.IsValidIndex(T.value[0]) || !Vertices.IsValidIndex(T.value[1]) || !Vertices.IsValidIndex(T.value[2])){return false;}
-            auto UE=[&](int32 I){const auto& P=Vertices[I];return FVector(P.value[0]*100.,-P.value[1]*100.,P.value[2]*100.);};
-            CPU.Add({UE(T.value[0]),UE(T.value[1]),UE(T.value[2])});
+            if (!Vertices.IsValidIndex(T.value[0]) || !Vertices.IsValidIndex(T.value[1]) ||
+                !Vertices.IsValidIndex(T.value[2]))
+            {
+                return false;
+            }
+            auto UE = [&](int32 I) {
+                const auto &P = Vertices[I];
+                return FVector(P.value[0] * 100., -P.value[1] * 100., P.value[2] * 100.);
+            };
+            CPU.Add({UE(T.value[0]), UE(T.value[1]), UE(T.value[2])});
         }
-        auto Copy=MakeShared<FMeshGuidedMesh,ESPMode::ThreadSafe>();
-        if(FRGLMeshGuided::Build(CPU,RGLSceneGeneration()->fetch_add(1)+1,*Copy)){OutTopology=Copy;}
-        else{UE_LOG(LogRGLScene,Warning,TEXT("Divergence topology unavailable for %s; native mesh is retained, mesh-guided hits on it fail capture"),*StaticMesh->GetPathName());}
+        for (int32 SectionIndex = 0; SectionIndex < LOD.Sections.Num(); ++SectionIndex)
+        {
+            const FStaticMeshSection &Section = LOD.Sections[SectionIndex];
+            const uint32 First = Section.FirstIndex / 3;
+            for (uint32 Offset = 0; Offset < Section.NumTriangles && First + Offset < uint32(CPU.Num()); ++Offset)
+                CPU[First + Offset].Section = SectionIndex;
+        }
+        auto Copy = MakeShared<FMeshGuidedMesh, ESPMode::ThreadSafe>();
+        if (FRGLMeshGuided::Build(CPU, RGLSceneGeneration()->fetch_add(1) + 1, *Copy))
+        {
+            OutTopology = Copy;
+        }
+        else
+        {
+            UE_LOG(LogRGLScene, Warning,
+                   TEXT("Divergence topology unavailable for %s; native mesh is retained, mesh-guided hits on it fail "
+                        "capture"),
+                   *StaticMesh->GetPathName());
+        }
     }
     return CheckRGL(rgl_mesh_create(&OutMesh, Vertices.GetData(), Vertices.Num(), Triangles.GetData(), Triangles.Num()),
-        TEXT("rgl_mesh_create"));
+                    TEXT("rgl_mesh_create"));
 }
 
-void URGLSceneSubsystem::ReleaseMesh(const TObjectKey<UStaticMesh>& MeshKey)
+void URGLSceneSubsystem::ReleaseMesh(const TObjectKey<UStaticMesh> &MeshKey)
 {
-    FMeshEntry* MeshEntry = MeshCache.Find(MeshKey);
+    FMeshEntry *MeshEntry = MeshCache.Find(MeshKey);
     if (MeshEntry != nullptr && --MeshEntry->ReferenceCount <= 0)
     {
         CheckRGL(rgl_mesh_destroy(MeshEntry->Handle), TEXT("rgl_mesh_destroy"));
@@ -382,12 +455,17 @@ void URGLSceneSubsystem::ReleaseMesh(const TObjectKey<UStaticMesh>& MeshKey)
 
 void URGLSceneSubsystem::ClearScene()
 {
+    if (MeshRegistry)
+    {
+        MeshRegistry->DetachFromComponents();
+        MeshRegistry.Reset();
+    }
     RGLSceneGeneration()->fetch_add(1);
-    for (const TPair<TWeakObjectPtr<UStaticMeshComponent>, FEntityEntry>& Pair : Entities)
+    for (const TPair<TWeakObjectPtr<UStaticMeshComponent>, FEntityEntry> &Pair : Entities)
     {
         CheckRGL(rgl_entity_destroy(Pair.Value.Handle), TEXT("rgl_entity_destroy"));
     }
-    for (const TPair<TObjectKey<UStaticMesh>, FMeshEntry>& Pair : MeshCache)
+    for (const TPair<TObjectKey<UStaticMesh>, FMeshEntry> &Pair : MeshCache)
     {
         CheckRGL(rgl_mesh_destroy(Pair.Value.Handle), TEXT("rgl_mesh_destroy"));
     }
@@ -397,15 +475,15 @@ void URGLSceneSubsystem::ClearScene()
     NextEntityId = 1;
 }
 
-bool URGLSceneSubsystem::CheckRGL(const rgl_status_t Status, const TCHAR* Operation)
+bool URGLSceneSubsystem::CheckRGL(const rgl_status_t Status, const TCHAR *Operation)
 {
     if (Status == RGL_SUCCESS)
     {
         return true;
     }
-    const char* Error = nullptr;
+    const char *Error = nullptr;
     rgl_get_last_error_string(&Error);
     UE_LOG(LogRGLScene, Error, TEXT("%s failed: %s"), Operation,
-        Error != nullptr ? UTF8_TO_TCHAR(Error) : TEXT("Unknown RGL error"));
+           Error != nullptr ? UTF8_TO_TCHAR(Error) : TEXT("Unknown RGL error"));
     return false;
 }

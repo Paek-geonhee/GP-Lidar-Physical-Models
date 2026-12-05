@@ -1,6 +1,8 @@
 #pragma once
 
 #include "Async/Future.h"
+#include "HAL/Event.h"
+#include "Misc/QueuedThreadPool.h"
 #include "CoreMinimal.h"
 #include "RGLAPI.h"
 #include "RGLUnifiedLidarSettings.h"
@@ -31,8 +33,6 @@ class RGLUNREAL_API URGLUnifiedLidarSubsystem : public UTickableWorldSubsystem
     GENERATED_BODY()
 
 public:
-    void SetDivergencePreprocessor(bool Enabled,ERGLDivergenceMethod Method=ERGLDivergenceMethod::NativeReference,
-        EMeshGuidedPath MeshPath=EMeshGuidedPath::Legacy);
     const FRGLDivergenceExecution& GetLastDivergenceExecution() const {return LastDivergence;}
     void ReloadSettings();
     void SetCaptureDiagnostics(bool Enabled);
@@ -51,31 +51,12 @@ public:
     bool RegisterSensor(URGLidarSensorComponent* Sensor);
     void UnregisterSensor(URGLidarSensorComponent* Sensor);
 
-    UFUNCTION(BlueprintCallable, Category="RGL|LiDAR|Unified")
-    void SetSubsystemExecutionMode(ERGLUnifiedSubsystemExecutionMode NewMode);
 
     UFUNCTION(BlueprintPure, Category="RGL|LiDAR|Unified")
-    ERGLUnifiedSubsystemExecutionMode GetSubsystemExecutionMode() const { return SubsystemExecutionMode; }
+    bool IsUnifiedScanInProgress() const { return !PendingScans.IsEmpty(); }
 
-    UFUNCTION(BlueprintPure, Category="RGL|LiDAR|Unified")
-    ERGLUnifiedPublicationMode GetPublicationMode() const { return PublicationMode; }
-
-    UFUNCTION(BlueprintCallable, Category="RGL|LiDAR|Unified")
-    void SetPublicationMode(ERGLUnifiedPublicationMode NewMode);
-
-    /** Rebuilds the Unified graph on the next capture with the selected return policy. */
-    UFUNCTION(BlueprintCallable, Category="RGL|LiDAR|Unified")
-    void SetReturnMode(ERGLLidarReturnMode NewMode);
-
-    UFUNCTION(BlueprintPure, Category="RGL|LiDAR|Unified")
-    ERGLLidarReturnMode GetReturnMode() const { return ReturnMode; }
-
-    /** Single-topic Unified output is always expressed in the global map frame. */
-    UFUNCTION(BlueprintPure, Category="RGL|LiDAR|Unified")
-    FString GetUnifiedFixedFrameId() const { return TEXT("map"); }
-
-    UFUNCTION(BlueprintPure, Category="RGL|LiDAR|Unified")
-    bool IsUnifiedScanInProgress() const { return PendingScan.IsValid(); }
+    /** Admission on the Game Thread. A previous publication may still be in flight. */
+    bool IsUnifiedCaptureBusy() const;
 
     /** Waits for the current worker capture. Primarily used during controlled shutdown and tests. */
     bool WaitForPendingScan() { return ConsumePendingScan(true); }
@@ -96,7 +77,7 @@ public:
     int32 GetDroppedAsyncScanCount() const { return DroppedAsyncScanCount; }
 
     UFUNCTION(BlueprintPure, Category="RGL|LiDAR|Unified")
-    int32 GetPerSensorPublisherCount() const { return PublisherGraphs.Num(); }
+    int32 GetPerSensorPublisherCount() const;
 
     const TArray<FRGLUnifiedSensorRegistration>& GetRegistry() const { return Registry; }
 
@@ -112,12 +93,15 @@ private:
     struct FSensorWork
     {
         FRGLCaptureContext Context;
+        TArray<FRGLAngularRayNoiseSample> Injected;
         int32 SensorId = INDEX_NONE;
         int32 FirstRayIndex = 0;
         int32 RayCount = 0;
         bool bWorldOutput=false;
         rgl_mat3x4f SensorInverse{},SensorBody{};
-        FRGLNoisePreprocessSettings HitpointNoise;
+        FRGLNoisePreprocessSettings HitpointNoise,DistanceNoise;
+        FRGLNoiseCaptureCache NoiseCache;
+        TArray<FVector> RayOrigins; // immutable sensor-local UE cm, indexed by original local ray
         FString TopicName;
         FString FrameId;
     };
@@ -126,18 +110,13 @@ private:
     {
         struct FConfig
         {
-            bool bEnableNoise=false,bDiagnostics=false;
-            bool bDivergenceCPU=false,bCenterAxisOutput=false,bDetailedTiming=false;
-            ERGLDivergenceMethod DivergenceMethod=ERGLDivergenceMethod::NativeReference;
-            float Mean=0,HStd=0,VStd=0,DMean=0,DBase=0,DRise=0,HDiv=0,VDiv=0,Intensity=100,Alpha=.1f;
-            ERGLLidarReturnMode Return=ERGLLidarReturnMode::First;
-            ERGLUnifiedPublicationMode Publication=ERGLUnifiedPublicationMode::SingleTopic;
-            FString Topic;
+            bool bDetailedTiming=false,bDiagnostics=false;
+            float Intensity=100,Alpha=.1f;
         } Config;
-        double PrepareMs=0,SnapshotStartSeconds=0,SnapshotEndSeconds=0;
-        TArray<rgl_mat3x4f> Rays;
-        TArray<int32> RingIds;
-        TArray<rgl_vec2f> Ranges;
+        double PrepareMs=0,SnapshotStartSeconds=0,SnapshotEndSeconds=0,AdmissionCheckSeconds=0;
+        double AngularPrepareMs=0;
+        bool bValid=true;
+        TArray<int32> RayOwners; // original global RAY_IDX -> Work.Sensors index
         TArray<FSensorWork> Sensors;
         TArray<FRGLDivergenceRay> DivergenceRays;
         FRGLDivergenceSceneSnapshot SceneSnapshot;
@@ -166,64 +145,71 @@ private:
         rgl_node_t CompletionNode = nullptr;
     };
 
+    struct FHarvestedFields
+    {
+        TArray<rgl_vec3f> Positions;
+        TArray<uint32> RayIndices;
+        TArray<float> Intensities, Distances;
+    };
+    struct FPublicationWork
+    {
+        FUnifiedWork::FConfig Config;
+        TArray<FSensorWork> Sensors;
+        TArray<int32> RayOwners;
+        TArray<rgl_vec3f> NativeSnapshot, HitpointSnapshot;
+        TArray<float> NativeDistances;
+        uint64 SceneTime = 0;
+        double SubmittedSeconds = 0;
+    };
+    struct FPublicationHandoff
+    {
+        TAtomic<double> ReleasedSeconds{0.0};
+        TFuture<FUnifiedResult> Publication;
+    };
+    struct FPendingCapture
+    {
+        TSharedPtr<FPublicationHandoff, ESPMode::ThreadSafe> Handoff;
+        TFuture<FUnifiedResult> Harvest;
+    };
+    bool EnsurePublicationWorker();
     FUnifiedWork PrepareUnifiedWork();
-    FUnifiedResult ExecuteUnifiedWork(FUnifiedWork Work);
+    FUnifiedResult ExecuteUnifiedWork(FUnifiedWork Work, FPublicationHandoff* Handoff);
+    FUnifiedResult PublishHarvested(const FPublicationWork& Work, FUnifiedResult Result, const FHarvestedFields& Fields);
     void ApplyUnifiedResult(FUnifiedResult&& Result);
     bool ConsumePendingScan(bool bWait);
-    bool PublishSensorResult(const FSensorWork& Entry, const TArray<FUnifiedPoint>& Points,double* GpuSpanMs=nullptr);
-    bool PrepareSensorPublisher(const FSensorWork& Entry, const TArray<FUnifiedPoint>& Points, FSensorPublisherGraph& Graph,
-        rgl_field_t CompletionField = RGL_FIELD_XYZ_VEC3_F32);
-    bool PublishUnifiedResult(const TArray<FUnifiedPoint>& Points,const FString& Topic,double* GpuSpanMs=nullptr);
+    bool PublishSensorBatch(const TArray<FSensorWork>& Sensors, const TArray<TArray<FUnifiedPoint>>& PointsBySensor,
+        double* PublishServiceMs, int32& PublicationSubmissions, uint64 SceneStampNs);
+    bool PrepareSensorPublisher(const FSensorWork& Entry, const TArray<FUnifiedPoint>& Points, FSensorPublisherGraph& Graph);
+    bool UpdateSensorPublisherBatch(const TArray<int32>& SensorIds);
+    void DestroySensorPublisherBatch();
     void DestroyPublisherGraph(FSensorPublisherGraph& Graph);
     void DestroyGraph();
     static bool CheckRGL(rgl_status_t Status, const TCHAR* Operation);
 
     TArray<FRGLUnifiedSensorRegistration> Registry;
+    int32 NextSensorId = 1;
     float TimeUntilNextScan = 0.0f;
     double LastExecutionMilliseconds = 0.0;
     int32 LastTotalRayCount = 0;
     int32 LastPublishedPointCount = 0;
     int32 DroppedAsyncScanCount = 0;
 
-    rgl_node_t RaysNode = nullptr;
-    rgl_node_t RingNode = nullptr;
-    rgl_node_t RangeNode = nullptr;
-    rgl_node_t HorizontalAngularNoiseNode = nullptr;
-    rgl_node_t VerticalAngularNoiseNode = nullptr;
-    rgl_node_t RaytraceNode = nullptr;
-    rgl_node_t CompactNode = nullptr;
-    rgl_node_t DistanceNoiseNode = nullptr;
-    rgl_node_t YieldNode = nullptr;
-    TArray<rgl_vec3f> ResultPositions;
-    TArray<uint32> ResultRayIndices;
-    TArray<float> ResultIntensities;
-    TArray<float> ResultDistances;
-    rgl_node_t AllRayYieldNode=nullptr;
+    FHarvestedFields CaptureFields, PublicationFields;
     bool bCaptureDiagnostics=false;
-    bool bUseDivergencePreprocessor=false,bDivergenceNativeCenterAxisOutput=false;
-    ERGLDivergenceMethod DivergenceMethod=ERGLDivergenceMethod::NativeReference;
-    EMeshGuidedPath MeshGuidedPath=EMeshGuidedPath::Legacy;
     FRGLDivergenceExecution LastDivergence;
     TMap<int32,FRGLRuntimeCloud> LastClouds;
     TArray<FRGLCaptureContext> ScheduledRequests;
     bool bForceCapture=false;
+    TArray<TArray<FUnifiedPoint>> PublishScratch;
     TMap<int32, FSensorPublisherGraph> PublisherGraphs;
-    FSensorPublisherGraph UnifiedPublisherGraph;
-    TFuture<FUnifiedResult> PendingScan;
-    ERGLUnifiedSubsystemExecutionMode SubsystemExecutionMode = ERGLUnifiedSubsystemExecutionMode::Asynchronous;
-    ERGLUnifiedPublicationMode PublicationMode = ERGLUnifiedPublicationMode::SingleTopic;
-    FString UnifiedTopicName = TEXT("/rgl/unified/points");
+    rgl_node_t SensorPublisherCompletion = nullptr;
+    TArray<int32> AttachedSensorPublishers;
+    TArray<FPendingCapture> PendingScans;
+    TUniquePtr<FQueuedThreadPool> PublicationPool;
+    FEventRef PublicationSlot;
+    FCriticalSection PublicationTransfer;
     float ScanRateOverrideHz = 0.0f;
     bool bEnableNoise = true;
-    float AngularNoiseMeanDegrees = 0.0f;
-    float HorizontalAngularNoiseStdDevDegrees = 0.10f;
-    float VerticalAngularNoiseStdDevDegrees = 0.10f;
-    float DistanceNoiseMeanMeters = 0.0f;
-    float DistanceNoiseStdDevBaseMeters = 0.03f;
-    float DistanceNoiseStdDevRisePerMeter = 0.002f;
-    float HorizontalBeamDivergenceDegrees = 0.5f;
-    float VerticalBeamDivergenceDegrees = 0.5f;
-    ERGLLidarReturnMode ReturnMode = ERGLLidarReturnMode::FirstLast;
     float DefaultIntensity = 100.0f;
     float ReflectivityAlpha = 0.1f;
 };

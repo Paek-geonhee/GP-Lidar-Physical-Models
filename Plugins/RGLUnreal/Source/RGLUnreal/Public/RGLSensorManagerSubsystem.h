@@ -18,7 +18,7 @@ public:
     FRGLCaptureContext Request(URGLidarSensorComponent* Sensor,const FString& Path);
     void Accept(const FRGLCaptureContext& Context);
     void Finish(const FRGLCaptureContext& Context,bool Succeeded,const FRGLCaptureTiming& Timing);
-    void Drop(const FRGLCaptureContext& Context);
+    void Drop(const FRGLCaptureContext& Context, double AdmissionCheckSeconds=0);
     const FRGLCaptureCounts* GetCounts(int32 Id) const;
     const TArray<FRGLCaptureMetric>& GetMetrics() const {return Metrics;}
     FGuid GetWorldIdentity() const {return WorldIdentity;}
