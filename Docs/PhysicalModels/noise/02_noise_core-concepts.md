@@ -356,3 +356,13 @@ Editor/Game 및 관련 기능26/26·4센서 원본ROS 게이트·10센서 원본
 ### Unreal Insights 수집 결과 [측정]
 
 N-AR-INSIGHTS-01에서 실제 PIE의 cache OFF/ON을 각각 새 World·10초예열/30초진단으로 수집했다. Game Thread는1개, capture 동시작업은1개였고 메쉬 chunk scope의 중첩 스레드는 최대13/12개였다. 준비·capture·메쉬·선계산에 참여한 누적 합집합은14/13개다. 풀을 공유하므로 역할별 수를 더하지 않는다. ON의 Angular 선계산291회는 모두 발행 scope와 겹쳤다. ContextSwitch는 Windows 권한 부족으로 비활성화되어 실제 OS on-CPU 동시 실행과 native DLL 내부 스레드는 미확인이다. Editor/Game 빌드·회귀26개·원본 ROS·capture당192 chunk 계수 검사는 통과했다. 추적1회 진단을 정식 성능 A/B에 합치지 않고 기본cacheOFF를 유지한다. 결과와 raw ([Git 보존](../../MATERIAL_ARCHIVE.md) · `Docs/Reports/RGL_THREAD_INSIGHTS_2026-11-08.md`).
+
+## 2026-12-07 모델별 단독 시각 검증 [검증 범위 한정]
+
+목적은 최종 발표자료에서 빠진 검출점 각도·거리의 단독 효과와 센서 개별화를 보여주는 것이다. `release`의 실제 통합 CPU 경로에서 StreetCanyon·1224광선·FIRST·고정 자세·seed104729를 사용했다. 발사각/검출점각도는 H/V σ0.1/1/3°, 거리는 σ0.02/0.12/0.35m이며 나머지 두 노이즈와 발산을 끈다. 별도 강도 보정은 없고 공통 native 강도100·계수0.1은 유지한다. 각 모델과 zero 대조를4→10센서로 실행했고, 원본 ROS 2 수신·RViz2 직접 캡처와 전체/그룹 PNG·GIF·MP4를 확보했다.
+
+10센서의 단일 seed45개 센서·축 평가에서 표준편차 최대 상대오차는 발사각0.254077%, 검출점각도0.391875%, 거리0.611256%였다. 각 모델의 비활성 센서93360점은 zero와 명중 집합·XYZ·거리가 같았다. 4→10의 공통0/3/6/9 센서는 같은 GUID·capture·ray 키의 결과가 같았다. 기존 Noise 기능 회귀6/6도 통과했다. 4/10 자료는 같은 키의 일부를 공유하므로 독립 반복으로 합산하지 않는다. 검출점·거리 잔차는 같은 함수의 동일 키 참조와 실제 출력1mm 대조이며 독립된 수학 구현 검증은 아니다.
+
+근거는 [상세 조건·결과·시각 자료](../../Reports/NOISE_SINGLE_VISUAL_2026-12-07.md), 중앙 원시 `C:/Users/user/Desktop/GP/Artifacts/Reports/NoiseSingleVisual-20261207-01`이다. 실행 ID는 `n4-zero-a2`, `n4-ray-a1`, `n4-hitpoint-a1`, `n4-distance-a1`, `n10-zero-a1`, `n10-ray-a1`, `n10-hitpoint-a1`, `n10-distance-a1`이며 `four-sensor-gate.json`, `four-ten-parity.json`, `final-audit.json`, `noise-regression-a1`을 연결한다.
+
+남은 한계: release에서 개별 native·공통 native 운영 비교 경로는 제공하지 않는다. 이번 결과는 통합 CPU 시각·기능 범위이며3경로 전체 완료, 3회 독립 통계, 새 성능·실센서 검증으로 승격하지 않는다. 기존 단계/progress 상태와 운영 알고리즘은 변경하지 않았다.

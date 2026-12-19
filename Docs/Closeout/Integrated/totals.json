@@ -1,0 +1,74 @@
+{
+  "4-common": {
+    "scheduled": 900,
+    "issued": 900,
+    "busy": 0,
+    "unscheduled": 0,
+    "messages": 3600,
+    "points": 4200062,
+    "n": 900,
+    "mean": 37.898517325520515,
+    "p95": 41.60990193486214,
+    "maximum": 58.67360159754753,
+    "atLeast100": 0,
+    "runs": [
+      "trial-4-common-r0-a1",
+      "trial-4-common-r1-a1",
+      "trial-4-common-r2-a1"
+    ]
+  },
+  "4-individual": {
+    "scheduled": 900,
+    "issued": 900,
+    "busy": 0,
+    "unscheduled": 0,
+    "messages": 3600,
+    "points": 4191443,
+    "n": 900,
+    "mean": 30.588771655327744,
+    "p95": 34.308500587940216,
+    "maximum": 44.0995991230011,
+    "atLeast100": 0,
+    "runs": [
+      "trial-4-individual-r0-a1",
+      "trial-4-individual-r1-a1",
+      "trial-4-individual-r2-a1"
+    ]
+  },
+  "10-common": {
+    "scheduled": 900,
+    "issued": 900,
+    "busy": 0,
+    "unscheduled": 0,
+    "messages": 9000,
+    "points": 10474086,
+    "n": 900,
+    "mean": 66.65722693420119,
+    "p95": 71.98129966855049,
+    "maximum": 76.8876001238823,
+    "atLeast100": 0,
+    "runs": [
+      "trial-10-common-r0-a1",
+      "trial-10-common-r1-a1",
+      "trial-10-common-r2-a1"
+    ]
+  },
+  "10-individual": {
+    "scheduled": 900,
+    "issued": 900,
+    "busy": 0,
+    "unscheduled": 0,
+    "messages": 9000,
+    "points": 10455004,
+    "n": 900,
+    "mean": 51.81459387557374,
+    "p95": 56.26409873366356,
+    "maximum": 59.726398438215256,
+    "atLeast100": 0,
+    "runs": [
+      "trial-10-individual-r0-a1",
+      "trial-10-individual-r1-a1",
+      "trial-10-individual-r2-a1"
+    ]
+  }
+}
